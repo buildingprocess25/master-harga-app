@@ -1,6 +1,7 @@
 import prisma from "@/lib/prisma";
 import { DomainError } from "@/lib/services/transisi-tiket";
 import { validasiHarga, validasiKoefisien } from "@/lib/services/ahsp-service";
+import { catatRiwayatPerubahanHarga } from "@/lib/services/riwayat-harga-service";
 import { KategoriKoefisien } from "@/types";
 
 // ============================================================================
@@ -72,7 +73,12 @@ export interface UbahKoefisienInput {
  * jadi perubahan di sini hanya berlaku untuk penyusunan resep berikutnya. Flag wajib survei
  * dibaca saat survei, sehingga ikut berlaku untuk tiket yang belum disurvei.
  */
-export async function ubahKoefisien(id: string, input: UbahKoefisienInput, divisiUser: string | null | undefined) {
+export async function ubahKoefisien(
+  id: string,
+  input: UbahKoefisienInput,
+  divisiUser: string | null | undefined,
+  diubahOlehId?: string | null
+) {
   const k = await ambilUntukKelola(id, divisiUser);
   const nama = input.namaKomponen.trim().replace(/\s+/g, " ");
   const satuan = input.satuan.trim();
@@ -93,15 +99,32 @@ export async function ubahKoefisien(id: string, input: UbahKoefisienInput, divis
   });
   if (duplikat) throw new DomainError(`Komponen "${nama}" sudah ada di kategori yang sama.`, 409);
 
-  await prisma.masterKoefisien.update({
-    where: { id },
-    data: {
-      namaKomponen: nama,
-      satuan,
-      nilaiKoefisienDefault: input.nilaiKoefisienDefault,
-      hargaAcuanDefault: input.hargaAcuanDefault,
-      wajibSurveiToko: input.wajibSurveiToko,
-    },
+  const hargaSebelum = k.hargaAcuanDefault?.toNumber() ?? null;
+  const hargaSesudah = input.hargaAcuanDefault;
+
+  await prisma.$transaction(async (tx) => {
+    await tx.masterKoefisien.update({
+      where: { id },
+      data: {
+        namaKomponen: nama,
+        satuan,
+        nilaiKoefisienDefault: input.nilaiKoefisienDefault,
+        hargaAcuanDefault: hargaSesudah,
+        wajibSurveiToko: input.wajibSurveiToko,
+      },
+    });
+
+    if (hargaSesudah !== null && hargaSesudah > 0) {
+      await catatRiwayatPerubahanHarga(tx, {
+        entitas: "MASTER_KOEFISIEN",
+        masterKoefisienId: id,
+        hargaSebelum,
+        hargaSesudah,
+        sumberPerubahan: "MASTER_KOEFISIEN",
+        catatan: "Pembaruan harga acuan melalui Master Koefisien",
+        diubahOlehId: diubahOlehId ?? null,
+      });
+    }
   });
 }
 

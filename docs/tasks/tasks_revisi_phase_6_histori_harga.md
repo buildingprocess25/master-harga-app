@@ -3,8 +3,8 @@
 > **Prioritas**: P2 (Stretch Goal Akhir Minggu 2 / Pembuka Fase 2)  
 > **Referensi Note User**: Poin 2 — Historical perubahan harga (berapa kali berubah, harga dulu vs sekarang, trend) dari Master Survei / pembaruan harga  
 > **Tier Effort & Estimasi**: Tier 3: Menengah–Tinggi (`2,5 – 3,5 hari`)  
-> **Status**: `[ ] Belum Dimulai`  
-> **Target File**: `prisma/schema.prisma`, `src/lib/services/riwayat-harga-service.ts`, `src/lib/services/master-survei-service.ts`, `src/lib/services/kuorum-service.ts`, `src/components/sb-specialist/MasterSurveiClient.tsx`, `src/components/sb-specialist/MasterHargaClient.tsx`, `src/components/global/ModalRiwayatHarga.tsx`  
+> **Status**: `[x] Selesai`  
+> **Target File**: `prisma/schema.prisma`, `src/lib/riwayat-harga-util.ts`, `src/lib/services/riwayat-harga-service.ts`, `src/app/api/riwayat-harga/route.ts`, `src/lib/services/master-survei-service.ts`, `src/lib/services/kuorum-service.ts`, `src/components/sb-specialist/MasterSurveiClient.tsx`, `src/components/sb-specialist/MasterHargaClient.tsx`, `src/components/global/ModalRiwayatHarga.tsx`, `tests/unit/riwayat-harga.test.ts`  
 > **Referensi Dokumen**: [`../revisi-roadmap-sparta-pricing.md`](../revisi-roadmap-sparta-pricing.md), [`../database-schema-erd.md`](../database-schema-erd.md)
 
 ---
@@ -19,43 +19,43 @@ Phase R6 membangun pondasi pencatatan historis angka harga secara terstruktur un
 
 ### Kategori 1: Skema Database & Migrasi
 
-- [ ] **R6.1 — Tambah model `RiwayatPerubahanHarga` di `prisma/schema.prisma`**
+- [x] **R6.1 — Tambah model `RiwayatPerubahanHarga` di `prisma/schema.prisma`**
   - Tambah enum `EntitasRiwayatHarga` (`MASTER_KOEFISIEN`, `HARGA_CABANG`, `HARGA_WILAYAH`).
   - Tambah model `RiwayatPerubahanHarga` (mapping `snake_case`) berisi relasi/referensi entitas (`masterKoefisienId`, `masterHargaCabangId`, `masterHargaWilayahId`), `hargaSebelum`, `hargaSesudah`, `selisihNominal`, `selisihPersen`, `sumberPerubahan`, `pengajuanHargaId` (opsional), `diubahOlehId`, `createdAt`.
-  - Buat file migrasi Prisma & jalankan `prisma generate`.
+  - Sync skema ke database dev & test serta jalankan `prisma generate`.
 
 ### Kategori 2: Service Pencatatan Histori (Tanpa Auto-Cascade)
 
-- [ ] **R6.2 — Buat `src/lib/services/riwayat-harga-service.ts`**
-  - Implementasikan fungsi murni penghitungan delta & trend (`naik` / `turun` / `tetap`), `catatRiwayatPerubahanHarga`, dan query ringkasan per item/komponen (total frekuensi perubahan, harga awal, harga sebelumnya, harga saat ini, daftar kronologis).
+- [x] **R6.2 — Buat `src/lib/riwayat-harga-util.ts`, `src/lib/services/riwayat-harga-service.ts`, & API `/api/riwayat-harga`**
+  - Implementasikan fungsi murni penghitungan delta & trend (`NAIK` / `TURUN` / `TETAP` / `BARU`), `catatRiwayatPerubahanHarga`, dan query ringkasan per item/komponen (total frekuensi perubahan, harga awal, harga sebelumnya, harga saat ini, daftar kronologis).
 
-- [ ] **R6.3 — Pasang pencatatan histori pada titik pembaruan harga (`master-survei-service.ts` & `kuorum-service.ts`)**
-  - Rekam riwayat saat `jadikanHargaAcuan` mengubah `MasterKoefisien.hargaAcuanDefault` (hanya jika nominal benar-benar berubah).
-  - Rekam riwayat saat harga rilis `MasterHargaCabang` / `MasterHargaWilayah` dibuat ulang atau diperbarui nilainya (kuorum rilis / keputusan banding / review ulang), tanpa *auto-cascade* massal dari Master Survei.
+- [x] **R6.3 — Pasang pencatatan histori pada titik pembaruan harga (`master-survei-service.ts`, `pustaka-service.ts`, `kuorum-service.ts`, & `import-harga-wilayah-control.ts`)**
+  - Rekam riwayat saat `jadikanHargaAcuan` / `ubahKoefisien` mengubah `MasterKoefisien.hargaAcuanDefault` (hanya jika nominal benar-benar berubah).
+  - Rekam riwayat saat harga rilis `MasterHargaCabang` / `MasterHargaWilayah` dibuat ulang atau diperbarui nilainya (`rilisHargaResmi` kuorum & import CSV Control), tanpa *auto-cascade* massal dari Master Survei.
 
 ### Kategori 3: UI Riwayat & Indikator Trend
 
-- [ ] **R6.4 — Tampilkan ringkasan perubahan & trend di `MasterSurveiClient.tsx` dan `MasterHargaClient.tsx`**
-  - Tambahkan indikator ringkas *"Diubah X kali · Rp Lama → Rp Baru (+Y%)"* dengan ikon/warna trend solid yang jelas (merah untuk naik, hijau untuk turun) serta tombol **"Riwayat Harga"**.
+- [x] **R6.4 — Tampilkan ringkasan perubahan & trend di `MasterSurveiClient.tsx` dan `MasterHargaClient.tsx`**
+  - Tambahkan indikator ringkas *"Diubah Xx · Rp Lama → Rp Baru (±Y%)"* (`RingkasanTrendBadge`) dengan warna trend solid yang jelas (merah untuk naik, hijau untuk turun) serta tombol **"Riwayat"**.
 
-- [ ] **R6.5 — Buat komponen `src/components/global/ModalRiwayatHarga.tsx`**
+- [x] **R6.5 — Buat komponen `src/components/global/ModalRiwayatHarga.tsx`**
   - Tampilkan modal timeline kronologis perubahan harga (tanggal, harga lama, harga baru, selisih Rp & %, sumber tiket/survei, nama pengguna) dalam desain tabel/daftar solid yang ringkas.
 
 ### Kategori 4: Unit Test & Verifikasi
 
-- [ ] **R6.6 — Tambah unit test & jalankan pemeriksaan menyeluruh**
+- [x] **R6.6 — Tambah unit test & jalankan pemeriksaan menyeluruh**
   - Uji perhitungan `selisihNominal`, `selisihPersen` (termasuk kasus harga awal `0`/null), pengurutan kronologis, dan guard agar tidak menulis duplikat riwayat bila harga sebelum == harga sesudah.
-  - Jalankan `pnpm exec tsc --noEmit` dan `pnpm test:unit`.
+  - Jalankan `pnpm exec tsc --noEmit`, `pnpm test:unit`, dan `pnpm test:integration`.
 
 ---
 
 ## Checkpoint
 
-- [ ] Tabel `RiwayatPerubahanHarga` termigrasi rapi sesuai konvensi `snake_case` ERD proyek.
-- [ ] Setiap pembaruan harga acuan di Master Survei dan pembaruan harga rilis di Master Harga otomatis tercatat lengkap dengan aktor, waktu, dan delta.
-- [ ] Perubahan di Master Survei tidak memicu pengubahan massal (*auto-cascade*) terhadap harga rilis item.
-- [ ] Pengguna S&B dapat melihat berapa kali item/komponen berubah serta histori harga dulu vs sekarang beserta trend-nya.
-- [ ] `pnpm exec tsc --noEmit` dan `pnpm test:unit` lulus tanpa error.
+- [x] Tabel `RiwayatPerubahanHarga` tersinkron rapi sesuai konvensi `snake_case` ERD proyek.
+- [x] Setiap pembaruan harga acuan di Master Survei dan pembaruan harga rilis di Master Harga otomatis tercatat lengkap dengan aktor, waktu, dan delta.
+- [x] Perubahan di Master Survei tidak memicu pengubahan massal (*auto-cascade*) terhadap harga rilis item.
+- [x] Pengguna S&B dapat melihat berapa kali item/komponen berubah serta histori harga dulu vs sekarang beserta trend-nya.
+- [x] `pnpm exec tsc --noEmit`, `pnpm test:unit`, dan `pnpm test:integration` lulus tanpa error.
 
 ---
 

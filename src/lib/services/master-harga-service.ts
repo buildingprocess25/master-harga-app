@@ -15,6 +15,10 @@ import {
   type BarisMatriksItem,
   type SelMatriksCabang,
 } from "@/lib/matriks-cabang";
+import {
+  getRingkasanRiwayatByHargaCabangIds,
+  getRingkasanRiwayatByHargaWilayahIds,
+} from "@/lib/services/riwayat-harga-service";
 
 export type {
   CabangHargaGroup,
@@ -782,6 +786,13 @@ export async function getDaftarHargaCabangPerItem(
         })
       : [];
 
+  const [ringkasanCabangMap, ringkasanWilayahMap] = await Promise.all([
+    getRingkasanRiwayatByHargaCabangIds(slotsDb.map((r) => r.id)),
+    getRingkasanRiwayatByHargaWilayahIds(
+      slotsDb.flatMap((r) => r.masterHargaWilayah.map((w) => w.id))
+    ),
+  ]);
+
   const mappedSlots: SlotHargaCabangSnb[] = slotsDb.map((r) => ({
     id: r.id,
     cabangId: r.cabangId,
@@ -795,6 +806,7 @@ export async function getDaftarHargaCabangPerItem(
     marginPersen: r.marginTotalPersen.toNumber(),
     berlakuSejak: r.berlakuSejak.toISOString(),
     nomorTiket: r.pengajuanTerakhir?.nomorTiket ?? null,
+    riwayatHarga: ringkasanCabangMap.get(r.id) ?? null,
     wilayahList: r.masterHargaWilayah.map((w) => ({
       id: w.id,
       namaWilayah: w.wilayahCabang.namaWilayah,
@@ -804,6 +816,7 @@ export async function getDaftarHargaCabangPerItem(
       selisihPersen: w.selisihDariIndukPersen.toNumber(),
       berlakuSejak: w.berlakuSejak.toISOString(),
       nomorTiket: w.pengajuanTerakhir?.nomorTiket ?? null,
+      riwayatHarga: ringkasanWilayahMap.get(w.id) ?? null,
     })),
   }));
 

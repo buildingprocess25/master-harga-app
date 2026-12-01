@@ -244,6 +244,7 @@ export type UserWhereInput = {
   coverages?: Prisma.UserCabangCoverageListRelationFilter
   pengajuanHargaList?: Prisma.PengajuanHargaListRelationFilter
   auditLogs?: Prisma.ApprovalAuditLogListRelationFilter
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaListRelationFilter
 }
 
 export type UserOrderByWithRelationInput = {
@@ -265,6 +266,7 @@ export type UserOrderByWithRelationInput = {
   coverages?: Prisma.UserCabangCoverageOrderByRelationAggregateInput
   pengajuanHargaList?: Prisma.PengajuanHargaOrderByRelationAggregateInput
   auditLogs?: Prisma.ApprovalAuditLogOrderByRelationAggregateInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaOrderByRelationAggregateInput
 }
 
 export type UserWhereUniqueInput = Prisma.AtLeast<{
@@ -289,6 +291,7 @@ export type UserWhereUniqueInput = Prisma.AtLeast<{
   coverages?: Prisma.UserCabangCoverageListRelationFilter
   pengajuanHargaList?: Prisma.PengajuanHargaListRelationFilter
   auditLogs?: Prisma.ApprovalAuditLogListRelationFilter
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaListRelationFilter
 }, "id" | "email">
 
 export type UserOrderByWithAggregationInput = {
@@ -343,6 +346,7 @@ export type UserCreateInput = {
   coverages?: Prisma.UserCabangCoverageCreateNestedManyWithoutUserInput
   pengajuanHargaList?: Prisma.PengajuanHargaCreateNestedManyWithoutPembuatUserInput
   auditLogs?: Prisma.ApprovalAuditLogCreateNestedManyWithoutUserInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutDiubahOlehInput
 }
 
 export type UserUncheckedCreateInput = {
@@ -361,6 +365,7 @@ export type UserUncheckedCreateInput = {
   coverages?: Prisma.UserCabangCoverageUncheckedCreateNestedManyWithoutUserInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedCreateNestedManyWithoutPembuatUserInput
   auditLogs?: Prisma.ApprovalAuditLogUncheckedCreateNestedManyWithoutUserInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutDiubahOlehInput
 }
 
 export type UserUpdateInput = {
@@ -379,6 +384,7 @@ export type UserUpdateInput = {
   coverages?: Prisma.UserCabangCoverageUpdateManyWithoutUserNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUpdateManyWithoutPembuatUserNestedInput
   auditLogs?: Prisma.ApprovalAuditLogUpdateManyWithoutUserNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutDiubahOlehNestedInput
 }
 
 export type UserUncheckedUpdateInput = {
@@ -397,6 +403,7 @@ export type UserUncheckedUpdateInput = {
   coverages?: Prisma.UserCabangCoverageUncheckedUpdateManyWithoutUserNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedUpdateManyWithoutPembuatUserNestedInput
   auditLogs?: Prisma.ApprovalAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutDiubahOlehNestedInput
 }
 
 export type UserCreateManyInput = {
@@ -686,6 +693,22 @@ export type UserUpdateOneWithoutAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.UserUpdateWithoutAuditLogsInput>, Prisma.UserUncheckedUpdateWithoutAuditLogsInput>
 }
 
+export type UserCreateNestedOneWithoutRiwayatHargaInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRiwayatHargaInput, Prisma.UserUncheckedCreateWithoutRiwayatHargaInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRiwayatHargaInput
+  connect?: Prisma.UserWhereUniqueInput
+}
+
+export type UserUpdateOneWithoutRiwayatHargaNestedInput = {
+  create?: Prisma.XOR<Prisma.UserCreateWithoutRiwayatHargaInput, Prisma.UserUncheckedCreateWithoutRiwayatHargaInput>
+  connectOrCreate?: Prisma.UserCreateOrConnectWithoutRiwayatHargaInput
+  upsert?: Prisma.UserUpsertWithoutRiwayatHargaInput
+  disconnect?: Prisma.UserWhereInput | boolean
+  delete?: Prisma.UserWhereInput | boolean
+  connect?: Prisma.UserWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.UserUpdateToOneWithWhereWithoutRiwayatHargaInput, Prisma.UserUpdateWithoutRiwayatHargaInput>, Prisma.UserUncheckedUpdateWithoutRiwayatHargaInput>
+}
+
 export type UserCreateWithoutDivisiInput = {
   id?: string
   email: string
@@ -701,6 +724,7 @@ export type UserCreateWithoutDivisiInput = {
   coverages?: Prisma.UserCabangCoverageCreateNestedManyWithoutUserInput
   pengajuanHargaList?: Prisma.PengajuanHargaCreateNestedManyWithoutPembuatUserInput
   auditLogs?: Prisma.ApprovalAuditLogCreateNestedManyWithoutUserInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutDiubahOlehInput
 }
 
 export type UserUncheckedCreateWithoutDivisiInput = {
@@ -718,6 +742,7 @@ export type UserUncheckedCreateWithoutDivisiInput = {
   coverages?: Prisma.UserCabangCoverageUncheckedCreateNestedManyWithoutUserInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedCreateNestedManyWithoutPembuatUserInput
   auditLogs?: Prisma.ApprovalAuditLogUncheckedCreateNestedManyWithoutUserInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutDiubahOlehInput
 }
 
 export type UserCreateOrConnectWithoutDivisiInput = {
@@ -779,6 +804,7 @@ export type UserCreateWithoutCabangInput = {
   coverages?: Prisma.UserCabangCoverageCreateNestedManyWithoutUserInput
   pengajuanHargaList?: Prisma.PengajuanHargaCreateNestedManyWithoutPembuatUserInput
   auditLogs?: Prisma.ApprovalAuditLogCreateNestedManyWithoutUserInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutDiubahOlehInput
 }
 
 export type UserUncheckedCreateWithoutCabangInput = {
@@ -796,6 +822,7 @@ export type UserUncheckedCreateWithoutCabangInput = {
   coverages?: Prisma.UserCabangCoverageUncheckedCreateNestedManyWithoutUserInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedCreateNestedManyWithoutPembuatUserInput
   auditLogs?: Prisma.ApprovalAuditLogUncheckedCreateNestedManyWithoutUserInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutDiubahOlehInput
 }
 
 export type UserCreateOrConnectWithoutCabangInput = {
@@ -839,6 +866,7 @@ export type UserCreateWithoutCoveragesInput = {
   kontraktor?: Prisma.KontraktorCreateNestedOneWithoutUsersInput
   pengajuanHargaList?: Prisma.PengajuanHargaCreateNestedManyWithoutPembuatUserInput
   auditLogs?: Prisma.ApprovalAuditLogCreateNestedManyWithoutUserInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutDiubahOlehInput
 }
 
 export type UserUncheckedCreateWithoutCoveragesInput = {
@@ -856,6 +884,7 @@ export type UserUncheckedCreateWithoutCoveragesInput = {
   updatedAt?: Date | string
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedCreateNestedManyWithoutPembuatUserInput
   auditLogs?: Prisma.ApprovalAuditLogUncheckedCreateNestedManyWithoutUserInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutDiubahOlehInput
 }
 
 export type UserCreateOrConnectWithoutCoveragesInput = {
@@ -889,6 +918,7 @@ export type UserUpdateWithoutCoveragesInput = {
   kontraktor?: Prisma.KontraktorUpdateOneWithoutUsersNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUpdateManyWithoutPembuatUserNestedInput
   auditLogs?: Prisma.ApprovalAuditLogUpdateManyWithoutUserNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutDiubahOlehNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCoveragesInput = {
@@ -906,6 +936,7 @@ export type UserUncheckedUpdateWithoutCoveragesInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedUpdateManyWithoutPembuatUserNestedInput
   auditLogs?: Prisma.ApprovalAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutDiubahOlehNestedInput
 }
 
 export type UserCreateWithoutKontraktorInput = {
@@ -923,6 +954,7 @@ export type UserCreateWithoutKontraktorInput = {
   coverages?: Prisma.UserCabangCoverageCreateNestedManyWithoutUserInput
   pengajuanHargaList?: Prisma.PengajuanHargaCreateNestedManyWithoutPembuatUserInput
   auditLogs?: Prisma.ApprovalAuditLogCreateNestedManyWithoutUserInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutDiubahOlehInput
 }
 
 export type UserUncheckedCreateWithoutKontraktorInput = {
@@ -940,6 +972,7 @@ export type UserUncheckedCreateWithoutKontraktorInput = {
   coverages?: Prisma.UserCabangCoverageUncheckedCreateNestedManyWithoutUserInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedCreateNestedManyWithoutPembuatUserInput
   auditLogs?: Prisma.ApprovalAuditLogUncheckedCreateNestedManyWithoutUserInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutDiubahOlehInput
 }
 
 export type UserCreateOrConnectWithoutKontraktorInput = {
@@ -983,6 +1016,7 @@ export type UserCreateWithoutPengajuanHargaListInput = {
   kontraktor?: Prisma.KontraktorCreateNestedOneWithoutUsersInput
   coverages?: Prisma.UserCabangCoverageCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.ApprovalAuditLogCreateNestedManyWithoutUserInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutDiubahOlehInput
 }
 
 export type UserUncheckedCreateWithoutPengajuanHargaListInput = {
@@ -1000,6 +1034,7 @@ export type UserUncheckedCreateWithoutPengajuanHargaListInput = {
   updatedAt?: Date | string
   coverages?: Prisma.UserCabangCoverageUncheckedCreateNestedManyWithoutUserInput
   auditLogs?: Prisma.ApprovalAuditLogUncheckedCreateNestedManyWithoutUserInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutDiubahOlehInput
 }
 
 export type UserCreateOrConnectWithoutPengajuanHargaListInput = {
@@ -1033,6 +1068,7 @@ export type UserUpdateWithoutPengajuanHargaListInput = {
   kontraktor?: Prisma.KontraktorUpdateOneWithoutUsersNestedInput
   coverages?: Prisma.UserCabangCoverageUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.ApprovalAuditLogUpdateManyWithoutUserNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutDiubahOlehNestedInput
 }
 
 export type UserUncheckedUpdateWithoutPengajuanHargaListInput = {
@@ -1050,6 +1086,7 @@ export type UserUncheckedUpdateWithoutPengajuanHargaListInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   coverages?: Prisma.UserCabangCoverageUncheckedUpdateManyWithoutUserNestedInput
   auditLogs?: Prisma.ApprovalAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutDiubahOlehNestedInput
 }
 
 export type UserCreateWithoutAuditLogsInput = {
@@ -1067,6 +1104,7 @@ export type UserCreateWithoutAuditLogsInput = {
   kontraktor?: Prisma.KontraktorCreateNestedOneWithoutUsersInput
   coverages?: Prisma.UserCabangCoverageCreateNestedManyWithoutUserInput
   pengajuanHargaList?: Prisma.PengajuanHargaCreateNestedManyWithoutPembuatUserInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutDiubahOlehInput
 }
 
 export type UserUncheckedCreateWithoutAuditLogsInput = {
@@ -1084,6 +1122,7 @@ export type UserUncheckedCreateWithoutAuditLogsInput = {
   updatedAt?: Date | string
   coverages?: Prisma.UserCabangCoverageUncheckedCreateNestedManyWithoutUserInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedCreateNestedManyWithoutPembuatUserInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutDiubahOlehInput
 }
 
 export type UserCreateOrConnectWithoutAuditLogsInput = {
@@ -1117,6 +1156,7 @@ export type UserUpdateWithoutAuditLogsInput = {
   kontraktor?: Prisma.KontraktorUpdateOneWithoutUsersNestedInput
   coverages?: Prisma.UserCabangCoverageUpdateManyWithoutUserNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUpdateManyWithoutPembuatUserNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutDiubahOlehNestedInput
 }
 
 export type UserUncheckedUpdateWithoutAuditLogsInput = {
@@ -1134,6 +1174,95 @@ export type UserUncheckedUpdateWithoutAuditLogsInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   coverages?: Prisma.UserCabangCoverageUncheckedUpdateManyWithoutUserNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedUpdateManyWithoutPembuatUserNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutDiubahOlehNestedInput
+}
+
+export type UserCreateWithoutRiwayatHargaInput = {
+  id?: string
+  email: string
+  fullName: string
+  branchName?: string | null
+  role?: $Enums.RoleUser
+  isActive?: boolean
+  lastSyncedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  divisi?: Prisma.DivisiCreateNestedOneWithoutUsersInput
+  cabang?: Prisma.CabangCreateNestedOneWithoutUsersInput
+  kontraktor?: Prisma.KontraktorCreateNestedOneWithoutUsersInput
+  coverages?: Prisma.UserCabangCoverageCreateNestedManyWithoutUserInput
+  pengajuanHargaList?: Prisma.PengajuanHargaCreateNestedManyWithoutPembuatUserInput
+  auditLogs?: Prisma.ApprovalAuditLogCreateNestedManyWithoutUserInput
+}
+
+export type UserUncheckedCreateWithoutRiwayatHargaInput = {
+  id?: string
+  email: string
+  fullName: string
+  branchName?: string | null
+  role?: $Enums.RoleUser
+  divisiId?: string | null
+  cabangId?: string | null
+  kontraktorId?: string | null
+  isActive?: boolean
+  lastSyncedAt?: Date | string | null
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  coverages?: Prisma.UserCabangCoverageUncheckedCreateNestedManyWithoutUserInput
+  pengajuanHargaList?: Prisma.PengajuanHargaUncheckedCreateNestedManyWithoutPembuatUserInput
+  auditLogs?: Prisma.ApprovalAuditLogUncheckedCreateNestedManyWithoutUserInput
+}
+
+export type UserCreateOrConnectWithoutRiwayatHargaInput = {
+  where: Prisma.UserWhereUniqueInput
+  create: Prisma.XOR<Prisma.UserCreateWithoutRiwayatHargaInput, Prisma.UserUncheckedCreateWithoutRiwayatHargaInput>
+}
+
+export type UserUpsertWithoutRiwayatHargaInput = {
+  update: Prisma.XOR<Prisma.UserUpdateWithoutRiwayatHargaInput, Prisma.UserUncheckedUpdateWithoutRiwayatHargaInput>
+  create: Prisma.XOR<Prisma.UserCreateWithoutRiwayatHargaInput, Prisma.UserUncheckedCreateWithoutRiwayatHargaInput>
+  where?: Prisma.UserWhereInput
+}
+
+export type UserUpdateToOneWithWhereWithoutRiwayatHargaInput = {
+  where?: Prisma.UserWhereInput
+  data: Prisma.XOR<Prisma.UserUpdateWithoutRiwayatHargaInput, Prisma.UserUncheckedUpdateWithoutRiwayatHargaInput>
+}
+
+export type UserUpdateWithoutRiwayatHargaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  branchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleUserFieldUpdateOperationsInput | $Enums.RoleUser
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisi?: Prisma.DivisiUpdateOneWithoutUsersNestedInput
+  cabang?: Prisma.CabangUpdateOneWithoutUsersNestedInput
+  kontraktor?: Prisma.KontraktorUpdateOneWithoutUsersNestedInput
+  coverages?: Prisma.UserCabangCoverageUpdateManyWithoutUserNestedInput
+  pengajuanHargaList?: Prisma.PengajuanHargaUpdateManyWithoutPembuatUserNestedInput
+  auditLogs?: Prisma.ApprovalAuditLogUpdateManyWithoutUserNestedInput
+}
+
+export type UserUncheckedUpdateWithoutRiwayatHargaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  email?: Prisma.StringFieldUpdateOperationsInput | string
+  fullName?: Prisma.StringFieldUpdateOperationsInput | string
+  branchName?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  role?: Prisma.EnumRoleUserFieldUpdateOperationsInput | $Enums.RoleUser
+  divisiId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cabangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kontraktorId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  lastSyncedAt?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  coverages?: Prisma.UserCabangCoverageUncheckedUpdateManyWithoutUserNestedInput
+  pengajuanHargaList?: Prisma.PengajuanHargaUncheckedUpdateManyWithoutPembuatUserNestedInput
+  auditLogs?: Prisma.ApprovalAuditLogUncheckedUpdateManyWithoutUserNestedInput
 }
 
 export type UserCreateManyDivisiInput = {
@@ -1165,6 +1294,7 @@ export type UserUpdateWithoutDivisiInput = {
   coverages?: Prisma.UserCabangCoverageUpdateManyWithoutUserNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUpdateManyWithoutPembuatUserNestedInput
   auditLogs?: Prisma.ApprovalAuditLogUpdateManyWithoutUserNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutDiubahOlehNestedInput
 }
 
 export type UserUncheckedUpdateWithoutDivisiInput = {
@@ -1182,6 +1312,7 @@ export type UserUncheckedUpdateWithoutDivisiInput = {
   coverages?: Prisma.UserCabangCoverageUncheckedUpdateManyWithoutUserNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedUpdateManyWithoutPembuatUserNestedInput
   auditLogs?: Prisma.ApprovalAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutDiubahOlehNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutDivisiInput = {
@@ -1227,6 +1358,7 @@ export type UserUpdateWithoutCabangInput = {
   coverages?: Prisma.UserCabangCoverageUpdateManyWithoutUserNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUpdateManyWithoutPembuatUserNestedInput
   auditLogs?: Prisma.ApprovalAuditLogUpdateManyWithoutUserNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutDiubahOlehNestedInput
 }
 
 export type UserUncheckedUpdateWithoutCabangInput = {
@@ -1244,6 +1376,7 @@ export type UserUncheckedUpdateWithoutCabangInput = {
   coverages?: Prisma.UserCabangCoverageUncheckedUpdateManyWithoutUserNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedUpdateManyWithoutPembuatUserNestedInput
   auditLogs?: Prisma.ApprovalAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutDiubahOlehNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutCabangInput = {
@@ -1289,6 +1422,7 @@ export type UserUpdateWithoutKontraktorInput = {
   coverages?: Prisma.UserCabangCoverageUpdateManyWithoutUserNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUpdateManyWithoutPembuatUserNestedInput
   auditLogs?: Prisma.ApprovalAuditLogUpdateManyWithoutUserNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutDiubahOlehNestedInput
 }
 
 export type UserUncheckedUpdateWithoutKontraktorInput = {
@@ -1306,6 +1440,7 @@ export type UserUncheckedUpdateWithoutKontraktorInput = {
   coverages?: Prisma.UserCabangCoverageUncheckedUpdateManyWithoutUserNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedUpdateManyWithoutPembuatUserNestedInput
   auditLogs?: Prisma.ApprovalAuditLogUncheckedUpdateManyWithoutUserNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutDiubahOlehNestedInput
 }
 
 export type UserUncheckedUpdateManyWithoutKontraktorInput = {
@@ -1331,12 +1466,14 @@ export type UserCountOutputType = {
   coverages: number
   pengajuanHargaList: number
   auditLogs: number
+  riwayatHarga: number
 }
 
 export type UserCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   coverages?: boolean | UserCountOutputTypeCountCoveragesArgs
   pengajuanHargaList?: boolean | UserCountOutputTypeCountPengajuanHargaListArgs
   auditLogs?: boolean | UserCountOutputTypeCountAuditLogsArgs
+  riwayatHarga?: boolean | UserCountOutputTypeCountRiwayatHargaArgs
 }
 
 /**
@@ -1370,6 +1507,13 @@ export type UserCountOutputTypeCountAuditLogsArgs<ExtArgs extends runtime.Types.
   where?: Prisma.ApprovalAuditLogWhereInput
 }
 
+/**
+ * UserCountOutputType without action
+ */
+export type UserCountOutputTypeCountRiwayatHargaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RiwayatPerubahanHargaWhereInput
+}
+
 
 export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1390,6 +1534,7 @@ export type UserSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = r
   coverages?: boolean | Prisma.User$coveragesArgs<ExtArgs>
   pengajuanHargaList?: boolean | Prisma.User$pengajuanHargaListArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
+  riwayatHarga?: boolean | Prisma.User$riwayatHargaArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["user"]>
 
@@ -1452,6 +1597,7 @@ export type UserInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = 
   coverages?: boolean | Prisma.User$coveragesArgs<ExtArgs>
   pengajuanHargaList?: boolean | Prisma.User$pengajuanHargaListArgs<ExtArgs>
   auditLogs?: boolean | Prisma.User$auditLogsArgs<ExtArgs>
+  riwayatHarga?: boolean | Prisma.User$riwayatHargaArgs<ExtArgs>
   _count?: boolean | Prisma.UserCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type UserIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1474,6 +1620,7 @@ export type $UserPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs =
     coverages: Prisma.$UserCabangCoveragePayload<ExtArgs>[]
     pengajuanHargaList: Prisma.$PengajuanHargaPayload<ExtArgs>[]
     auditLogs: Prisma.$ApprovalAuditLogPayload<ExtArgs>[]
+    riwayatHarga: Prisma.$RiwayatPerubahanHargaPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1888,6 +2035,7 @@ export interface Prisma__UserClient<T, Null = never, ExtArgs extends runtime.Typ
   coverages<T extends Prisma.User$coveragesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$coveragesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$UserCabangCoveragePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pengajuanHargaList<T extends Prisma.User$pengajuanHargaListArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$pengajuanHargaListArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PengajuanHargaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   auditLogs<T extends Prisma.User$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApprovalAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  riwayatHarga<T extends Prisma.User$riwayatHargaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.User$riwayatHargaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RiwayatPerubahanHargaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2456,6 +2604,30 @@ export type User$auditLogsArgs<ExtArgs extends runtime.Types.Extensions.Internal
   take?: number
   skip?: number
   distinct?: Prisma.ApprovalAuditLogScalarFieldEnum | Prisma.ApprovalAuditLogScalarFieldEnum[]
+}
+
+/**
+ * User.riwayatHarga
+ */
+export type User$riwayatHargaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RiwayatPerubahanHarga
+   */
+  select?: Prisma.RiwayatPerubahanHargaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RiwayatPerubahanHarga
+   */
+  omit?: Prisma.RiwayatPerubahanHargaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RiwayatPerubahanHargaInclude<ExtArgs> | null
+  where?: Prisma.RiwayatPerubahanHargaWhereInput
+  orderBy?: Prisma.RiwayatPerubahanHargaOrderByWithRelationInput | Prisma.RiwayatPerubahanHargaOrderByWithRelationInput[]
+  cursor?: Prisma.RiwayatPerubahanHargaWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RiwayatPerubahanHargaScalarFieldEnum | Prisma.RiwayatPerubahanHargaScalarFieldEnum[]
 }
 
 /**

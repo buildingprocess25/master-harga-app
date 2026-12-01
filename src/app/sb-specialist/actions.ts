@@ -196,7 +196,7 @@ export async function simpanKoefisienAction(input: {
       wajibSurveiToko: input.wajibSurveiToko === true,
     };
     if (input.id) {
-      await ubahKoefisien(String(input.id), data, user.divisiId);
+      await ubahKoefisien(String(input.id), data, user.divisiId, user.id);
     } else {
       if (user.divisiId && user.divisiId !== input.divisiId) {
         throw new DomainError("Anda hanya dapat menambah komponen untuk divisi Anda.", 403);
@@ -283,6 +283,7 @@ export async function jadikanHargaAcuanAction(input: {
       masterKoefisienId: String(input.masterKoefisienId),
       hargaBaru: Number(input.hargaBaru),
       divisiUser: user.divisiId,
+      diubahOlehId: user.id,
     });
     revalidatePath("/sb-specialist/master-survei");
     revalidatePath("/sb-specialist/master-koefisien");

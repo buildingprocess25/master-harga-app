@@ -16,7 +16,7 @@ Gunakan tabel di bawah ini untuk memantau progres implementasi Sprint Revisi (ub
 | **R3B** | **[`tasks_revisi_phase_3b_redesign_ui_ux.md`](./tasks_revisi_phase_3b_redesign_ui_ux.md)** — Perombakan UI/UX Mengacu Sparta Energy / Vendor Partnership | Poin 10 | Setelah Audit Referensi | Tier 3: Menengah–Tinggi (`3–5 hari`) | `5 / 5` | `[x] Selesai` |
 | **R4** | **[`tasks_revisi_phase_4_matriks_cabang.md`](./tasks_revisi_phase_4_matriks_cabang.md)** — Tabel Matriks Perbandingan Harga per Cabang | Poin 8 | Minggu 2 (Hari 6–8) | Tier 2: Sedang (`2–2,5 hari`) | `6 / 6` | `[x] Selesai` |
 | **R5** | **[`tasks_revisi_phase_5_harga_wilayah.md`](./tasks_revisi_phase_5_harga_wilayah.md)** — Visibilitas UI Harga Wilayah & Script Seeding Excel Control | Poin 1 | Minggu 2 (Hari 8–9) | Tier 2: Sedang (`1,5–2 hari`) | `5 / 5` | `[x] Selesai` |
-| **R6** | **[`tasks_revisi_phase_6_histori_harga.md`](./tasks_revisi_phase_6_histori_harga.md)** — Historical Perubahan Harga & Trend *(Stretch Goal)* | Poin 2 | Akhir Minggu 2 / Awal Fase 2 | Tier 3: Menengah–Tinggi (`2,5–3,5 hari`) | `0 / 6` | `[ ] Belum Dimulai` |
+| **R6** | **[`tasks_revisi_phase_6_histori_harga.md`](./tasks_revisi_phase_6_histori_harga.md)** — Historical Perubahan Harga & Trend *(Stretch Goal)* | Poin 2 | Akhir Minggu 2 / Awal Fase 2 | Tier 3: Menengah–Tinggi (`2,5–3,5 hari`) | `6 / 6` | `[x] Selesai` |
 
 **Backlog Ditunda (Fase Lanjutan — Di Luar Scope 2 Minggu):**
 - **Poin 5 & 6** — SLA per proses, Dashboard Monitoring Bottleneck, Search Trend 1 Item, dan Chart Top 5 / Top 10 Kenaikan Harga *(menunggu Phase R6 & penetapan target SLA manajemen)*.

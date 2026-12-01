@@ -1,6 +1,7 @@
 import prisma from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { DomainError, kunciTiket, TX_OPTIONS, Tx, ubahStatusTiket } from "@/lib/services/transisi-tiket";
+import { catatRiwayatPerubahanHarga } from "@/lib/services/riwayat-harga-service";
 import {
   RoleUser,
   StatusPengajuanHarga,
@@ -145,7 +146,7 @@ async function bukaPutaranBaru(tx: Tx, tiketId: string) {
  * INDUK_CABANG -> MasterHargaCabang (dan selisih seluruh override wilayah dihitung ulang).
  * KHUSUS_WILAYAH -> MasterHargaWilayah sebagai override terhadap harga induk.
  */
-async function rilisHargaResmi(tx: Tx, tiketId: string) {
+async function rilisHargaResmi(tx: Tx, tiketId: string, actorUserId?: string | null) {
   const tiket = await tx.pengajuanHarga.findUniqueOrThrow({
     where: { id: tiketId },
     select: {
@@ -169,6 +170,17 @@ async function rilisHargaResmi(tx: Tx, tiketId: string) {
   const sekarang = new Date();
 
   if (tiket.cakupanHarga === "INDUK_CABANG") {
+    const existingInduk = await tx.masterHargaCabang.findUnique({
+      where: {
+        masterItemId_cabangId_divisiId: {
+          masterItemId: tiket.masterItemId,
+          cabangId: tiket.cabangId,
+          divisiId: tiket.divisiId,
+        },
+      },
+      select: { id: true, hargaFinalInduk: true },
+    });
+
     const induk = await tx.masterHargaCabang.upsert({
       where: {
         masterItemId_cabangId_divisiId: {
@@ -194,6 +206,19 @@ async function rilisHargaResmi(tx: Tx, tiketId: string) {
         statusHarga: "AKTIF",
         berlakuSejak: sekarang,
       },
+    });
+
+    await catatRiwayatPerubahanHarga(tx, {
+      entitas: "HARGA_CABANG",
+      masterHargaCabangId: induk.id,
+      hargaSebelum: existingInduk ? existingInduk.hargaFinalInduk.toNumber() : null,
+      hargaSesudah: hargaFinal.toNumber(),
+      sumberPerubahan: "RILIS_KUORUM",
+      catatan: existingInduk
+        ? "Pembaruan harga resmi cabang melalui kuorum"
+        : "Rilis perdana harga resmi cabang melalui kuorum",
+      pengajuanHargaId: tiket.id,
+      diubahOlehId: actorUserId ?? null,
     });
 
     const overrideList = await tx.masterHargaWilayah.findMany({
@@ -226,8 +251,18 @@ async function rilisHargaResmi(tx: Tx, tiketId: string) {
     throw new KuorumError("Harga induk cabang tidak ditemukan.", 409);
   }
 
+  const existingWilayah = await tx.masterHargaWilayah.findUnique({
+    where: {
+      masterHargaCabangId_wilayahCabangId: {
+        masterHargaCabangId: induk.id,
+        wilayahCabangId: tiket.wilayahCabangId,
+      },
+    },
+    select: { id: true, hargaFinalWilayah: true },
+  });
+
   const selisih = hitungSelisih(hargaFinal, induk.hargaFinalInduk);
-  await tx.masterHargaWilayah.upsert({
+  const wil = await tx.masterHargaWilayah.upsert({
     where: {
       masterHargaCabangId_wilayahCabangId: {
         masterHargaCabangId: induk.id,
@@ -250,6 +285,19 @@ async function rilisHargaResmi(tx: Tx, tiketId: string) {
       statusHarga: "AKTIF",
       berlakuSejak: sekarang,
     },
+  });
+
+  await catatRiwayatPerubahanHarga(tx, {
+    entitas: "HARGA_WILAYAH",
+    masterHargaWilayahId: wil.id,
+    hargaSebelum: existingWilayah ? existingWilayah.hargaFinalWilayah.toNumber() : null,
+    hargaSesudah: hargaFinal.toNumber(),
+    sumberPerubahan: "RILIS_KUORUM",
+    catatan: existingWilayah
+      ? "Pembaruan harga khusus wilayah melalui kuorum"
+      : "Rilis perdana harga khusus wilayah melalui kuorum",
+    pengajuanHargaId: tiket.id,
+    diubahOlehId: actorUserId ?? null,
   });
 }
 
@@ -317,7 +365,7 @@ async function evaluasiPutaran(
 
   let hasil: HasilEvaluasiKuorum;
   if (setuju >= target) {
-    await rilisHargaResmi(tx, tiketId);
+    await rilisHargaResmi(tx, tiketId, actor.userId);
     await ubahStatusTiket(tx, {
       tiketId,
       dariStatus: "PENDING_KONTRAKTOR",

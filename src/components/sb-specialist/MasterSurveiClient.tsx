@@ -32,6 +32,10 @@ import {
 } from "@/app/sb-specialist/actions";
 import { RingkasanBiayaMaterial } from "@/components/global/RingkasanBiayaMaterial";
 import { RincianSurvei3TokoCard } from "@/components/global/RincianSurvei3TokoCard";
+import {
+  ModalRiwayatHarga,
+  RingkasanTrendBadge,
+} from "@/components/global/ModalRiwayatHarga";
 import { cn, formatRupiah, formatTanggal } from "@/lib/utils";
 import type { SurveyTokoItem } from "@/types";
 
@@ -73,6 +77,10 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
     null
   );
   const [tokoForm, setTokoForm] = useState<TokoFormState | null>(null);
+  const [riwayatTarget, setRiwayatTarget] = useState<{
+    id: string;
+    nama: string;
+  } | null>(null);
 
   const handleJadikanHargaAcuan = async (
     masterKoefisienId: string,
@@ -371,15 +379,18 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
                         </div>
                       </td>
                       <td className="py-3 px-2 text-right font-mono tabular-nums font-bold text-slate-900 whitespace-nowrap">
-                        {k.hargaAcuanDefault !== null ? (
-                          formatRupiah(k.hargaAcuanDefault)
-                        ) : k.adaKonflikAcuan ? (
-                          <span className="inline-block px-2 py-0.5 rounded bg-amber-600 text-white font-sans text-[10px] font-bold">
-                            Belum Dipilih
-                          </span>
-                        ) : (
-                          "-"
-                        )}
+                        <div>
+                          {k.hargaAcuanDefault !== null ? (
+                            formatRupiah(k.hargaAcuanDefault)
+                          ) : k.adaKonflikAcuan ? (
+                            <span className="inline-block px-2 py-0.5 rounded bg-amber-600 text-white font-sans text-[10px] font-bold">
+                              Belum Dipilih
+                            </span>
+                          ) : (
+                            "-"
+                          )}
+                        </div>
+                        <RingkasanTrendBadge ringkasan={k.riwayatHarga} />
                       </td>
                       <td className="py-3 px-2 min-w-60">
                         {k.latestSurvei ? (
@@ -430,6 +441,16 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
                       </td>
                       <td className="py-3 pl-2 pr-4 text-right whitespace-nowrap">
                         <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setRiwayatTarget({ id: k.id, nama: k.namaKomponen })
+                            }
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-slate-700 bg-white text-slate-800 hover:bg-slate-800 hover:text-white text-[11px] font-bold transition-colors cursor-pointer"
+                          >
+                            <History className="w-3.5 h-3.5" />
+                            <span>Riwayat</span>
+                          </button>
                           {k.latestSurvei && (
                             <button
                               type="button"
@@ -1029,6 +1050,13 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
           </form>
         </div>
       )}
+      <ModalRiwayatHarga
+        open={Boolean(riwayatTarget)}
+        entitas="MASTER_KOEFISIEN"
+        targetId={riwayatTarget?.id ?? null}
+        judulFallback={riwayatTarget?.nama}
+        onClose={() => setRiwayatTarget(null)}
+      />
     </>
   );
 }

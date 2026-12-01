@@ -12,6 +12,7 @@ import {
   ChevronRight,
   CornerDownRight,
   Eye,
+  History,
   Loader2,
   MapPin,
   Power,
@@ -28,6 +29,11 @@ import type {
 } from "@/lib/services/master-harga-service";
 import { setStatusHargaCabangAction } from "@/app/sb-specialist/actions";
 import { DetailHargaRilisContent } from "@/components/katalog/DetailHargaRilisContent";
+import {
+  ModalRiwayatHarga,
+  RingkasanTrendBadge,
+} from "@/components/global/ModalRiwayatHarga";
+import type { EntitasRiwayatHargaKey } from "@/lib/riwayat-harga-util";
 import {
   solidFilterSelectStyles,
   type SimpleSelectOption,
@@ -103,6 +109,11 @@ export function MasterHargaClient({
   // State Drill-Down Rincian AHSP & Survei 3 Toko (di dalam modal yang sama)
   const [detail, setDetail] = useState<DetailHargaRilis | null>(null);
   const [loadingRincianId, setLoadingRincianId] = useState<string | null>(null);
+  const [riwayatModal, setRiwayatModal] = useState<{
+    entitas: EntitasRiwayatHargaKey;
+    targetId: string;
+    judul: string;
+  } | null>(null);
   const modalBodyRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -659,6 +670,7 @@ export function MasterHargaClient({
                                       per {modalData.item.satuan}
                                       {!readonly && ` · Margin ${slot.marginPersen}%`}
                                     </div>
+                                    <RingkasanTrendBadge ringkasan={slot.riwayatHarga} />
                                   </td>
                                   <td className="py-2.5 px-3 text-right text-slate-400 font-medium">
                                     -
@@ -687,6 +699,20 @@ export function MasterHargaClient({
                                           <Eye className="w-3.5 h-3.5" />
                                         )}
                                         <span>Rincian</span>
+                                      </button>
+                                      <button
+                                        type="button"
+                                        onClick={() =>
+                                          setRiwayatModal({
+                                            entitas: "HARGA_CABANG",
+                                            targetId: slot.id,
+                                            judul: `${modalData.item.namaItem} · ${group.namaCabang} (${slot.namaDivisi})`,
+                                          })
+                                        }
+                                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border-2 border-slate-700 bg-white text-slate-800 hover:bg-slate-800 hover:text-white text-[11px] font-bold transition-colors cursor-pointer"
+                                      >
+                                        <History className="w-3.5 h-3.5" />
+                                        <span>Riwayat</span>
                                       </button>
                                       {!readonly && (
                                         <button
@@ -755,6 +781,7 @@ export function MasterHargaClient({
                                         <div className="text-[10px] text-slate-500 font-semibold">
                                           per {modalData.item.satuan}
                                         </div>
+                                        <RingkasanTrendBadge ringkasan={w.riwayatHarga} />
                                       </td>
                                       <td className="py-2 px-3 text-right whitespace-nowrap">
                                         <Selisih rp={w.selisihRp} persen={w.selisihPersen} />
@@ -770,19 +797,35 @@ export function MasterHargaClient({
                                         )}
                                       </td>
                                       <td className="py-2 px-3 text-center whitespace-nowrap">
-                                        <button
-                                          type="button"
-                                          onClick={() => bukaRincianWilayah(w.id)}
-                                          disabled={loadingRincianId === w.id}
-                                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border-2 border-amber-600 bg-white text-amber-800 hover:bg-amber-600 hover:text-white text-[11px] font-bold transition-colors cursor-pointer disabled:bg-slate-200"
-                                        >
-                                          {loadingRincianId === w.id ? (
-                                            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                          ) : (
-                                            <Eye className="w-3.5 h-3.5" />
-                                          )}
-                                          <span>Rincian</span>
-                                        </button>
+                                        <div className="inline-flex items-center gap-1.5">
+                                          <button
+                                            type="button"
+                                            onClick={() => bukaRincianWilayah(w.id)}
+                                            disabled={loadingRincianId === w.id}
+                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border-2 border-amber-600 bg-white text-amber-800 hover:bg-amber-600 hover:text-white text-[11px] font-bold transition-colors cursor-pointer disabled:bg-slate-200"
+                                          >
+                                            {loadingRincianId === w.id ? (
+                                              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+                                            ) : (
+                                              <Eye className="w-3.5 h-3.5" />
+                                            )}
+                                            <span>Rincian</span>
+                                          </button>
+                                          <button
+                                            type="button"
+                                            onClick={() =>
+                                              setRiwayatModal({
+                                                entitas: "HARGA_WILAYAH",
+                                                targetId: w.id,
+                                                judul: `${modalData.item.namaItem} · Wilayah ${w.namaWilayah}`,
+                                              })
+                                            }
+                                            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border-2 border-slate-700 bg-white text-slate-800 hover:bg-slate-800 hover:text-white text-[11px] font-bold transition-colors cursor-pointer"
+                                          >
+                                            <History className="w-3.5 h-3.5" />
+                                            <span>Riwayat</span>
+                                          </button>
+                                        </div>
                                       </td>
                                     </tr>
                                   ))}
@@ -850,6 +893,14 @@ export function MasterHargaClient({
           </div>,
           document.body
         )}
+
+      <ModalRiwayatHarga
+        open={Boolean(riwayatModal)}
+        entitas={riwayatModal?.entitas ?? "HARGA_CABANG"}
+        targetId={riwayatModal?.targetId ?? null}
+        judulFallback={riwayatModal?.judul}
+        onClose={() => setRiwayatModal(null)}
+      />
     </>
   );
 }

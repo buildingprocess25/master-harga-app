@@ -112,3 +112,8 @@ export type LampiranBanding = Prisma.LampiranBandingModel
  * 
  */
 export type ApprovalAuditLog = Prisma.ApprovalAuditLogModel
+/**
+ * Model RiwayatPerubahanHarga
+ * 
+ */
+export type RiwayatPerubahanHarga = Prisma.RiwayatPerubahanHargaModel

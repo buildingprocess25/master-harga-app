@@ -69,7 +69,8 @@ export const ModelName = {
   LampiranSurvei: 'LampiranSurvei',
   VotingKontraktor: 'VotingKontraktor',
   LampiranBanding: 'LampiranBanding',
-  ApprovalAuditLog: 'ApprovalAuditLog'
+  ApprovalAuditLog: 'ApprovalAuditLog',
+  RiwayatPerubahanHarga: 'RiwayatPerubahanHarga'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -395,6 +396,26 @@ export const ApprovalAuditLogScalarFieldEnum = {
 } as const
 
 export type ApprovalAuditLogScalarFieldEnum = (typeof ApprovalAuditLogScalarFieldEnum)[keyof typeof ApprovalAuditLogScalarFieldEnum]
+
+
+export const RiwayatPerubahanHargaScalarFieldEnum = {
+  id: 'id',
+  entitas: 'entitas',
+  masterKoefisienId: 'masterKoefisienId',
+  masterHargaCabangId: 'masterHargaCabangId',
+  masterHargaWilayahId: 'masterHargaWilayahId',
+  hargaSebelum: 'hargaSebelum',
+  hargaSesudah: 'hargaSesudah',
+  selisihNominal: 'selisihNominal',
+  selisihPersen: 'selisihPersen',
+  sumberPerubahan: 'sumberPerubahan',
+  catatan: 'catatan',
+  pengajuanHargaId: 'pengajuanHargaId',
+  diubahOlehId: 'diubahOlehId',
+  createdAt: 'createdAt'
+} as const
+
+export type RiwayatPerubahanHargaScalarFieldEnum = (typeof RiwayatPerubahanHargaScalarFieldEnum)[keyof typeof RiwayatPerubahanHargaScalarFieldEnum]
 
 
 export const SortOrder = {

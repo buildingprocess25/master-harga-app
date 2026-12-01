@@ -2,6 +2,10 @@ import prisma from "@/lib/prisma";
 import { bulat2 } from "@/lib/kalkulasi-ahsp";
 import { evaluasiAcuanSurveiKomponen } from "@/lib/master-survei-util";
 import { DomainError } from "@/lib/services/transisi-tiket";
+import {
+  catatRiwayatPerubahanHarga,
+  getRingkasanRiwayatByKoefisienIds,
+} from "@/lib/services/riwayat-harga-service";
 import { KategoriKoefisien, TipeLampiranSurvei } from "@/types";
 
 export const KATEGORI_SURVEI: KategoriKoefisien[] = ["MATERIAL", "ALAT"];
@@ -213,6 +217,10 @@ export async function getMasterSurveiData(filter: MasterSurveiFilter) {
     };
   };
 
+  const ringkasanRiwayatMap = await getRingkasanRiwayatByKoefisienIds(
+    koefRows.map((k) => k.id)
+  );
+
   const komponenSurvei = koefRows.map((k) => {
     const entriSurvei = k.rincianAHSP
       .map((r) => {
@@ -255,6 +263,7 @@ export async function getMasterSurveiData(filter: MasterSurveiFilter) {
       adaKonflikAcuan,
       variasiHargaList,
       latestSurvei: terbaru,
+      riwayatHarga: ringkasanRiwayatMap.get(k.id) ?? null,
     };
   });
 
@@ -328,6 +337,8 @@ export async function jadikanHargaAcuan(params: {
   masterKoefisienId: string;
   hargaBaru: number;
   divisiUser?: string | null;
+  diubahOlehId?: string | null;
+  catatan?: string | null;
 }) {
   const harga = Number(params.hargaBaru);
   if (!Number.isFinite(harga) || harga <= 0 || harga > 1_000_000_000) {
@@ -336,7 +347,13 @@ export async function jadikanHargaAcuan(params: {
 
   const koef = await prisma.masterKoefisien.findUnique({
     where: { id: params.masterKoefisienId },
-    select: { id: true, divisiId: true, namaKomponen: true, kategoriKomponen: true },
+    select: {
+      id: true,
+      divisiId: true,
+      namaKomponen: true,
+      kategoriKomponen: true,
+      hargaAcuanDefault: true,
+    },
   });
   if (!koef) throw new DomainError("Komponen koefisien tidak ditemukan.", 404);
   if (params.divisiUser && koef.divisiId !== params.divisiUser) {
@@ -346,12 +363,27 @@ export async function jadikanHargaAcuan(params: {
     throw new DomainError("Hanya komponen Material Bahan dan Peralatan yang dapat diperbarui dari survei pasar.");
   }
 
-  await prisma.masterKoefisien.update({
-    where: { id: koef.id },
-    data: { hargaAcuanDefault: bulat2(harga) },
+  const hargaBaruRounded = bulat2(harga);
+  const hargaSebelum = koef.hargaAcuanDefault?.toNumber() ?? null;
+
+  await prisma.$transaction(async (tx) => {
+    await tx.masterKoefisien.update({
+      where: { id: koef.id },
+      data: { hargaAcuanDefault: hargaBaruRounded },
+    });
+
+    await catatRiwayatPerubahanHarga(tx, {
+      entitas: "MASTER_KOEFISIEN",
+      masterKoefisienId: koef.id,
+      hargaSebelum,
+      hargaSesudah: hargaBaruRounded,
+      sumberPerubahan: "MASTER_SURVEI",
+      catatan: params.catatan ?? "Penetapan harga acuan dari hasil survei toko",
+      diubahOlehId: params.diubahOlehId ?? null,
+    });
   });
 
-  return { namaKomponen: koef.namaKomponen, hargaBaru: bulat2(harga) };
+  return { namaKomponen: koef.namaKomponen, hargaBaru: hargaBaruRounded };
 }
 
 export async function simpanMasterTokoSnb(input: {

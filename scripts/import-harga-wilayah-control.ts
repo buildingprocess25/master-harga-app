@@ -22,6 +22,7 @@ import {
   parseCsvHargaWilayah,
   type BarisImportHargaWilayah,
 } from "../src/lib/import-harga-wilayah";
+import { hitungDeltaPerubahanHarga } from "../src/lib/riwayat-harga-util";
 
 const DIVISI_ALIAS: Record<string, string> = {
   BLD: "DIV-BLD",
@@ -316,10 +317,10 @@ async function main() {
                 wilayahCabangId: wilayahId,
               },
             },
-            select: { id: true },
+            select: { id: true, hargaFinalWilayah: true },
           });
 
-          await tx.masterHargaWilayah.upsert({
+          const hw = await tx.masterHargaWilayah.upsert({
             where: {
               masterHargaCabangId_wilayahCabangId: {
                 masterHargaCabangId: m.masterHargaCabangId,
@@ -343,6 +344,25 @@ async function main() {
               berlakuSejak: m.berlakuSejakDate,
             },
           });
+
+          const delta = hitungDeltaPerubahanHarga(
+            existingHw ? existingHw.hargaFinalWilayah.toNumber() : null,
+            m.hargaFinalWilayah
+          );
+          if (delta.berubah) {
+            await tx.riwayatPerubahanHarga.create({
+              data: {
+                entitas: "HARGA_WILAYAH",
+                masterHargaWilayahId: hw.id,
+                hargaSebelum: delta.hargaSebelum,
+                hargaSesudah: delta.hargaSesudah,
+                selisihNominal: delta.selisihNominal,
+                selisihPersen: delta.selisihPersen,
+                sumberPerubahan: "IMPORT_CONTROL",
+                catatan: m.baris.catatan || "Import harga wilayah dari Control",
+              },
+            });
+          }
 
           if (existingHw) {
             updatedHarga += 1;

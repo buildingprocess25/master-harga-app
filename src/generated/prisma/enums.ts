@@ -82,3 +82,12 @@ export const JenisMitra = {
 } as const
 
 export type JenisMitra = (typeof JenisMitra)[keyof typeof JenisMitra]
+
+
+export const EntitasRiwayatHarga = {
+  MASTER_KOEFISIEN: 'MASTER_KOEFISIEN',
+  HARGA_CABANG: 'HARGA_CABANG',
+  HARGA_WILAYAH: 'HARGA_WILAYAH'
+} as const
+
+export type EntitasRiwayatHarga = (typeof EntitasRiwayatHarga)[keyof typeof EntitasRiwayatHarga]

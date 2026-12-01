@@ -79,6 +79,14 @@ enum JenisMitra {
   @@map("jenis_mitra")
 }
 
+enum EntitasRiwayatHarga {
+  MASTER_KOEFISIEN @map("MASTER_KOEFISIEN")
+  HARGA_CABANG     @map("HARGA_CABANG")
+  HARGA_WILAYAH    @map("HARGA_WILAYAH")
+
+  @@map("entitas_riwayat_harga")
+}
+
 // ============================================================================
 // 1. ORGANISASI: DIVISI, CABANG & WILAYAH
 // ============================================================================
@@ -164,6 +172,7 @@ model User {
   coverages          UserCabangCoverage[]
   pengajuanHargaList PengajuanHarga[]
   auditLogs          ApprovalAuditLog[]
+  riwayatHarga       RiwayatPerubahanHarga[]
 
   @@index([role, isActive], map: "idx_users_role_is_active")
   @@index([cabangId], map: "idx_users_cabang_id")
@@ -301,8 +310,9 @@ model MasterKoefisien {
   createdAt             DateTime @default(now()) @map("created_at")
   updatedAt             DateTime @updatedAt @map("updated_at")
 
-  divisi      Divisi                 @relation(fields: [divisiId], references: [id], onDelete: Cascade, map: "fk_master_koefisien_divisi")
-  rincianAHSP RincianAhspPengajuan[]
+  divisi       Divisi                  @relation(fields: [divisiId], references: [id], onDelete: Cascade, map: "fk_master_koefisien_divisi")
+  rincianAHSP  RincianAhspPengajuan[]
+  riwayatHarga RiwayatPerubahanHarga[]
 
   @@index([divisiId, kategoriKomponen], map: "idx_master_koefisien_divisi_kategori")
   @@map("master_koefisien")
@@ -327,8 +337,9 @@ model MasterHargaCabang {
   masterItem         MasterItem           @relation(fields: [masterItemId], references: [id], onDelete: Cascade, map: "fk_master_harga_cabang_item")
   cabang             Cabang               @relation(fields: [cabangId], references: [id], onDelete: Cascade, map: "fk_master_harga_cabang_cabang")
   divisi             Divisi               @relation(fields: [divisiId], references: [id], onDelete: Cascade, map: "fk_master_harga_cabang_divisi")
-  pengajuanTerakhir  PengajuanHarga?      @relation("RelasiHargaCabangRilis", fields: [pengajuanTerakhirId], references: [id], onDelete: SetNull, map: "fk_master_harga_cabang_pengajuan")
+  pengajuanTerakhir  PengajuanHarga?         @relation("RelasiHargaCabangRilis", fields: [pengajuanTerakhirId], references: [id], onDelete: SetNull, map: "fk_master_harga_cabang_pengajuan")
   masterHargaWilayah MasterHargaWilayah[]
+  riwayatHarga       RiwayatPerubahanHarga[]
 
   @@unique([masterItemId, cabangId, divisiId], map: "uq_master_harga_cabang_item_cabang_divisi")
   @@index([cabangId, statusHarga], map: "idx_master_harga_cabang_status")
@@ -348,9 +359,10 @@ model MasterHargaWilayah {
   berlakuSejak           DateTime          @default(now()) @map("berlaku_sejak")
   updatedAt              DateTime          @updatedAt @map("updated_at")
 
-  masterHargaCabang MasterHargaCabang @relation(fields: [masterHargaCabangId], references: [id], onDelete: Cascade, map: "fk_master_harga_wilayah_induk")
-  wilayahCabang     WilayahCabang     @relation(fields: [wilayahCabangId], references: [id], onDelete: Cascade, map: "fk_master_harga_wilayah_wilayah")
-  pengajuanTerakhir PengajuanHarga?   @relation("RelasiHargaWilayahRilis", fields: [pengajuanTerakhirId], references: [id], onDelete: SetNull, map: "fk_master_harga_wilayah_pengajuan")
+  masterHargaCabang MasterHargaCabang       @relation(fields: [masterHargaCabangId], references: [id], onDelete: Cascade, map: "fk_master_harga_wilayah_induk")
+  wilayahCabang     WilayahCabang           @relation(fields: [wilayahCabangId], references: [id], onDelete: Cascade, map: "fk_master_harga_wilayah_wilayah")
+  pengajuanTerakhir PengajuanHarga?         @relation("RelasiHargaWilayahRilis", fields: [pengajuanTerakhirId], references: [id], onDelete: SetNull, map: "fk_master_harga_wilayah_pengajuan")
+  riwayatHarga      RiwayatPerubahanHarga[]
 
   @@unique([masterHargaCabangId, wilayahCabangId], map: "uq_master_harga_wilayah_induk_wilayah")
   @@index([wilayahCabangId, statusHarga], map: "idx_master_harga_wilayah_status")
@@ -393,6 +405,7 @@ model PengajuanHarga {
   auditLogs            ApprovalAuditLog[]
   hargaCabangList      MasterHargaCabang[]    @relation("RelasiHargaCabangRilis")
   hargaWilayahList     MasterHargaWilayah[]   @relation("RelasiHargaWilayahRilis")
+  riwayatHarga         RiwayatPerubahanHarga[]
 
   @@index([cabangId, status], map: "idx_pengajuan_harga_cabang_status")
   @@index([status], map: "idx_pengajuan_harga_status")
@@ -514,4 +527,37 @@ model ApprovalAuditLog {
 
   @@index([pengajuanHargaId], map: "idx_approval_audit_log_pengajuan_id")
   @@map("approval_audit_log")
+}
+
+// ============================================================================
+// 9. RIWAYAT PERUBAHAN HARGA & TREND (AUDIT HARGA)
+// ============================================================================
+
+model RiwayatPerubahanHarga {
+  id                   String              @id(map: "pk_riwayat_perubahan_harga") @default(cuid()) @map("id")
+  entitas              EntitasRiwayatHarga @map("entitas")
+  masterKoefisienId    String?             @map("master_koefisien_id")
+  masterHargaCabangId  String?             @map("master_harga_cabang_id")
+  masterHargaWilayahId String?             @map("master_harga_wilayah_id")
+  hargaSebelum         Decimal?            @db.Decimal(15, 2) @map("harga_sebelum")
+  hargaSesudah         Decimal             @db.Decimal(15, 2) @map("harga_sesudah")
+  selisihNominal       Decimal             @db.Decimal(15, 2) @map("selisih_nominal")
+  selisihPersen        Decimal             @db.Decimal(7, 2) @map("selisih_persen")
+  sumberPerubahan      String              @map("sumber_perubahan")
+  catatan              String?             @map("catatan")
+  pengajuanHargaId     String?             @map("pengajuan_harga_id")
+  diubahOlehId         String?             @map("diubah_oleh_id")
+  createdAt            DateTime            @default(now()) @map("created_at")
+
+  masterKoefisien    MasterKoefisien?    @relation(fields: [masterKoefisienId], references: [id], onDelete: Cascade, map: "fk_riwayat_harga_koefisien")
+  masterHargaCabang  MasterHargaCabang?  @relation(fields: [masterHargaCabangId], references: [id], onDelete: Cascade, map: "fk_riwayat_harga_cabang")
+  masterHargaWilayah MasterHargaWilayah? @relation(fields: [masterHargaWilayahId], references: [id], onDelete: Cascade, map: "fk_riwayat_harga_wilayah")
+  pengajuanHarga     PengajuanHarga?     @relation(fields: [pengajuanHargaId], references: [id], onDelete: SetNull, map: "fk_riwayat_harga_pengajuan")
+  diubahOleh         User?               @relation(fields: [diubahOlehId], references: [id], onDelete: SetNull, map: "fk_riwayat_harga_user")
+
+  @@index([entitas, masterKoefisienId, createdAt], map: "idx_riwayat_harga_koefisien")
+  @@index([entitas, masterHargaCabangId, createdAt], map: "idx_riwayat_harga_cabang")
+  @@index([entitas, masterHargaWilayahId, createdAt], map: "idx_riwayat_harga_wilayah")
+  @@index([pengajuanHargaId], map: "idx_riwayat_harga_pengajuan")
+  @@map("riwayat_perubahan_harga")
 }
