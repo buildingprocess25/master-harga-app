@@ -11,7 +11,7 @@ Gunakan tabel di bawah ini untuk memantau progres implementasi Sprint Revisi (ub
 | Phase | Dokumen Tasks | Ref. Note | Target Jadwal | Tier Effort | Checklist | Status |
 | :---: | :--- | :---: | :--- | :--- | :---: | :--- |
 | **R1** | **[`tasks_revisi_phase_1_notif_regional.md`](./tasks_revisi_phase_1_notif_regional.md)** — Alert & Tab Penolakan Kontraktor Regional | Poin 7 | Minggu 1 (Hari 1) | Tier 1: Effortless (`0,5–1 hari`) | `4 / 4` | `[x] Selesai` |
-| **R2** | **[`tasks_revisi_phase_2_survei_dinamis.md`](./tasks_revisi_phase_2_survei_dinamis.md)** — Survei Min. 3 Toko + Tombol `(+)` s.d. 10 Toko | Poin 4 | Minggu 1 (Hari 2–3) | Tier 2: Rendah–Sedang (`1,5–2 hari`) | `0 / 7` | `[ ] Belum Dimulai` |
+| **R2** | **[`tasks_revisi_phase_2_survei_dinamis.md`](./tasks_revisi_phase_2_survei_dinamis.md)** — Survei Min. 3 Toko + Tombol `(+)` s.d. 10 Toko | Poin 4 | Minggu 1 (Hari 2–3) | Tier 2: Rendah–Sedang (`1,5–2 hari`) | `7 / 7` | `[x] Selesai` |
 | **R3** | **[`tasks_revisi_phase_3_perapian_ui.md`](./tasks_revisi_phase_3_perapian_ui.md)** — Perapian Kepadatan UI & Ruang Napas Visual | Poin 10 | Minggu 1 (Hari 4–5) & Minggu 2 (Hari 10) | Tier 2: Sedang (`2,5–3 hari`) | `0 / 6` | `[ ] Belum Dimulai` |
 | **R4** | **[`tasks_revisi_phase_4_matriks_cabang.md`](./tasks_revisi_phase_4_matriks_cabang.md)** — Tabel Matriks Perbandingan Harga per Cabang | Poin 8 | Minggu 2 (Hari 6–8) | Tier 2: Sedang (`2–2,5 hari`) | `0 / 6` | `[ ] Belum Dimulai` |
 | **R5** | **[`tasks_revisi_phase_5_harga_wilayah.md`](./tasks_revisi_phase_5_harga_wilayah.md)** — Visibilitas UI Harga Wilayah & Script Seeding Excel Control | Poin 1 | Minggu 2 (Hari 8–9) | Tier 2: Sedang (`1,5–2 hari`) | `0 / 5` | `[ ] Belum Dimulai` |

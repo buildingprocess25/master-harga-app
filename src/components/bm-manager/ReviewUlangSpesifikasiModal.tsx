@@ -23,6 +23,10 @@ import type { KategoriKoefisien } from "@/types";
 import { RincianSurvei3TokoCard } from "@/components/global/RincianSurvei3TokoCard";
 import { hitungAhsp } from "@/lib/kalkulasi-ahsp";
 import {
+  MAX_TOKO_SURVEI,
+  MIN_TOKO_SURVEI,
+  buatTokoKosong,
+  hitungRataRataTokoSurvei,
   hitungSelisihTerhadapInduk,
   isKomponenHargaEditableWilayah,
   makeThreeStores,
@@ -318,7 +322,7 @@ export function ReviewUlangSpesifikasiModal({
     [komponenInduk]
   );
 
-  // Kalkulasi estimasi harga baru dari input survei 3 toko saat ini
+  // Kalkulasi estimasi harga baru dari input survei toko saat ini (minimal 3 toko)
   const kalkulasiLive = useMemo(() => {
     if (komponenInduk.length === 0) return null;
     const marginFallback = activeDivisionObj?.marginTotalPersen ?? 8;
@@ -327,14 +331,7 @@ export function ReviewUlangSpesifikasiModal({
       if (isKomponenHargaEditableWilayah(k.kategori)) {
         const stores = surveiMap[k.id] ?? [];
         const valid = stores.filter((s) => s.namaToko?.trim() && Number(s.hargaSatuan) > 0);
-        if (valid.length === 3) {
-          hargaAcuan = Math.round(
-            (Number(valid[0].hargaSatuan) +
-              Number(valid[1].hargaSatuan) +
-              Number(valid[2].hargaSatuan)) /
-              3
-          );
-        } else if (valid.length > 0) {
+        if (valid.length > 0) {
           hargaAcuan = Math.round(
             valid.reduce((acc, s) => acc + Number(s.hargaSatuan), 0) / valid.length
           );
@@ -400,6 +397,28 @@ export function ReviewUlangSpesifikasiModal({
     });
   };
 
+  const handleAddStore = (kompId: string) => {
+    setSurveiMap((prev) => {
+      const current = prev[kompId] ? [...prev[kompId]] : makeThreeStores();
+      if (current.length >= MAX_TOKO_SURVEI) return prev;
+      return {
+        ...prev,
+        [kompId]: [...current, buatTokoKosong(current.length + 1)],
+      };
+    });
+  };
+
+  const handleRemoveStore = (kompId: string, storeIdx: number) => {
+    setSurveiMap((prev) => {
+      const current = prev[kompId] ? [...prev[kompId]] : makeThreeStores();
+      if (current.length <= MIN_TOKO_SURVEI || storeIdx < MIN_TOKO_SURVEI) return prev;
+      const next = current
+        .filter((_, idx) => idx !== storeIdx)
+        .map((s, idx) => ({ ...s, noToko: idx + 1 }));
+      return { ...prev, [kompId]: next };
+    });
+  };
+
   const handleToggleDivisi = (divId: string) => {
     if (!selectableDivisiIdsForSelectedItem.includes(divId)) return;
     setSelectedDivisiIds((prev) =>
@@ -455,14 +474,24 @@ export function ReviewUlangSpesifikasiModal({
     }
 
     for (const k of editableKomponen) {
-      const stores = surveiMap[k.id] ?? [];
-      const valid = stores.filter((s) => s.namaToko?.trim() && Number(s.hargaSatuan) > 0);
-      if (valid.length < 3) {
+      const stores = surveiMap[k.id] ?? makeThreeStores();
+      if (stores.length > MAX_TOKO_SURVEI) {
         setOpenAccordions((prev) => (prev.includes(k.id) ? prev : [...prev, k.id]));
         Swal.fire({
           icon: "warning",
-          title: "Survei 3 Toko Belum Lengkap",
-          text: `Komponen "${k.namaKomponen}" wajib diisi lengkap untuk 3 toko dengan harga > Rp 0.`,
+          title: "Melebihi Batas Toko",
+          text: `Komponen "${k.namaKomponen}" maksimal ${MAX_TOKO_SURVEI} toko survei.`,
+          confirmButtonColor: "#ED1C24",
+        });
+        return false;
+      }
+      const { validStores } = hitungRataRataTokoSurvei(stores);
+      if (validStores.length < MIN_TOKO_SURVEI || validStores.length < stores.length) {
+        setOpenAccordions((prev) => (prev.includes(k.id) ? prev : [...prev, k.id]));
+        Swal.fire({
+          icon: "warning",
+          title: "Survei Toko Belum Lengkap",
+          text: `Komponen "${k.namaKomponen}" wajib diisi lengkap untuk semua baris toko (minimal ${MIN_TOKO_SURVEI} toko) dengan harga > Rp 0.`,
           confirmButtonColor: "#ED1C24",
         });
         return false;
@@ -664,7 +693,7 @@ export function ReviewUlangSpesifikasiModal({
                 Pengajuan Review Ulang Harga &amp; Spesifikasi
               </h2>
               <p className="text-xs text-slate-600 font-medium">
-                Pilih item aktif Cabang {cabangName}, perbarui survei 3 toko, lalu teruskan langsung ke Approval S&amp;B.
+                Pilih item aktif Cabang {cabangName}, perbarui survei toko (minimal 3 toko), lalu teruskan langsung ke Approval S&amp;B.
               </p>
             </div>
           </div>
@@ -1147,7 +1176,7 @@ export function ReviewUlangSpesifikasiModal({
                       6
                     </span>
                     <h3 className="text-xs font-black text-slate-800 tracking-wide uppercase">
-                      Input Survei 3 Toko (Bahan &amp; Peralatan)
+                      Input Survei Toko (Min. 3 Toko · Bahan &amp; Peralatan)
                     </h3>
                   </div>
 
@@ -1242,23 +1271,16 @@ export function ReviewUlangSpesifikasiModal({
 
                 {editableKomponen.length === 0 ? (
                   <div className="p-3 bg-white border-2 border-slate-300 rounded-xl text-xs font-semibold text-slate-700">
-                    Item ini hanya memiliki komponen Tenaga Kerja &amp; Lainnya (tidak memerlukan survei 3 toko).
+                    Item ini hanya memiliki komponen Tenaga Kerja &amp; Lainnya (tidak memerlukan survei toko).
                   </div>
                 ) : (
                   <div className="space-y-3">
                     {editableKomponen.map((k, idx) => {
                       const isAccOpen = openAccordions.includes(k.id);
                       const stores = surveiMap[k.id] ?? makeThreeStores();
-                      const valid = stores.filter(
-                        (s) => s.namaToko?.trim() && Number(s.hargaSatuan) > 0
-                      );
-                      const rataRata =
-                        valid.length > 0
-                          ? Math.round(
-                              valid.reduce((acc, s) => acc + Number(s.hargaSatuan), 0) /
-                                valid.length
-                            )
-                          : 0;
+                      const { validCount, rataRata } = hitungRataRataTokoSurvei(stores);
+                      const isComplete =
+                        validCount >= MIN_TOKO_SURVEI && validCount === stores.length;
                       const subtotal = Math.round(
                         rataRata * k.nilaiKoefisien * (1 + k.marginPersen / 100)
                       );
@@ -1288,13 +1310,13 @@ export function ReviewUlangSpesifikasiModal({
                                   <span className="font-bold text-slate-900 text-xs">
                                     {k.namaKomponen}
                                   </span>
-                                  {valid.length === 3 ? (
+                                  {isComplete ? (
                                     <span className="px-2 py-0.5 rounded-full bg-emerald-600 text-white text-[10px] font-bold">
-                                      3/3 Toko Terisi
+                                      {validCount} Toko Valid
                                     </span>
                                   ) : (
                                     <span className="px-2 py-0.5 rounded-full bg-amber-600 text-white text-[10px] font-bold">
-                                      {valid.length}/3 Toko Terisi
+                                      {validCount}/{stores.length} Toko Terisi
                                     </span>
                                   )}
                                 </div>
@@ -1307,7 +1329,7 @@ export function ReviewUlangSpesifikasiModal({
                             <div className="flex items-center gap-4 text-right shrink-0">
                               <div>
                                 <span className="text-[10px] text-slate-500 font-bold uppercase block">
-                                  Rata-Rata 3 Toko
+                                  Rata-Rata {stores.length} Toko
                                 </span>
                                 <span className="font-mono font-bold text-[#005BAC] text-xs">
                                   {formatRupiah(rataRata)} / {k.satuan}
@@ -1343,6 +1365,8 @@ export function ReviewUlangSpesifikasiModal({
                                 onChangeToko={(storeIdx, updated) =>
                                   handleChangeToko(k.id, storeIdx, updated)
                                 }
+                                onAddStore={() => handleAddStore(k.id)}
+                                onRemoveStore={(storeIdx) => handleRemoveStore(k.id, storeIdx)}
                               />
                             </div>
                           )}

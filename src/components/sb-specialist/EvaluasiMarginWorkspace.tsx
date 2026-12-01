@@ -139,7 +139,7 @@ export function EvaluasiMarginWorkspace({
               <li key={k.id}><span className="font-semibold">{k.namaKomponen}</span>: belum ada data survei, rekomendasi tidak dapat dikirim.</li>
             ))}
             {kurangToko.map((k) => (
-              <li key={k.id}><span className="font-semibold">{k.namaKomponen}</span>: baru {k.jumlahToko} dari 3 toko yang disurvei.</li>
+              <li key={k.id}><span className="font-semibold">{k.namaKomponen}</span>: baru {k.jumlahToko} dari minimal 3 toko yang disurvei.</li>
             ))}
             {sebaranTinggi.map((k) => (
               <li key={k.id}>

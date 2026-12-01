@@ -261,7 +261,7 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
             )}
           >
             <History className="w-3.5 h-3.5" />
-            <span>Riwayat Survei 3 Toko</span>
+            <span>Riwayat Survei Toko</span>
             <span
               className={cn(
                 "px-2 py-0.5 rounded-full text-[10px] font-black",
@@ -325,7 +325,7 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
                   <th className="py-3 pl-4 pr-2">Komponen</th>
                   <th className="py-3 px-2">Divisi</th>
                   <th className="py-3 px-2 text-right">Harga Acuan Koefisien</th>
-                  <th className="py-3 px-2">Survei 3 Toko Terbaru</th>
+                  <th className="py-3 px-2">Survei Toko Terbaru</th>
                   <th className="py-3 px-2 text-right">Rata-Rata Survei</th>
                   <th className="py-3 pl-2 pr-4 text-right">Aksi</th>
                 </tr>
@@ -408,7 +408,7 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
                           </div>
                         ) : (
                           <span className="text-slate-400 italic">
-                            Belum ada data survei 3 toko
+                            Belum ada data survei toko
                           </span>
                         )}
                       </td>
@@ -489,7 +489,7 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
         <div className="overflow-x-auto">
           {data.riwayatSurvei.length === 0 ? (
             <p className="py-12 text-center text-xs text-slate-500 font-medium">
-              Belum ada riwayat survei 3 toko yang sesuai filter.
+              Belum ada riwayat survei toko yang sesuai filter.
             </p>
           ) : (
             <table className="w-full text-xs text-left">
@@ -497,7 +497,7 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
                 <tr>
                   <th className="py-3 pl-4 pr-2">Cabang &amp; Tanggal</th>
                   <th className="py-3 px-2">Komponen &amp; Item</th>
-                  <th className="py-3 px-2">Hasil 3 Toko</th>
+                  <th className="py-3 px-2">Hasil Survei Toko</th>
                   <th className="py-3 px-2 text-right">Rata-Rata Survei</th>
                   <th className="py-3 pl-2 pr-4 text-right">Aksi</th>
                 </tr>
