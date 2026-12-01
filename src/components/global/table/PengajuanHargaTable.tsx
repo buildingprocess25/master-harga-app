@@ -4,8 +4,6 @@ import React, { useState, useMemo } from "react";
 import { usePathname } from "next/navigation";
 import {
   FileText,
-  Calendar,
-  Building2,
   Download,
   FileSpreadsheet,
   ChevronDown,
@@ -162,19 +160,15 @@ export function PengajuanHargaTable({
       className={`bg-white rounded-xl border-2 border-slate-300 shadow-xs overflow-hidden ${className}`}
     >
       {/* Table Card Header with Counter, Paket Grouping Toggle & Export Actions */}
-      <div className="px-5 py-3.5 border-b-2 border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="px-5 py-3 border-b-2 border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 flex-wrap">
           <span className="text-xs font-black uppercase tracking-wider text-slate-800">
             {title}
           </span>
-          <span className="text-[11px] bg-[#005BAC] text-white px-2.5 py-0.5 rounded-full font-bold">
-            {items.length} Material
+          <span className="text-xs font-semibold text-slate-600">
+            · {items.length} item
+            {isGrouped && paketGroups.length > 0 ? ` · ${paketGroups.length} grup` : ""}
           </span>
-          {isGrouped && paketGroups.length > 0 && (
-            <span className="text-[11px] bg-slate-800 text-white px-2.5 py-0.5 rounded-full font-bold">
-              {paketGroups.length} Paket
-            </span>
-          )}
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -186,7 +180,7 @@ export function PengajuanHargaTable({
                 ? "bg-[#005BAC] border-[#005BAC] text-white hover:bg-[#004585]"
                 : "bg-white border-slate-300 text-slate-700 hover:bg-slate-100"
             }`}
-            title="Alihkan tampilan grup paket pengajuan harian"
+            title="Alihkan tampilan grup pengajuan harian"
           >
             <Layers className="w-3.5 h-3.5" />
             <span>{isGrouped ? "Grup Paket" : "Semua Baris"}</span>
@@ -208,10 +202,10 @@ export function PengajuanHargaTable({
                 type="button"
                 onClick={() => exportToExcel(items, exportFilename)}
                 disabled={loading || items.length === 0}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-[#0F8A5F] bg-white hover:bg-emerald-50 text-[#0F8A5F] text-xs font-bold cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-[#0F8A5F] bg-white hover:bg-[#0F8A5F] text-[#0F8A5F] hover:text-white text-xs font-bold cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
                 title="Ekspor data ke format Excel"
               >
-                <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F8A5F]" />
+                <FileSpreadsheet className="w-3.5 h-3.5" />
                 <span>Excel</span>
               </button>
             </>
@@ -224,49 +218,49 @@ export function PengajuanHargaTable({
         <table className="w-full border-collapse text-left text-xs">
           <thead>
             <tr className="bg-slate-100 border-b-2 border-slate-200 text-slate-700 font-extrabold uppercase tracking-wider text-[11px]">
-              <th className="text-center px-3 py-3 border-r-2 border-slate-200 whitespace-nowrap w-12">
+              <th className="text-center px-3 py-3 whitespace-nowrap w-12">
                 No
               </th>
-              <th className="text-center px-3.5 py-3 border-r-2 border-slate-200 whitespace-nowrap">
+              <th className="text-center px-3.5 py-3 whitespace-nowrap">
                 Kode
               </th>
 
               {showTanggal && (
-                <th className="px-3 py-3 border-r-2 border-slate-200 whitespace-nowrap text-center w-28">
+                <th className="px-3.5 py-3 whitespace-nowrap text-center w-28">
                   Tanggal
                 </th>
               )}
 
               {showCabang && (
-                <th className="px-3 py-3 border-r-2 border-slate-200 whitespace-nowrap text-center w-32">
+                <th className="px-3.5 py-3 whitespace-nowrap text-center w-32">
                   Cabang / Wilayah
                 </th>
               )}
 
-              <th className="px-3.5 py-3 border-r-2 border-slate-200 whitespace-nowrap">
+              <th className="px-3.5 py-3 whitespace-nowrap">
                 Material &amp; Spesifikasi
               </th>
-              <th className="px-3.5 py-3 border-r-2 border-slate-200 whitespace-nowrap">
+              <th className="px-3.5 py-3 whitespace-nowrap">
                 Deskripsi Lengkap
               </th>
-              <th className="px-3.5 py-3 border-r-2 border-slate-200 whitespace-nowrap">
+              <th className="px-3.5 py-3 whitespace-nowrap">
                 Kategori &amp; Area
               </th>
 
               {showHarga && (
-                <th className="text-left px-3.5 py-3 border-r-2 border-slate-200 whitespace-nowrap">
+                <th className="text-left px-3.5 py-3 whitespace-nowrap">
                   Estimasi Harga
                 </th>
               )}
 
               {showStatus && (
-                <th className="px-3 py-3 border-r-2 border-slate-200 text-center w-36 min-w-32">
+                <th className="px-3.5 py-3 text-center w-36 min-w-32">
                   Status
                 </th>
               )}
 
               {showCatatanReview && (
-                <th className="px-3.5 py-3 border-r-2 border-slate-200 whitespace-nowrap text-center">
+                <th className="px-3.5 py-3 whitespace-nowrap text-center">
                   Catatan Review
                 </th>
               )}
@@ -276,7 +270,7 @@ export function PengajuanHargaTable({
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y-2 divide-slate-100 text-slate-800">
+          <tbody className="divide-y divide-slate-200 text-slate-800">
             {loading ? (
               <TableLoadingSkeleton colSpan={totalCols} rowCount={5} />
             ) : items.length === 0 ? (
@@ -315,19 +309,17 @@ export function PengajuanHargaTable({
                 return (
                   <tr
                     key={item.id || idx}
-                    className={`transition-colors ${
-                      isPendingBm
-                        ? "bg-amber-50 hover:bg-amber-100/70"
-                        : "hover:bg-slate-50"
+                    className={`bg-white hover:bg-slate-50 transition-colors ${
+                      isPendingBm ? "border-l-4 border-l-amber-500" : ""
                     }`}
                   >
                     {/* 1. No */}
-                    <td className="text-center px-3 py-3 font-bold text-slate-600 border-r-2 border-slate-100">
+                    <td className="text-center px-3 py-3.5 font-bold text-slate-600">
                       {idx + 1}
                     </td>
 
                     {/* 2. Kode Item / No Tiket */}
-                    <td className="px-3.5 py-3 border-r-2 border-slate-100 text-center">
+                    <td className="px-3.5 py-3.5 text-center">
                       <CodeBadge
                         code={kode}
                         isTrial={Boolean(item.isTrial)}
@@ -336,26 +328,24 @@ export function PengajuanHargaTable({
 
                     {/* 3. Tanggal Pengajuan */}
                     {showTanggal && (
-                      <td className="px-3 py-3 border-r-2 border-slate-100 text-center whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-300 font-bold">
-                          <Calendar className="w-3 h-3 text-slate-500" />
-                          <span>{formatTanggal(tgl)}</span>
-                        </div>
+                      <td className="px-3.5 py-3.5 text-center whitespace-nowrap">
+                        <span className="text-xs font-mono text-slate-700 tabular-nums">
+                          {formatTanggal(tgl)}
+                        </span>
                       </td>
                     )}
 
                     {/* 4. Cabang / Wilayah */}
                     {showCabang && (
-                      <td className="px-3 py-3 border-r-2 border-slate-100 text-center whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-[#005BAC] border-2 border-blue-200">
-                          <Building2 className="w-3 h-3 text-[#005BAC]" />
-                          <span>{cabangName}</span>
+                      <td className="px-3.5 py-3.5 text-center whitespace-nowrap">
+                        <span className="text-xs font-semibold text-slate-800">
+                          {cabangName}
                         </span>
                       </td>
                     )}
 
                     {/* 5. Material & Spesifikasi */}
-                    <td className="px-3.5 py-3 border-r-2 border-slate-100">
+                    <td className="px-3.5 py-3.5">
                       <MaterialSpecCell
                         item={nama}
                         merk={item.merk}
@@ -364,7 +354,7 @@ export function PengajuanHargaTable({
                     </td>
 
                     {/* 6. Deskripsi Lengkap */}
-                    <td className="px-3.5 py-3 border-r-2 border-slate-100">
+                    <td className="px-3.5 py-3.5">
                       <DescriptionCell
                         description={deskripsi}
                         detailHref={detailLink}
@@ -372,7 +362,7 @@ export function PengajuanHargaTable({
                     </td>
 
                     {/* 7. Kategori & Area */}
-                    <td className="px-3.5 py-3 border-r-2 border-slate-100">
+                    <td className="px-3.5 py-3.5">
                       <CategoryAreaCell
                         kategori={item.kategori}
                         implementasi={item.implementasi}
@@ -382,14 +372,14 @@ export function PengajuanHargaTable({
 
                     {/* 8. Estimasi Harga */}
                     {showHarga && (
-                      <td className="px-3.5 py-3 border-r-2 border-slate-100 whitespace-nowrap">
+                      <td className="px-3.5 py-3.5 whitespace-nowrap">
                         <PriceCell price={harga} satuan={item.satuan} />
                       </td>
                     )}
 
                     {/* 9. Status Badge */}
                     {showStatus && (
-                      <td className="px-3 py-3 text-center border-r-2 border-slate-100 w-36 min-w-32">
+                      <td className="px-3.5 py-3.5 text-center w-36 min-w-32">
                         <div className="flex items-center justify-center">
                           <StatusBadge
                             status={item.status}
@@ -401,7 +391,7 @@ export function PengajuanHargaTable({
 
                     {/* 10. Catatan Review */}
                     {showCatatanReview && (
-                      <td className="px-3.5 py-3 text-center border-r-2 border-slate-100 whitespace-nowrap">
+                      <td className="px-3.5 py-3.5 text-center whitespace-nowrap">
                         {catatan ? (
                           <button
                             type="button"
@@ -412,9 +402,9 @@ export function PengajuanHargaTable({
                                 handleDefaultViewCatatan(item);
                               }
                             }}
-                            className="h-7 text-[11px] px-2.5 border-2 border-amber-400 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg inline-flex items-center gap-1.5 font-bold cursor-pointer shadow-xs transition-colors"
+                            className="h-7 text-[11px] px-2.5 border-2 border-amber-600 bg-white hover:bg-amber-600 text-amber-700 hover:text-white rounded-lg inline-flex items-center gap-1.5 font-bold cursor-pointer shadow-xs transition-colors"
                           >
-                            <FileText className="w-3.5 h-3.5 text-amber-700" />
+                            <FileText className="w-3.5 h-3.5" />
                             <span>Lihat Catatan</span>
                           </button>
                         ) : (
@@ -424,7 +414,7 @@ export function PengajuanHargaTable({
                     )}
 
                     {/* 11. Aksi */}
-                    <td className="text-center px-3.5 py-3 whitespace-nowrap">
+                    <td className="text-center px-3.5 py-3.5 whitespace-nowrap">
                       <TableActionButtons
                         item={item}
                         detailHref={getDetailHref}
@@ -441,7 +431,6 @@ export function PengajuanHargaTable({
 
               return paketGroups.map((group) => {
                 const isCollapsed = Boolean(collapsedPakets[group.paketKey]);
-                const statusEntries = Object.entries(group.statusCounts);
                 return (
                   <React.Fragment key={group.paketKey}>
                     <tr
@@ -465,17 +454,6 @@ export function PengajuanHargaTable({
                             <span className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-black">
                               {group.items.length} Item
                             </span>
-                          </div>
-
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            {statusEntries.map(([st, count]) => (
-                              <span
-                                key={st}
-                                className="px-2 py-0.5 rounded bg-slate-700 border border-slate-500 text-white text-[10px] font-bold"
-                              >
-                                {count} {st.replace(/_/g, " ")}
-                              </span>
-                            ))}
                           </div>
                         </div>
                       </td>

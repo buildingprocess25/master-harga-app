@@ -170,36 +170,34 @@ export default function RegionalManagerDashboardPage() {
         { label: "Persetujuan" },
       ]}
     >
-      <div className="space-y-6">
-        {/* Hero Section Bersih & Tegas */}
-        <div className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-5">
-          <div className="flex items-center gap-4">
-            <div className="w-12 h-12 rounded-xl bg-[#005BAC] text-white flex items-center justify-center shrink-0 shadow-xs">
-              <ShieldCheck className="w-6 h-6 stroke-[2.2]" />
+      <div className="space-y-4">
+        {/* Hero Section Bersih & Ringkas */}
+        <div className="bg-white border-2 border-slate-300 rounded-xl p-4 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+          <div className="flex items-center gap-3.5">
+            <div className="w-10 h-10 rounded-xl bg-[#005BAC] text-white flex items-center justify-center shrink-0">
+              <ShieldCheck className="w-5 h-5 stroke-[2.2]" />
             </div>
             <div>
-              <div className="flex items-center gap-2 flex-wrap">
-                <h1 className="text-lg md:text-xl font-black text-slate-900 tracking-tight">
-                  B&amp;M Regional Manager
-                </h1>
-              </div>
-              <p className="text-xs text-slate-600 font-medium mt-1">
+              <h1 className="text-base md:text-lg font-black text-slate-900 tracking-tight">
+                B&amp;M Regional Manager
+              </h1>
+              <p className="text-xs text-slate-600 font-medium mt-0.5">
                 Persetujuan harga satuan dan penawaran kontraktor.
               </p>
             </div>
           </div>
 
           {/* Quick Metrics */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <button
               type="button"
               onClick={() => setActiveTab("approval")}
-              className="bg-white border-2 border-rose-400 hover:border-rose-600 rounded-xl px-3.5 py-2 text-center min-w-[110px] shadow-2xs transition-colors cursor-pointer"
+              className="bg-white border-2 border-slate-300 hover:border-[#005BAC] rounded-xl px-3 py-1.5 text-center min-w-[100px] transition-colors cursor-pointer"
             >
-              <span className="text-[11px] text-rose-800 font-extrabold block uppercase tracking-wider">
+              <span className="text-[10px] text-slate-600 font-bold block uppercase tracking-wider">
                 Perlu Persetujuan
               </span>
-              <span className="text-xl font-black text-rose-900 leading-tight">
+              <span className="text-lg font-black text-rose-700 leading-tight font-mono tabular-nums">
                 {itemsApprovalRaw.length}
               </span>
             </button>
@@ -207,21 +205,21 @@ export default function RegionalManagerDashboardPage() {
             <button
               type="button"
               onClick={() => setActiveTab("ditolak")}
-              className={`bg-white border-2 rounded-xl px-3.5 py-2 text-center min-w-[110px] shadow-2xs transition-colors cursor-pointer ${
+              className={`bg-white border-2 rounded-xl px-3 py-1.5 text-center min-w-[100px] transition-colors cursor-pointer ${
                 itemsDitolakRaw.length > 0
                   ? "border-[#ED1C24] hover:border-[#C4141B]"
-                  : "border-slate-300 hover:border-slate-400"
+                  : "border-slate-300 hover:border-[#005BAC]"
               }`}
             >
               <span
-                className={`text-[11px] font-extrabold block uppercase tracking-wider ${
+                className={`text-[10px] font-bold block uppercase tracking-wider ${
                   itemsDitolakRaw.length > 0 ? "text-[#990F14]" : "text-slate-600"
                 }`}
               >
                 Ditolak Kontraktor
               </span>
               <span
-                className={`text-xl font-black leading-tight ${
+                className={`text-lg font-black leading-tight font-mono tabular-nums ${
                   itemsDitolakRaw.length > 0 ? "text-[#990F14]" : "text-slate-900"
                 }`}
               >
@@ -232,12 +230,12 @@ export default function RegionalManagerDashboardPage() {
             <button
               type="button"
               onClick={() => setActiveTab("kuorum")}
-              className="bg-white border-2 border-blue-400 hover:border-blue-600 rounded-xl px-3.5 py-2 text-center min-w-[110px] shadow-2xs transition-colors cursor-pointer"
+              className="bg-white border-2 border-slate-300 hover:border-[#005BAC] rounded-xl px-3 py-1.5 text-center min-w-[100px] transition-colors cursor-pointer"
             >
-              <span className="text-[11px] text-blue-800 font-extrabold block uppercase tracking-wider">
+              <span className="text-[10px] text-slate-600 font-bold block uppercase tracking-wider">
                 Penawaran Berjalan
               </span>
-              <span className="text-xl font-black text-blue-900 leading-tight">
+              <span className="text-lg font-black text-[#005BAC] leading-tight font-mono tabular-nums">
                 {itemsKuorumRaw.length}
               </span>
             </button>

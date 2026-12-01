@@ -58,35 +58,35 @@ export function MasterHargaNasionalView({
   const nomorAwal = (halaman - 1) * UKURAN_HALAMAN_SNB + 1;
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <HeaderHalaman icon={Tag} judul={judul} deskripsi={deskripsi} />
 
-      {/* Kartu Metrik Solid */}
+      {/* Kartu Metrik Solid Ringkas */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <div className="rounded-2xl border-2 border-slate-300 p-4 bg-white shadow-2xs">
+        <div className="rounded-xl border-2 border-slate-300 px-4 py-3 bg-white">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
             Total Item Rilis (SIP &amp; ME)
           </span>
-          <span className="mt-1 text-2xl font-black font-mono tabular-nums text-slate-900 block">
+          <span className="mt-0.5 text-xl font-black font-mono tabular-nums text-slate-900 block">
             {totalItems.toLocaleString("id-ID")}
           </span>
-          <span className="text-[11px] text-slate-500 font-semibold mt-0.5 block">
-            {totalSlotAktif.toLocaleString("id-ID")} kombinasi cabang &amp; divisi aktif
+          <span className="text-[11px] text-slate-500 font-medium mt-0.5 block">
+            {totalSlotAktif.toLocaleString("id-ID")} kombinasi cabang &amp; divisi
           </span>
         </div>
-        <div className="rounded-2xl border-2 border-amber-400 p-4 bg-white shadow-2xs">
+        <div className="rounded-xl border-2 border-slate-300 px-4 py-3 bg-white">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
             Harga Wilayah
           </span>
-          <span className="mt-1 text-2xl font-black font-mono tabular-nums text-slate-900 block">
+          <span className="mt-0.5 text-xl font-black font-mono tabular-nums text-amber-600 block">
             {totalOverride.toLocaleString("id-ID")}
           </span>
         </div>
-        <div className="rounded-2xl border-2 border-slate-300 p-4 bg-white shadow-2xs">
+        <div className="rounded-xl border-2 border-slate-300 px-4 py-3 bg-white">
           <span className="text-[11px] font-bold uppercase tracking-wider text-slate-500 block">
             Cabang Aktif
           </span>
-          <span className="mt-1 text-2xl font-black font-mono tabular-nums text-[#005BAC] block">
+          <span className="mt-0.5 text-xl font-black font-mono tabular-nums text-[#005BAC] block">
             {totalCabang.toLocaleString("id-ID")}
           </span>
         </div>

@@ -13,13 +13,13 @@ export function HeaderHalaman({
   aksi?: React.ReactNode;
 }) {
   return (
-    <div className="bg-white border border-slate-200 rounded-xl p-4 sm:p-5 flex flex-wrap items-start justify-between gap-4">
-      <div className="flex items-start gap-3 min-w-0">
-        <div className="w-10 h-10 rounded-lg bg-[#EAF3FB] border border-[#B8D8F3] flex items-center justify-center shrink-0">
-          <Icon className="w-5 h-5 text-[#005BAC]" />
+    <div className="bg-white border-2 border-slate-300 rounded-xl px-4 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <div className="flex items-center gap-3 min-w-0">
+        <div className="w-9 h-9 rounded-lg bg-[#005BAC] text-white flex items-center justify-center shrink-0">
+          <Icon className="w-5 h-5" />
         </div>
         <div className="min-w-0">
-          <h1 className="text-lg sm:text-xl font-bold text-slate-900">{judul}</h1>
+          <h1 className="text-base sm:text-lg font-black text-slate-900">{judul}</h1>
           <p className="text-xs text-slate-600 mt-0.5 max-w-2xl">{deskripsi}</p>
         </div>
       </div>

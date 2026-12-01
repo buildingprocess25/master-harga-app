@@ -102,10 +102,10 @@ export function DetailHargaRilisContent({
           </div>
 
           {detail.sumberRincian === "FALLBACK_INDUK" && (
-            <div className="p-2.5 rounded-lg bg-amber-100 border-2 border-amber-400 text-amber-950 text-xs font-semibold flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
+            <div className="p-2.5 rounded-lg bg-white border-2 border-amber-500 text-slate-900 text-xs font-semibold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
               <span>
-                Rincian komponen &amp; survei tiket wilayah belum tersedia; menampilkan komponen induk cabang.
+                Rincian komponen &amp; survei wilayah belum tersedia; menampilkan komponen induk cabang.
               </span>
             </div>
           )}

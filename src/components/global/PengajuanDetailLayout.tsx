@@ -2,7 +2,7 @@
 
 import React from "react";
 import Link from "next/link";
-import { ArrowLeft, ChevronRight, FileText, ShieldCheck } from "lucide-react";
+import { ArrowLeft } from "lucide-react";
 import { PengajuanHargaItem, RoleUser } from "@/types";
 import { cn } from "@/lib/utils";
 import { PengajuanTimelineBar } from "./PengajuanTimelineBar";
@@ -49,26 +49,20 @@ export function PengajuanDetailLayout({
     item.status === "RELEASED";
 
   return (
-    <div className={cn("max-w-6xl mx-auto space-y-5 pb-12", className)}>
-      {/* Top Breadcrumb & Navigation */}
-      <div className="flex items-center justify-between">
+    <div className={cn("max-w-6xl mx-auto space-y-4 pb-10", className)}>
+      {/* Top Bar Ringkas */}
+      <div className="flex items-center justify-between gap-3">
         <Link
           href={backHref}
-          className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-600 hover:text-[#005BAC] transition-colors"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 hover:text-[#005BAC] transition-colors"
         >
           <ArrowLeft className="w-3.5 h-3.5" />
           <span>{backLabel}</span>
         </Link>
 
-        <div className="flex items-center gap-1.5 text-xs text-slate-400 font-medium">
-          <span>SPARTA-PRICING</span>
-          <ChevronRight className="w-3 h-3" />
-          <span>Pengajuan</span>
-          <ChevronRight className="w-3 h-3" />
-          <span className="font-mono text-slate-800 font-bold">
-            #{item.noTiket}
-          </span>
-        </div>
+        <span className="font-mono text-xs font-bold text-slate-700 bg-white border-2 border-slate-300 px-2.5 py-1 rounded-lg">
+          #{item.noTiket}
+        </span>
       </div>
 
       {/* 1. Timeline Bar Siklus Hidup */}

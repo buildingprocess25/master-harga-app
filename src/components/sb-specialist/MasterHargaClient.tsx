@@ -318,29 +318,21 @@ export function MasterHargaClient({
                   </div>
                 </td>
                 <td className="py-3.5 px-2 min-w-32">
-                  <span className="inline-block px-2 py-0.5 rounded bg-slate-800 text-white text-[10px] font-bold">
-                    {r.kategori}
-                  </span>
-                  <div className="text-[11px] text-slate-500 font-medium mt-1">
+                  <div className="font-bold text-slate-900 text-xs">{r.kategori}</div>
+                  <div className="text-[11px] text-slate-500 font-medium mt-0.5">
                     {r.namaDivisiUtama}
                   </div>
                 </td>
                 <td className="py-3.5 px-2 min-w-44">
-                  <div className="flex flex-wrap gap-1.5">
-                    <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-black">
-                      <Building2 className="w-3 h-3" />
-                      {r.totalCabangUnik} Cabang
-                    </span>
-                    <span className="px-2 py-0.5 rounded bg-slate-700 text-white text-[10px] font-bold">
-                      {r.totalSlotAktif} Slot Divisi
-                    </span>
-                    {r.totalWilayah > 0 && (
-                      <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-600 text-white text-[10px] font-bold">
-                        <MapPin className="w-3 h-3" />
-                        {r.totalWilayah} Wilayah
-                      </span>
-                    )}
+                  <div className="text-xs font-semibold text-slate-800">
+                    {r.totalCabangUnik} Cabang &middot; {r.totalSlotAktif} Divisi
                   </div>
+                  {r.totalWilayah > 0 && (
+                    <span className="inline-flex items-center gap-1 mt-1 px-2 py-0.5 rounded bg-amber-600 text-white text-[10px] font-bold">
+                      <MapPin className="w-3 h-3" />
+                      +{r.totalWilayah} Wilayah
+                    </span>
+                  )}
                 </td>
                 <td className="py-3.5 px-2 text-right whitespace-nowrap">
                   <div className="font-mono tabular-nums font-black text-slate-900 text-sm">

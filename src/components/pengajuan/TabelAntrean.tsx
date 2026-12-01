@@ -41,7 +41,7 @@ export function TabelAntrean({
   return (
     <div className="overflow-x-auto">
       <table className="w-full text-xs text-left">
-        <thead className="bg-[#EEF2F6] text-slate-600 font-semibold text-[11px] uppercase tracking-wide">
+        <thead className="bg-slate-100 border-b-2 border-slate-200 text-slate-600 font-semibold text-[11px] uppercase tracking-wide">
           <tr>
             <th className="py-2.5 pl-4 pr-2">Tiket, Item & Cabang</th>
             <th className="py-2.5 px-2">Status</th>
@@ -50,13 +50,13 @@ export function TabelAntrean({
             <th className="py-2.5 pl-2 pr-4" />
           </tr>
         </thead>
-        <tbody className="divide-y divide-slate-100">
+        <tbody className="divide-y divide-slate-200">
           {rows.map((r) => {
             const hari = Math.floor((sekarang - new Date(r.updatedAt).getTime()) / HARI);
             return (
-              <tr key={r.id} className="align-top hover:bg-[#EAF3FB]/50">
+              <tr key={r.id} className="align-top bg-white hover:bg-slate-50 transition-colors">
                 {/* Cabang digabung di kolom pertama agar tombol aksi tetap terlihat di layar 1024px + sidebar. */}
-                <td className="py-3 pl-4 pr-2 min-w-56">
+                <td className="py-3.5 pl-4 pr-2 min-w-56">
                   <div className="font-mono text-[11px] text-slate-500">{r.nomorTiket}</div>
                   <div className="font-semibold text-slate-900 mt-0.5">{r.namaItem}</div>
                   <div className="text-[11px] text-slate-500">

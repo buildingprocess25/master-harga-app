@@ -16,7 +16,7 @@ export interface OpsiFilter {
 }
 
 const SELECT =
-  "px-3 py-1.5 rounded-xl border-2 border-slate-300 text-xs font-bold bg-white focus:outline-none focus:border-[#005BAC] min-w-0";
+  "h-9 px-3 rounded-xl border-2 border-slate-300 text-xs font-bold bg-white focus:outline-none focus:border-[#005BAC] min-w-0";
 
 /** Filter katalog berbasis URL agar hasil filter bisa dibagikan. */
 export function FilterKatalog({
@@ -67,7 +67,7 @@ export function FilterKatalog({
           onChange={(e) => setQ(e.target.value)}
           placeholder="Cari nama item, kode master, merk..."
           aria-label="Cari item"
-          className="w-full pl-9 pr-3 py-1.5 rounded-xl border-2 border-slate-300 text-xs font-medium bg-white focus:outline-none focus:border-[#005BAC]"
+          className="w-full h-9 pl-9 pr-3 rounded-xl border-2 border-slate-300 text-xs font-medium bg-white focus:outline-none focus:border-[#005BAC]"
         />
       </div>
       <select
@@ -144,7 +144,7 @@ export function FilterKatalog({
         </select>
       )}
       {tampilFilterOverride && (
-        <label className="inline-flex items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer select-none px-2 py-1.5 rounded-xl border-2 border-slate-300 bg-white hover:border-slate-400">
+        <label className="inline-flex h-9 items-center gap-1.5 text-xs font-bold text-slate-700 cursor-pointer select-none px-3 rounded-xl border-2 border-slate-300 bg-white hover:border-slate-400">
           <input
             type="checkbox"
             checked={params.get("override") === "1"}
@@ -163,7 +163,7 @@ export function FilterKatalog({
             const resetHref = tab ? `${pathname}?tab=${encodeURIComponent(tab)}` : pathname;
             startTransition(() => router.replace(resetHref, { scroll: false }));
           }}
-          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-xl border-2 border-rose-600 bg-white text-xs font-bold text-rose-600 hover:bg-rose-600 hover:text-white transition-colors cursor-pointer"
+          className="inline-flex h-9 items-center gap-1 px-3 rounded-xl border-2 border-rose-600 bg-white text-xs font-bold text-rose-600 hover:bg-rose-600 hover:text-white transition-colors cursor-pointer"
         >
           <X className="w-3.5 h-3.5" /> Reset Filter
         </button>

@@ -99,9 +99,11 @@ Berdasarkan hasil penyelarasan ruang lingkup, terdapat tiga prinsip utama untuk 
 
 ---
 
-### Poin 10 — Perapian Kepadatan UI (Bersih & Lega)
+### Poin 10 — Perapian Kepadatan UI & Perombakan UI/UX (R3A & R3B)
 - **Catatan User:** *"UI coba contoh Sparta energy atau sparta vendor partnership."*
-- **Kesepakatan Ruang Lingkup:** Fokus pada **penyederhanaan dan perapian kepadatan UI (*decluttering*)**, bukan perombakan tema dari nol. Pengguna menilai tampilan saat ini terasa terlalu penuh dan padat.
+- **Kesepakatan Ruang Lingkup:** Pengerjaan dipecah menjadi dua tahap agar terukur:
+  - **Phase R3A (Baseline Decluttering — Selesai):** Penyederhanaan kepadatan tabel, header/hero, kartu metrik, dan pengurangan *nested borders*.
+  - **Phase R3B (Perombakan UI/UX — Menunggu Referensi Screenshot):** Penataan ulang pengalaman & tata letak UI/UX mengacu pada contoh **Sparta Energy / Sparta Vendor Partnership** untuk 3 area utama: *(1) layout navigasi & struktur halaman*, *(2) struktur & UX tabel antrean/katalog*, dan *(3) halaman detail & approval*.
 - **Kondisi Codebase Saat Ini:**
   - Komponen layout (`AppLayoutShell.tsx`, `AppSidebar.tsx`, `AppHeader.tsx`) dan tabel utama (`PengajuanHargaTable.tsx`, `MasterHargaClient.tsx`, `TabelAntrean.tsx`) saat ini menumpuk cukup banyak badge status, kode paket, sub-teks berulang, dan *nested border* dalam satu baris/layar.
 - **4 Area Fokus Perapian:**
@@ -174,7 +176,8 @@ Berdasarkan hasil penyelarasan ruang lingkup, terdapat tiga prinsip utama untuk 
 Pantau progres harian masing-masing fase melalui **[Papan Monitoring Tahapan (`docs/tasks/README.md`)](./tasks/README.md)** dan checklist detail berikut:
 - **Phase R1 (Poin 7):** [`tasks_revisi_phase_1_notif_regional.md`](./tasks/tasks_revisi_phase_1_notif_regional.md)
 - **Phase R2 (Poin 4):** [`tasks_revisi_phase_2_survei_dinamis.md`](./tasks/tasks_revisi_phase_2_survei_dinamis.md)
-- **Phase R3 (Poin 10):** [`tasks_revisi_phase_3_perapian_ui.md`](./tasks/tasks_revisi_phase_3_perapian_ui.md)
+- **Phase R3A (Poin 10 — Baseline Perapian UI):** [`tasks_revisi_phase_3_perapian_ui.md`](./tasks/tasks_revisi_phase_3_perapian_ui.md)
+- **Phase R3B (Poin 10 — Perombakan UI/UX Mengacu Referensi):** [`tasks_revisi_phase_3b_redesign_ui_ux.md`](./tasks/tasks_revisi_phase_3b_redesign_ui_ux.md)
 - **Phase R4 (Poin 8):** [`tasks_revisi_phase_4_matriks_cabang.md`](./tasks/tasks_revisi_phase_4_matriks_cabang.md)
 - **Phase R5 (Poin 1):** [`tasks_revisi_phase_5_harga_wilayah.md`](./tasks/tasks_revisi_phase_5_harga_wilayah.md)
 - **Phase R6 (Poin 2):** [`tasks_revisi_phase_6_histori_harga.md`](./tasks/tasks_revisi_phase_6_histori_harga.md)

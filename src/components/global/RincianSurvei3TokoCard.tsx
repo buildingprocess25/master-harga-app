@@ -298,10 +298,10 @@ export function RincianSurvei3TokoCard({
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left border-collapse">
             <thead>
-              <tr className="bg-slate-100 text-slate-700 font-bold border-b-2 border-slate-300 uppercase tracking-wider text-[11px]">
+              <tr className="bg-slate-100 text-slate-700 font-bold border-b-2 border-slate-200 uppercase tracking-wider text-[11px]">
                 <th
                   className={cn(
-                    "py-3 text-center border-r-2 border-slate-300",
+                    "py-3 text-center",
                     compact ? "px-2 w-10" : "px-3 w-12"
                   )}
                 >
@@ -309,7 +309,7 @@ export function RincianSurvei3TokoCard({
                 </th>
                 <th
                   className={cn(
-                    "py-3 border-r-2 border-slate-300",
+                    "py-3",
                     compact ? "px-2.5 min-w-[155px]" : "px-3.5 min-w-[200px]"
                   )}
                 >
@@ -317,7 +317,7 @@ export function RincianSurvei3TokoCard({
                 </th>
                 <th
                   className={cn(
-                    "py-3 border-r-2 border-slate-300",
+                    "py-3",
                     compact ? "px-2.5 min-w-[165px]" : "px-3.5 min-w-[220px]"
                   )}
                 >
@@ -325,7 +325,7 @@ export function RincianSurvei3TokoCard({
                 </th>
                 <th
                   className={cn(
-                    "py-3 text-center border-r-2 border-slate-300",
+                    "py-3 text-center",
                     compact ? "px-2 w-20" : "px-3 w-24"
                   )}
                 >
@@ -333,7 +333,7 @@ export function RincianSurvei3TokoCard({
                 </th>
                 <th
                   className={cn(
-                    "py-3 text-right border-r-2 border-slate-300",
+                    "py-3 text-right",
                     compact ? "px-2.5 min-w-[210px] w-52" : "px-3.5 w-44"
                   )}
                 >
@@ -342,7 +342,6 @@ export function RincianSurvei3TokoCard({
                 <th
                   className={cn(
                     "py-3 text-center",
-                    onRemoveStore && "border-r-2 border-slate-300",
                     compact ? "px-2.5 min-w-[136px] w-36" : "px-3.5 min-w-[260px]"
                   )}
                 >
@@ -353,7 +352,7 @@ export function RincianSurvei3TokoCard({
                 )}
               </tr>
             </thead>
-            <tbody className="divide-y-2 divide-slate-200 text-slate-800 font-medium">
+            <tbody className="divide-y divide-slate-200 text-slate-800 font-medium">
               {stores.map((store, idx) => {
                 const storeNum = idx + 1;
                 const lampiranCount = store.lampiranList?.length || 0;
@@ -363,7 +362,7 @@ export function RincianSurvei3TokoCard({
                     {/* No */}
                     <td
                       className={cn(
-                        "py-3 text-center font-bold text-slate-500 border-r-2 border-slate-200",
+                        "py-3 text-center font-bold text-slate-500",
                         compact ? "px-2" : "px-3"
                       )}
                     >
@@ -375,7 +374,7 @@ export function RincianSurvei3TokoCard({
                     {/* Nama Toko */}
                     <td
                       className={cn(
-                        "py-3 border-r-2 border-slate-200",
+                        "py-3",
                         compact ? "px-2.5" : "px-3.5"
                       )}
                     >
@@ -413,7 +412,7 @@ export function RincianSurvei3TokoCard({
                     {/* Alamat Toko */}
                     <td
                       className={cn(
-                        "py-3 border-r-2 border-slate-200",
+                        "py-3",
                         compact ? "px-2.5" : "px-3.5"
                       )}
                     >
@@ -440,7 +439,7 @@ export function RincianSurvei3TokoCard({
                     {/* Volume Acuan */}
                     <td
                       className={cn(
-                        "py-3 text-center border-r-2 border-slate-200",
+                        "py-3 text-center",
                         compact ? "px-2" : "px-3"
                       )}
                     >
@@ -452,7 +451,7 @@ export function RincianSurvei3TokoCard({
                     {/* Harga Survei (Rp) */}
                     <td
                       className={cn(
-                        "py-3 border-r-2 border-slate-200",
+                        "py-3",
                         compact ? "px-2.5" : "px-3.5"
                       )}
                     >
@@ -486,7 +485,6 @@ export function RincianSurvei3TokoCard({
                     <td
                       className={cn(
                         "py-3",
-                        onRemoveStore && "border-r-2 border-slate-200",
                         compact ? "px-2.5" : "px-3.5"
                       )}
                     >
@@ -499,9 +497,9 @@ export function RincianSurvei3TokoCard({
                         {/* Status Count Badge jika sudah ada berkas */}
                         {lampiranCount > 0 && !compact && (
                           <div className="flex items-center justify-between pb-1 border-b border-slate-200">
-                            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-blue-800 bg-blue-100 px-2 py-0.5 rounded-full border border-blue-300">
-                              <Paperclip className="w-3 h-3 text-[#005BAC]" />
-                              <span>{lampiranCount} Berkas Terlampir</span>
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-[#005BAC] px-2 py-0.5 rounded-full">
+                              <Paperclip className="w-3 h-3" />
+                              <span>{lampiranCount} Berkas</span>
                             </span>
                             <span className="text-[10px] text-slate-400 font-semibold">
                               Nota / Tampak / Fisik
@@ -737,12 +735,12 @@ export function RincianSurvei3TokoCard({
                   </span>
 
                   {isFilled ? (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-700" />
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-emerald-600 px-2 py-0.5 rounded-full">
+                      <CheckCircle2 className="w-3 h-3" />
                       Valid
                     </span>
                   ) : (
-                    <span className="text-[10px] font-bold text-slate-500 bg-slate-200 px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] font-bold text-white bg-slate-500 px-2 py-0.5 rounded-full">
                       Kosong
                     </span>
                   )}
@@ -868,9 +866,9 @@ export function RincianSurvei3TokoCard({
                       className="flex items-center justify-between p-3 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 transition-colors"
                     >
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-lg bg-white border-2 border-slate-300 flex items-center justify-center shrink-0">
                           {isPdf ? (
-                            <FileText className="w-4 h-4 text-rose-600" />
+                            <FileText className="w-4 h-4 text-[#ED1C24]" />
                           ) : (
                             <ImageIcon className="w-4 h-4 text-[#005BAC]" />
                           )}
@@ -889,7 +887,7 @@ export function RincianSurvei3TokoCard({
                         href={fileUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-3 py-1 text-xs font-bold text-blue-700 bg-white border-2 border-slate-200 rounded-lg hover:bg-blue-50 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3 py-1 text-xs font-bold text-[#005BAC] bg-white border-2 border-[#005BAC] rounded-lg hover:bg-[#005BAC] hover:text-white transition-colors cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         <span>Buka</span>

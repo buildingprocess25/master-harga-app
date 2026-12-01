@@ -100,8 +100,8 @@ export function AppLayoutShell({
         />
 
         {/* Canvas Area Konten Utama */}
-        <main className="flex-1 p-4 md:p-6 min-w-0">
-          <div className="max-w-7xl mx-auto space-y-6">{children}</div>
+        <main className="flex-1 p-4 md:p-5 min-w-0">
+          <div className="max-w-7xl mx-auto space-y-4">{children}</div>
         </main>
       </div>
     </div>
