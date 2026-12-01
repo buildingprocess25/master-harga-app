@@ -132,10 +132,10 @@ export function ApprovalActionPanel({
           }}
           placeholder="Tuliskan catatan persetujuan, rekomendasi penyesuaian, atau alasan jika dikembalikan..."
           className={cn(
-            "w-full text-xs p-2.5 rounded-md border text-slate-800 placeholder:text-slate-400 focus:outline-hidden focus:ring-2 focus:ring-[#005BAC]/20 transition-all",
+            "w-full text-xs p-2.5 rounded-md border-2 text-slate-800 bg-white placeholder:text-slate-400 focus:outline-hidden focus:border-[#005BAC] transition-all",
             errorCatatan
-              ? "border-red-400 bg-red-50/30"
-              : "border-slate-300 bg-white hover:border-slate-400"
+              ? "border-[#ED1C24]"
+              : "border-slate-300 hover:border-slate-400"
           )}
           disabled={loading}
         />
@@ -155,9 +155,9 @@ export function ApprovalActionPanel({
             type="button"
             disabled={loading}
             onClick={() => handleTriggerAction("return")}
-            className="px-3 py-2 rounded-md text-xs font-bold text-amber-800 bg-amber-50 border border-amber-300 hover:bg-amber-100 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-3 py-2 rounded-md text-xs font-bold text-amber-700 bg-white border-2 border-amber-600 hover:bg-amber-600 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
-            <RotateCcw className="w-3.5 h-3.5 text-amber-600" />
+            <RotateCcw className="w-3.5 h-3.5" />
             <span>Kembalikan Revisi</span>
           </button>
         )}
@@ -168,9 +168,9 @@ export function ApprovalActionPanel({
             type="button"
             disabled={loading}
             onClick={() => handleTriggerAction("reject")}
-            className="px-3 py-2 rounded-md text-xs font-bold text-red-700 bg-red-50 border border-red-300 hover:bg-red-100 transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+            className="px-3 py-2 rounded-md text-xs font-bold text-rose-700 bg-white border-2 border-rose-600 hover:bg-rose-600 hover:text-white transition-colors flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
           >
-            <XCircle className="w-3.5 h-3.5 text-red-600" />
+            <XCircle className="w-3.5 h-3.5" />
             <span>Tolak Pengajuan</span>
           </button>
         )}
@@ -203,7 +203,7 @@ export function ApprovalActionPanel({
 
       {/* Dialog Konfirmasi Aksi */}
       {confirmDialog && confirmDialog.isOpen && (
-        <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in duration-150">
+        <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4 animate-in fade-in duration-150">
           <div className="bg-white rounded-lg shadow-xl max-w-md w-full border border-slate-200 p-5">
             <h4 className="text-sm font-bold text-slate-900 mb-2">
               {confirmDialog.title}

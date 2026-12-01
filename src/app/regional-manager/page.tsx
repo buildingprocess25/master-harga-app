@@ -3,15 +3,15 @@
 import React, { useState, useEffect, useMemo } from "react";
 import Link from "next/link";
 import {
-  ShieldCheck,
   ClipboardCheck,
   Vote,
-  Search,
-  RotateCcw,
-  Building2,
   AlertTriangle,
 } from "lucide-react";
 import { AppLayoutShell } from "@/components/global/AppLayoutShell";
+import {
+  WorkspacePageHeader,
+  WorkspaceToolbar,
+} from "@/components/global/WorkspaceToolbar";
 import { PengajuanHargaTable } from "@/components/global/table/PengajuanHargaTable";
 import { PengajuanHargaItem, UserSessionProfile } from "@/types";
 import { getStoredPengajuan } from "@/lib/pengajuanStorage";
@@ -171,82 +171,16 @@ export default function RegionalManagerDashboardPage() {
       ]}
     >
       <div className="space-y-4">
-        {/* Hero Section Bersih & Ringkas */}
-        <div className="bg-white border-2 border-slate-300 rounded-xl p-4 shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-center gap-3.5">
-            <div className="w-10 h-10 rounded-xl bg-[#005BAC] text-white flex items-center justify-center shrink-0">
-              <ShieldCheck className="w-5 h-5 stroke-[2.2]" />
-            </div>
-            <div>
-              <h1 className="text-base md:text-lg font-black text-slate-900 tracking-tight">
-                B&amp;M Regional Manager
-              </h1>
-              <p className="text-xs text-slate-600 font-medium mt-0.5">
-                Persetujuan harga satuan dan penawaran kontraktor.
-              </p>
-            </div>
-          </div>
-
-          {/* Quick Metrics */}
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <button
-              type="button"
-              onClick={() => setActiveTab("approval")}
-              className="bg-white border-2 border-slate-300 hover:border-[#005BAC] rounded-xl px-3 py-1.5 text-center min-w-[100px] transition-colors cursor-pointer"
-            >
-              <span className="text-[10px] text-slate-600 font-bold block uppercase tracking-wider">
-                Perlu Persetujuan
-              </span>
-              <span className="text-lg font-black text-rose-700 leading-tight font-mono tabular-nums">
-                {itemsApprovalRaw.length}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("ditolak")}
-              className={`bg-white border-2 rounded-xl px-3 py-1.5 text-center min-w-[100px] transition-colors cursor-pointer ${
-                itemsDitolakRaw.length > 0
-                  ? "border-[#ED1C24] hover:border-[#C4141B]"
-                  : "border-slate-300 hover:border-[#005BAC]"
-              }`}
-            >
-              <span
-                className={`text-[10px] font-bold block uppercase tracking-wider ${
-                  itemsDitolakRaw.length > 0 ? "text-[#990F14]" : "text-slate-600"
-                }`}
-              >
-                Ditolak Kontraktor
-              </span>
-              <span
-                className={`text-lg font-black leading-tight font-mono tabular-nums ${
-                  itemsDitolakRaw.length > 0 ? "text-[#990F14]" : "text-slate-900"
-                }`}
-              >
-                {itemsDitolakRaw.length}
-              </span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab("kuorum")}
-              className="bg-white border-2 border-slate-300 hover:border-[#005BAC] rounded-xl px-3 py-1.5 text-center min-w-[100px] transition-colors cursor-pointer"
-            >
-              <span className="text-[10px] text-slate-600 font-bold block uppercase tracking-wider">
-                Penawaran Berjalan
-              </span>
-              <span className="text-lg font-black text-[#005BAC] leading-tight font-mono tabular-nums">
-                {itemsKuorumRaw.length}
-              </span>
-            </button>
-          </div>
-        </div>
+        <WorkspacePageHeader
+          title="Persetujuan Regional"
+          subtitle="Review harga satuan dan pantau penawaran kontraktor."
+        />
 
         {/* Alert Banner Penolakan Kontraktor (Tampil hanya jika ada >= 1 tiket ditolak/banding) */}
         {!isLoading && itemsDitolakRaw.length > 0 && (
           <div
             role="alert"
-            className="bg-white border-2 border-[#ED1C24] rounded-2xl p-4 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3"
+            className="bg-white border-2 border-[#ED1C24] rounded-xl p-4 shadow-2xs flex flex-col lg:flex-row lg:items-center justify-between gap-3"
           >
             <div className="flex items-start sm:items-center gap-3">
               <div className="w-10 h-10 rounded-xl bg-[#ED1C24] text-white flex items-center justify-center shrink-0">
@@ -269,7 +203,7 @@ export default function RegionalManagerDashboardPage() {
                 <Link
                   key={tiket.id}
                   href={`/regional-manager/${tiket.id}`}
-                  className="inline-flex items-center px-3 py-1.5 rounded-xl bg-white border-2 border-slate-300 text-xs font-bold text-slate-800 hover:border-[#005BAC] hover:text-[#005BAC] transition-colors"
+                  className="inline-flex items-center px-3 py-1.5 rounded-lg bg-white border-2 border-slate-300 text-xs font-bold text-slate-800 hover:border-[#005BAC] hover:text-[#005BAC] transition-colors"
                 >
                   <span className="truncate max-w-[200px]">
                     {tiket.namaItem || tiket.item} · {tiket.cabang}
@@ -280,7 +214,7 @@ export default function RegionalManagerDashboardPage() {
                 <button
                   type="button"
                   onClick={() => setActiveTab("ditolak")}
-                  className="inline-flex items-center px-3.5 py-1.5 rounded-xl bg-[#ED1C24] hover:bg-[#C4141B] text-white text-xs font-black transition-colors cursor-pointer"
+                  className="inline-flex items-center px-3.5 py-1.5 rounded-lg bg-[#ED1C24] hover:bg-[#C4141B] text-white text-xs font-black transition-colors cursor-pointer"
                 >
                   Lihat Semua
                 </button>
@@ -289,115 +223,61 @@ export default function RegionalManagerDashboardPage() {
           </div>
         )}
 
-        {/* Tab Selector & Toolbar Pencarian */}
-        <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 shadow-2xs space-y-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            {/* 3 Tab Utama */}
-            <div className="flex items-center gap-2 flex-wrap">
-              <button
-                type="button"
-                onClick={() => setActiveTab("approval")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-black transition-all border-2 cursor-pointer ${
-                  activeTab === "approval"
-                    ? "bg-white border-[#005BAC] text-[#005BAC] shadow-xs"
-                    : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"
-                }`}
+        <WorkspaceToolbar
+          tabs={[
+            {
+              key: "approval",
+              label: "Menunggu Persetujuan",
+              count: itemsApprovalRaw.length,
+              icon: <ClipboardCheck className="w-4 h-4" />,
+              tone: "blue",
+            },
+            {
+              key: "ditolak",
+              label: "Ditolak Kontraktor (Masuk S&B)",
+              count: itemsDitolakRaw.length,
+              icon: <AlertTriangle className="w-4 h-4" />,
+              tone: "red",
+              alertBadge: true,
+            },
+            {
+              key: "kuorum",
+              label: "Penawaran Kontraktor",
+              count: itemsKuorumRaw.length,
+              icon: <Vote className="w-4 h-4" />,
+              tone: "blue",
+            },
+          ]}
+          activeTab={activeTab}
+          onTabChange={(key) =>
+            setActiveTab(key as "approval" | "ditolak" | "kuorum")
+          }
+          searchValue={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Cari tiket, nama item, atau cabang..."
+          hasActiveFilters={Boolean(
+            search || kategoriFilter !== "all" || cabangFilter !== "all"
+          )}
+          onResetFilters={handleResetFilters}
+          filters={
+            <>
+              <select
+                value={cabangFilter}
+                onChange={(e) => setCabangFilter(e.target.value)}
+                className="h-9 bg-white border-2 border-slate-300 rounded-lg px-3 text-xs font-bold text-slate-800 outline-none focus:border-[#005BAC] cursor-pointer"
               >
-                <ClipboardCheck className="w-4 h-4 text-rose-600" />
-                <span>Menunggu Persetujuan</span>
-                <span
-                  className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
-                    activeTab === "approval"
-                      ? "bg-rose-600 text-white"
-                      : "bg-slate-300 text-slate-800"
-                  }`}
-                >
-                  {itemsApprovalRaw.length}
-                </span>
-              </button>
+                <option value="all">Semua Cabang</option>
+                {cabangOptions.map((c) => (
+                  <option key={c} value={c}>
+                    Cabang {c}
+                  </option>
+                ))}
+              </select>
 
-              <button
-                type="button"
-                onClick={() => setActiveTab("ditolak")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-black transition-all border-2 cursor-pointer ${
-                  activeTab === "ditolak"
-                    ? "bg-white border-[#ED1C24] text-[#990F14] shadow-xs"
-                    : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"
-                }`}
-              >
-                <AlertTriangle className="w-4 h-4 text-[#ED1C24]" />
-                <span>Ditolak Kontraktor (Masuk S&amp;B)</span>
-                <span
-                  className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
-                    itemsDitolakRaw.length > 0
-                      ? "bg-[#ED1C24] text-white"
-                      : "bg-slate-300 text-slate-800"
-                  }`}
-                >
-                  {itemsDitolakRaw.length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab("kuorum")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-black transition-all border-2 cursor-pointer ${
-                  activeTab === "kuorum"
-                    ? "bg-white border-[#005BAC] text-[#005BAC] shadow-xs"
-                    : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"
-                }`}
-              >
-                <Vote className="w-4 h-4 text-blue-600" />
-                <span>Penawaran Kontraktor</span>
-                <span
-                  className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
-                    activeTab === "kuorum"
-                      ? "bg-blue-600 text-white"
-                      : "bg-slate-300 text-slate-800"
-                  }`}
-                >
-                  {itemsKuorumRaw.length}
-                </span>
-              </button>
-            </div>
-          </div>
-
-          {/* Toolbar Pencarian & Filter Sederhana */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t-2 border-slate-200">
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Cari tiket, nama item, atau cabang..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 bg-white border-2 border-slate-300 rounded-xl text-xs text-slate-900 placeholder:text-slate-400 focus:border-[#005BAC] outline-none"
-              />
-            </div>
-
-            <div className="flex items-center gap-2 flex-wrap">
-              {/* Filter Cabang */}
-              <div className="flex items-center gap-1.5">
-                <Building2 className="w-4 h-4 text-slate-400 shrink-0" />
-                <select
-                  value={cabangFilter}
-                  onChange={(e) => setCabangFilter(e.target.value)}
-                  className="bg-white border-2 border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 outline-none focus:border-[#005BAC]"
-                >
-                  <option value="all">Semua Cabang</option>
-                  {cabangOptions.map((c) => (
-                    <option key={c} value={c}>
-                      Cabang {c}
-                    </option>
-                  ))}
-                </select>
-              </div>
-
-              {/* Filter Kategori */}
               <select
                 value={kategoriFilter}
                 onChange={(e) => setKategoriFilter(e.target.value)}
-                className="bg-white border-2 border-slate-300 rounded-xl px-2.5 py-1.5 text-xs font-bold text-slate-700 outline-none focus:border-[#005BAC]"
+                className="h-9 bg-white border-2 border-slate-300 rounded-lg px-3 text-xs font-bold text-slate-800 outline-none focus:border-[#005BAC] cursor-pointer"
               >
                 <option value="all">Semua Kategori</option>
                 {kategoriOptions.map((kat) => (
@@ -406,21 +286,9 @@ export default function RegionalManagerDashboardPage() {
                   </option>
                 ))}
               </select>
-
-              {(search || kategoriFilter !== "all" || cabangFilter !== "all") && (
-                <button
-                  type="button"
-                  onClick={handleResetFilters}
-                  className="inline-flex items-center gap-1 px-3 py-1.5 text-xs font-bold text-slate-700 bg-white border-2 border-slate-300 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
-                  title="Reset Filter"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Reset</span>
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        />
 
         {/* Tabel Data Sesuai Tab Aktif */}
         {activeTab === "approval" && (

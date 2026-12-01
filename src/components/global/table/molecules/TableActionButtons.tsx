@@ -31,7 +31,8 @@ export function TableActionButtons({
 
   return (
     <div
-      className={`flex items-center justify-center gap-1.5 whitespace-nowrap ${className}`}
+      onClick={(e) => e.stopPropagation()}
+      className={`flex items-center justify-end gap-1.5 whitespace-nowrap ${className}`}
     >
       {/* Primary Detail Action */}
       <Link

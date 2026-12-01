@@ -89,7 +89,7 @@ export function AppHeader({
 
       <div
         className={cn(
-          "px-4 py-2.5 flex items-center justify-between gap-3",
+          "px-4 py-2 flex items-center justify-between gap-3",
           standalone && "max-w-6xl mx-auto"
         )}
       >
@@ -140,7 +140,7 @@ export function AppHeader({
                 <button
                   type="button"
                   onClick={onToggleSidebarCollapse}
-                  className="hidden md:flex p-2 rounded-xl border-2 border-slate-300 bg-white text-slate-700 hover:bg-blue-50 hover:text-[#005BAC] hover:border-[#005BAC] cursor-pointer transition-colors"
+                  className="hidden md:flex p-2 rounded-xl border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-100 hover:text-[#005BAC] hover:border-[#005BAC] cursor-pointer transition-colors"
                   title={
                     isSidebarCollapsed
                       ? "Perluas Menu Sidebar"

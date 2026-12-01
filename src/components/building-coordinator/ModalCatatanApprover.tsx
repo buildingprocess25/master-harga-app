@@ -26,19 +26,19 @@ export function ModalCatatanApprover({
     "Tidak ada catatan pengembalian tertulis.";
 
   return (
-    <div className="fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-none flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 bg-black/60 flex items-center justify-center p-4">
       <div className="bg-white rounded-2xl shadow-xl max-w-md w-full border-2 border-slate-300 overflow-hidden flex flex-col">
         {/* Header */}
-        <div className="bg-rose-50 border-b-2 border-rose-200 px-5 py-4 flex items-center justify-between">
+        <div className="bg-slate-50 border-b-2 border-slate-200 px-5 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-rose-600 text-white flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-lg bg-[#ED1C24] text-white flex items-center justify-center shrink-0">
               <AlertCircle className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-sm font-black text-rose-900">
+              <h3 className="text-sm font-black text-slate-900">
                 Catatan Pengembalian Survei
               </h3>
-              <p className="text-xs text-rose-700 font-semibold truncate max-w-[260px]">
+              <p className="text-xs text-slate-600 font-semibold truncate max-w-[260px]">
                 {kode} &bull; {namaItem} {merk}
               </p>
             </div>

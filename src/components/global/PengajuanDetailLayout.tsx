@@ -49,7 +49,7 @@ export function PengajuanDetailLayout({
     item.status === "RELEASED";
 
   return (
-    <div className={cn("max-w-6xl mx-auto space-y-4 pb-10", className)}>
+    <div className={cn("max-w-7xl mx-auto space-y-4 pb-10", className)}>
       {/* Top Bar Ringkas */}
       <div className="flex items-center justify-between gap-3">
         <Link
@@ -68,52 +68,65 @@ export function PengajuanDetailLayout({
       {/* 1. Timeline Bar Siklus Hidup */}
       <PengajuanTimelineBar item={item} />
 
-      {/* 2. Kartu Spesifikasi Master Item */}
-      <DetailSpesifikasi item={item} showDeskripsi={true} />
+      {/* 2. Konten Utama & Sticky Rail Keputusan */}
+      <div
+        className={cn(
+          actionSlot
+            ? "grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_360px] gap-5 items-start"
+            : "space-y-4"
+        )}
+      >
+        <div className="space-y-4 min-w-0">
+          {/* Kartu Spesifikasi Master Item */}
+          <DetailSpesifikasi item={item} showDeskripsi={true} />
 
-      {/* 3. Hasil Survei 3 Toko Pasar (Jika status sudah masuk tahap survei atau setelahnya) */}
-      {(hasSurvei || item.status !== "DIAJUKAN") && (
-        <div className="space-y-4">
-          <RincianSurvei3TokoCard
-            surveiList={item.surveiTokoList}
-            readonly={role !== "BUILDING_COORDINATOR"}
-          />
+          {/* Hasil Survei Toko Pasar (Jika status sudah masuk tahap survei atau setelahnya) */}
+          {(hasSurvei || item.status !== "DIAJUKAN") && (
+            <div className="space-y-4">
+              <RincianSurvei3TokoCard
+                surveiList={item.surveiTokoList}
+                readonly={role !== "BUILDING_COORDINATOR"}
+              />
 
-          {hasSurvei && (
-            <RingkasanBiayaMaterial
-              surveiList={item.surveiTokoList}
-              namaMaterial={item.namaItem}
+              {hasSurvei && (
+                <RingkasanBiayaMaterial
+                  surveiList={item.surveiTokoList}
+                  namaMaterial={item.namaItem}
+                />
+              )}
+            </div>
+          )}
+
+          {/* Analisa Harga Satuan Pekerjaan (AHSP) */}
+          {hasKoefisien && (
+            <RincianKalkulasiKoefisien
+              koefisienItems={item.koefisienItems}
+              mode={isAhspEditable ? "editable" : "readonly"}
+              userRole={role}
+              showMargin={role === "SB_SPECIALIST" || role === "ADMIN"}
+              liveMarginUpah={item.liveMarginUpah}
+              liveMarginMaterial={item.liveMarginMaterial}
+              liveMarginBongkaran={item.liveMarginBongkaran}
+              onMarginChange={onMarginChange}
+            />
+          )}
+
+          {/* Pemantauan Kuorum Rekanan / Kontraktor (Jika tahap kuorum aktif) */}
+          {isTahapKontraktor && item.votingKontraktorList && (
+            <VotingKontraktorMonitorCard
+              votingList={item.votingKontraktorList}
+              deadlineVoting={item.deadlineVoting}
+              kodeDivisi={item.kodeDivisi}
+              namaDivisi={item.namaDivisi}
             />
           )}
         </div>
-      )}
 
-      {/* 4. Analisa Harga Satuan Pekerjaan (AHSP) */}
-      {hasKoefisien && (
-        <RincianKalkulasiKoefisien
-          koefisienItems={item.koefisienItems}
-          mode={isAhspEditable ? "editable" : "readonly"}
-          userRole={role}
-          showMargin={role === "SB_SPECIALIST" || role === "ADMIN"}
-          liveMarginUpah={item.liveMarginUpah}
-          liveMarginMaterial={item.liveMarginMaterial}
-          liveMarginBongkaran={item.liveMarginBongkaran}
-          onMarginChange={onMarginChange}
-        />
-      )}
-
-      {/* 5. Pemantauan Kuorum Rekanan / Kontraktor (Jika tahap kuorum aktif) */}
-      {isTahapKontraktor && item.votingKontraktorList && (
-        <VotingKontraktorMonitorCard
-          votingList={item.votingKontraktorList}
-          deadlineVoting={item.deadlineVoting}
-          kodeDivisi={item.kodeDivisi}
-          namaDivisi={item.namaDivisi}
-        />
-      )}
-
-      {/* 6. Slot Action Panel (Tombol Keputusan Approval) */}
-      {actionSlot && <div className="pt-2">{actionSlot}</div>}
+        {/* Sticky Slot Action Panel (Tombol Keputusan Approval) */}
+        {actionSlot && (
+          <aside className="xl:sticky xl:top-20 space-y-4">{actionSlot}</aside>
+        )}
+      </div>
     </div>
   );
 }

@@ -370,7 +370,7 @@ export function MasterHargaClient({
           <div
             role="dialog"
             aria-modal="true"
-            className="fixed inset-0 z-50 bg-slate-900/60 flex items-start justify-center p-4 overflow-y-auto"
+            className="fixed inset-0 z-50 bg-black/60 flex items-start justify-center p-4 overflow-y-auto"
           >
             <div className="bg-white border-2 border-slate-300 rounded-2xl shadow-xl max-w-5xl w-full my-6 overflow-hidden">
               {/* Header Modal (Daftar Cabang vs Drill-Down Rincian) */}
@@ -602,14 +602,14 @@ export function MasterHargaClient({
                     key={group.cabangId}
                     className="bg-white border-2 border-slate-300 rounded-xl overflow-hidden shadow-2xs"
                   >
-                    <div className="px-4 py-2.5 bg-slate-800 text-white flex flex-wrap items-center justify-between gap-2">
+                    <div className="px-4 py-2.5 bg-slate-100 text-slate-900 border-b-2 border-slate-200 border-l-4 border-l-[#005BAC] flex flex-wrap items-center justify-between gap-2">
                       <div className="flex items-center gap-2">
-                        <span className="font-black text-xs">{group.namaCabang}</span>
-                        <span className="px-2 py-0.5 rounded bg-slate-600 text-[10px] font-mono font-bold">
+                        <span className="font-black text-xs text-slate-900">{group.namaCabang}</span>
+                        <span className="px-2 py-0.5 rounded bg-slate-700 text-white text-[10px] font-mono font-bold">
                           {group.kodeCabang}
                         </span>
                       </div>
-                      <div className="flex items-center gap-1.5 text-[10px] font-bold">
+                      <div className="flex items-center gap-1.5 text-[10px] font-bold text-white">
                         <span className="px-2 py-0.5 rounded bg-[#005BAC]">
                           {group.slots.length} Divisi
                         </span>
@@ -651,7 +651,8 @@ export function MasterHargaClient({
                                       {formatRupiah(slot.harga)}
                                     </div>
                                     <div className="text-[10px] text-slate-500 font-semibold">
-                                      per {modalData.item.satuan} &middot; Margin {slot.marginPersen}%
+                                      per {modalData.item.satuan}
+                                      {!readonly && ` · Margin ${slot.marginPersen}%`}
                                     </div>
                                   </td>
                                   <td className="py-2.5 px-3 text-right text-slate-400 font-medium">
