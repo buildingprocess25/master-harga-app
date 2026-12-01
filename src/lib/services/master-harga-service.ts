@@ -9,8 +9,20 @@ import {
   type CabangHargaGroup,
   type SlotHargaCabangSnb,
 } from "@/lib/master-harga-grouping";
+import {
+  bangunMatriksPerbandingan,
+  type CabangKolom,
+  type BarisMatriksItem,
+  type SelMatriksCabang,
+} from "@/lib/matriks-cabang";
 
-export type { CabangHargaGroup, SlotHargaCabangSnb };
+export type {
+  CabangHargaGroup,
+  SlotHargaCabangSnb,
+  CabangKolom,
+  BarisMatriksItem,
+  SelMatriksCabang,
+};
 
 /**
  * Filter Katalog Master Harga. Semua opsional; string kosong dianggap tidak difilter.
@@ -1170,5 +1182,235 @@ export async function getTemplateAktivasiMasterItem(masterItemId: string, cabang
     inProgressDivisiIds,
     inProgressDivisiCodes,
     komponenMaterial,
+  };
+}
+
+// ============================================================================
+// MATRIKS PERBANDINGAN HARGA LINTAS CABANG (PHASE R4)
+// ============================================================================
+
+export const UKURAN_HALAMAN_MATRIKS = 30;
+export const BATAS_EKSPOR_MATRIKS = 2000;
+
+export interface FilterMatriksCabang {
+  divisiId?: string;
+  regional?: string;
+  cabangIds?: string[];
+  allowedCabangIds?: string[];
+  kelompok?: "SIP" | "ME";
+  kategori?: string;
+  q?: string;
+  hanyaOverride?: boolean;
+  includeMargin?: boolean;
+}
+
+/**
+ * Mengambil data matriks pivot harga per cabang (baris = Item Pekerjaan,
+ * kolom = Cabang-cabang) untuk 1 divisi aktif agar setiap sel bernilai tunggal.
+ * Ketat: bila `allowedCabangIds` diisi dan kosong, langsung kembalikan matriks kosong.
+ */
+export async function getMatriksHargaPerCabang(
+  filter: FilterMatriksCabang,
+  page = 1,
+  pageSize = UKURAN_HALAMAN_MATRIKS
+) {
+  const safePageSize = Math.max(1, Math.min(BATAS_EKSPOR_MATRIKS + 1, Math.floor(pageSize) || UKURAN_HALAMAN_MATRIKS));
+  const allowedScopeEmpty =
+    filter.allowedCabangIds !== undefined && filter.allowedCabangIds.length === 0;
+
+  const [divisiRaw, allScopedCabang, kategoriRows] = await Promise.all([
+    prisma.divisi.findMany({
+      where: { isActive: true },
+      select: { id: true, kodeDivisi: true, namaDivisi: true },
+    }),
+    allowedScopeEmpty
+      ? Promise.resolve([])
+      : prisma.cabang.findMany({
+          where: {
+            masterHargaList: { some: { statusHarga: "AKTIF" } },
+            ...(filter.allowedCabangIds ? { id: { in: filter.allowedCabangIds } } : {}),
+          },
+          select: { id: true, kodeCabang: true, namaCabang: true, regional: true },
+          orderBy: { namaCabang: "asc" },
+        }),
+    allowedScopeEmpty
+      ? Promise.resolve([])
+      : prisma.masterItem.findMany({
+          where: {
+            hargaPerCabang: {
+              some: {
+                statusHarga: "AKTIF",
+                ...(filter.allowedCabangIds ? { cabangId: { in: filter.allowedCabangIds } } : {}),
+              },
+            },
+          },
+          select: { kategori: true },
+          distinct: ["kategori"],
+          orderBy: { kategori: "asc" },
+        }),
+  ]);
+
+  const divisiList = [...divisiRaw].sort((a, b) => {
+    const ia = URUTAN_DIVISI_RESMI.indexOf(a.kodeDivisi);
+    const ib = URUTAN_DIVISI_RESMI.indexOf(b.kodeDivisi);
+    const ra = ia === -1 ? 99 : ia;
+    const rb = ib === -1 ? 99 : ib;
+    if (ra !== rb) return ra - rb;
+    return a.kodeDivisi.localeCompare(b.kodeDivisi, "id-ID");
+  });
+
+  const activeDivisi =
+    (filter.divisiId ? divisiList.find((d) => d.id === filter.divisiId) : undefined) ??
+    divisiList[0] ??
+    null;
+
+  const regionalList = Array.from(
+    new Set(allScopedCabang.map((c) => c.regional).filter(Boolean))
+  ).sort((a, b) => a.localeCompare(b, "id-ID"));
+
+  const kategoriList = kategoriRows.map((k) => k.kategori);
+
+  let columns: CabangKolom[] = allScopedCabang;
+  if (filter.regional) {
+    columns = columns.filter((c) => c.regional === filter.regional);
+  }
+  if (filter.cabangIds && filter.cabangIds.length > 0) {
+    const dipilih = new Set(filter.cabangIds);
+    columns = columns.filter((c) => dipilih.has(c.id));
+  }
+
+  const opsi = {
+    divisiList,
+    regionalList,
+    cabangList: allScopedCabang,
+    kategoriList,
+  };
+
+  if (!activeDivisi || columns.length === 0) {
+    return {
+      activeDivisi,
+      columns,
+      rows: [] as BarisMatriksItem[],
+      totalItems: 0,
+      halaman: 1,
+      jumlahHalaman: 1,
+      pageSize: safePageSize,
+      opsi,
+    };
+  }
+
+  const columnIds = columns.map((c) => c.id);
+  const slotFilterWhere: Prisma.MasterHargaCabangWhereInput = {
+    statusHarga: "AKTIF",
+    divisiId: activeDivisi.id,
+    cabangId: { in: columnIds },
+    ...(filter.hanyaOverride ? { masterHargaWilayah: { some: { statusHarga: "AKTIF" } } } : {}),
+  };
+
+  const itemWhere: Prisma.MasterItemWhereInput = {
+    ...buatItemWhere({
+      q: filter.q,
+      kategori: filter.kategori,
+      kelompok: filter.kelompok,
+    }),
+    hargaPerCabang: { some: slotFilterWhere },
+  };
+
+  const totalItems = await prisma.masterItem.count({ where: itemWhere });
+  const jumlahHalaman = Math.max(1, Math.ceil(totalItems / safePageSize));
+  const halaman = Math.min(jumlahHalaman, Math.max(1, Math.floor(page) || 1));
+
+  const items =
+    totalItems > 0
+      ? await prisma.masterItem.findMany({
+          where: itemWhere,
+          orderBy: [{ kategori: "asc" }, { namaItem: "asc" }],
+          skip: (halaman - 1) * safePageSize,
+          take: safePageSize,
+          select: {
+            id: true,
+            kodeItem: true,
+            kodeMaster: true,
+            namaItem: true,
+            kategori: true,
+            satuan: true,
+            lokasi: true,
+            jenisCor: true,
+            merk: true,
+            ukuran: true,
+            tipe: true,
+            warna: true,
+          },
+        })
+      : [];
+
+  const slotsDb =
+    items.length > 0
+      ? await prisma.masterHargaCabang.findMany({
+          where: {
+            ...slotFilterWhere,
+            masterItemId: { in: items.map((i) => i.id) },
+          },
+          include: {
+            pengajuanTerakhir: { select: { nomorTiket: true } },
+            masterHargaWilayah: {
+              where: { statusHarga: "AKTIF" },
+              orderBy: { wilayahCabang: { namaWilayah: "asc" } },
+              include: {
+                wilayahCabang: { select: { namaWilayah: true, kodeWilayah: true } },
+              },
+            },
+          },
+        })
+      : [];
+
+  const matriks = bangunMatriksPerbandingan({
+    items,
+    columns,
+    slots: slotsDb.map((s) => ({
+      hargaCabangId: s.id,
+      masterItemId: s.masterItemId,
+      cabangId: s.cabangId,
+      harga: s.hargaFinalInduk.toNumber(),
+      marginPersen: s.marginTotalPersen.toNumber(),
+      berlakuSejak: s.berlakuSejak.toISOString(),
+      nomorTiket: s.pengajuanTerakhir?.nomorTiket ?? null,
+      wilayahList: s.masterHargaWilayah.map((w) => ({
+        id: w.id,
+        namaWilayah: w.wilayahCabang.namaWilayah,
+        kodeWilayah: w.wilayahCabang.kodeWilayah,
+        harga: w.hargaFinalWilayah.toNumber(),
+        selisihRp: w.selisihDariIndukRp.toNumber(),
+        selisihPersen: w.selisihDariIndukPersen.toNumber(),
+      })),
+    })),
+    includeMargin: Boolean(filter.includeMargin),
+  });
+
+  return {
+    activeDivisi,
+    columns: matriks.columns,
+    rows: matriks.rows,
+    totalItems,
+    halaman,
+    jumlahHalaman,
+    pageSize: safePageSize,
+    opsi,
+  };
+}
+
+export type MatriksHargaCabangResult = Awaited<ReturnType<typeof getMatriksHargaPerCabang>>;
+
+export async function getMatriksUntukEkspor(filter: FilterMatriksCabang) {
+  const res = await getMatriksHargaPerCabang(
+    { ...filter, includeMargin: false },
+    1,
+    BATAS_EKSPOR_MATRIKS + 1
+  );
+  return {
+    activeDivisi: res.activeDivisi,
+    columns: res.columns,
+    rows: res.rows.slice(0, BATAS_EKSPOR_MATRIKS),
+    terpotong: res.rows.length > BATAS_EKSPOR_MATRIKS,
   };
 }

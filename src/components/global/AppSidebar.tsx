@@ -27,6 +27,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Sparkles,
+  Table2,
 } from "lucide-react";
 import { UserSessionProfile, RoleUser } from "@/types";
 import { getLokasiUnitLabel, getRoleDisplayName } from "@/lib/utils";
@@ -145,6 +146,11 @@ export function AppSidebar({
                 icon: Tag,
               },
               {
+                label: "Matriks Harga Cabang",
+                href: "/sb-specialist/master-harga/matriks",
+                icon: Table2,
+              },
+              {
                 label: "Master Koefisien",
                 href: "/sb-specialist/master-koefisien",
                 icon: BookOpen,
@@ -182,6 +188,11 @@ export function AppSidebar({
                 label: "Katalog Master Harga",
                 href: "/regional-manager/katalog-harga",
                 icon: Tag,
+              },
+              {
+                label: "Matriks Harga Cabang",
+                href: "/regional-manager/katalog-harga/matriks",
+                icon: Table2,
               },
             ],
           },
@@ -336,7 +347,9 @@ export function AppSidebar({
                     item.href !== "/bm-manager" &&
                     item.href !== "/building-coordinator" &&
                     item.href !== "/sb-specialist" &&
+                    item.href !== "/sb-specialist/master-harga" &&
                     item.href !== "/regional-manager" &&
+                    item.href !== "/regional-manager/katalog-harga" &&
                     item.href !== "/kontraktor" &&
                     pathname.startsWith(item.href));
 

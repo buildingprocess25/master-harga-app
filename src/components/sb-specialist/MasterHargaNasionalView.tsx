@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BookOpen, ChevronLeft, ChevronRight, Tag } from "lucide-react";
+import { BookOpen, ChevronLeft, ChevronRight, LayoutList, Table2, Tag } from "lucide-react";
 import { HeaderHalaman } from "@/components/pengajuan/HeaderHalaman";
 import { FilterKatalog, type OpsiFilter } from "@/components/katalog/FilterKatalog";
 import { MasterHargaClient } from "@/components/sb-specialist/MasterHargaClient";
@@ -60,6 +60,21 @@ export function MasterHargaNasionalView({
   return (
     <div className="space-y-4">
       <HeaderHalaman icon={Tag} judul={judul} deskripsi={deskripsi} />
+
+      {/* Switcher Tampilan: Ringkasan per Item vs Matriks Perbandingan Cabang */}
+      <div className="bg-white border-2 border-slate-300 rounded-xl px-3 sm:px-4 flex items-center gap-1 overflow-x-auto shadow-2xs">
+        <span className="inline-flex items-center gap-2 px-3 py-2.5 text-xs font-bold border-b-2 -mb-[2px] border-[#005BAC] text-[#005BAC] whitespace-nowrap">
+          <LayoutList className="w-4 h-4" />
+          <span>Ringkasan per Item</span>
+        </span>
+        <Link
+          href={`${basePath}/matriks`}
+          className="inline-flex items-center gap-2 px-3 py-2.5 text-xs font-bold border-b-2 border-transparent text-slate-600 hover:text-slate-900 whitespace-nowrap"
+        >
+          <Table2 className="w-4 h-4" />
+          <span>Matriks Cabang</span>
+        </Link>
+      </div>
 
       {/* Kartu Metrik Solid Ringkas */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
