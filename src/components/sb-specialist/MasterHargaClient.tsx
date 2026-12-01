@@ -642,9 +642,14 @@ export function MasterHargaClient({
                               <React.Fragment key={slot.id}>
                                 <tr className="hover:bg-slate-50">
                                   <td className="py-2.5 px-3">
-                                    <span className="inline-block px-2 py-0.5 rounded bg-[#005BAC] text-white text-[10px] font-black">
-                                      {slot.namaDivisi}
-                                    </span>
+                                    <div className="flex items-center gap-1.5 flex-wrap">
+                                      <span className="inline-block px-2 py-0.5 rounded bg-[#005BAC] text-white text-[10px] font-black">
+                                        {slot.namaDivisi}
+                                      </span>
+                                      <span className="inline-block px-2 py-0.5 rounded bg-slate-700 text-white text-[10px] font-black uppercase">
+                                        Induk
+                                      </span>
+                                    </div>
                                   </td>
                                   <td className="py-2.5 px-3 text-right whitespace-nowrap">
                                     <div className="font-mono font-black text-slate-900">
@@ -734,7 +739,10 @@ export function MasterHargaClient({
                                       <td className="py-2 px-3">
                                         <div className="flex items-center gap-2 pl-3 flex-wrap">
                                           <CornerDownRight className="w-3.5 h-3.5 text-amber-700" />
-                                          <MapPin className="w-3.5 h-3.5 text-amber-700" />
+                                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-600 text-white text-[10px] font-black uppercase">
+                                            <MapPin className="w-3 h-3" />
+                                            Wilayah
+                                          </span>
                                           <span className="font-bold text-slate-900">
                                             {w.namaWilayah}
                                           </span>

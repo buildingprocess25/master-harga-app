@@ -193,7 +193,10 @@ export function TabelMatriksCabang({
     setPage(1);
   };
 
-  const bukaRincianSel = async (hargaCabangId: string) => {
+  const bukaRincianSel = async (
+    hargaCabangId: string,
+    options?: { focusWilayah?: boolean }
+  ) => {
     try {
       setDetailLoadingId(hargaCabangId);
       setSelectedIndukId(hargaCabangId);
@@ -209,7 +212,16 @@ export function TabelMatriksCabang({
         return;
       }
       setDetail(json.data as DetailHargaRilis);
-      requestAnimationFrame(() => modalBodyRef.current?.scrollTo({ top: 0 }));
+      requestAnimationFrame(() => {
+        if (options?.focusWilayah && modalBodyRef.current) {
+          const el = modalBodyRef.current.querySelector("#section-harga-wilayah");
+          if (el instanceof HTMLElement) {
+            el.scrollIntoView({ behavior: "smooth", block: "start" });
+            return;
+          }
+        }
+        modalBodyRef.current?.scrollTo({ top: 0 });
+      });
     } catch {
       await Swal.fire({
         icon: "error",
@@ -220,6 +232,11 @@ export function TabelMatriksCabang({
     } finally {
       setDetailLoadingId(null);
     }
+  };
+
+  const tutupModalDetail = () => {
+    setDetail(null);
+    setSelectedIndukId(null);
   };
 
   const bukaRincianWilayah = async (wilayahId: string) => {
@@ -613,7 +630,32 @@ export function TabelMatriksCabang({
                               </div>
 
                               {sel.jumlahWilayah > 0 && (
-                                <span className="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded bg-amber-600 text-white text-[10px] font-bold">
+                                <span
+                                  role="button"
+                                  tabIndex={0}
+                                  onClick={(e) => {
+                                    e.stopPropagation();
+                                    bukaRincianSel(sel.hargaCabangId, {
+                                      focusWilayah: true,
+                                    });
+                                  }}
+                                  onKeyDown={(e) => {
+                                    if (e.key === "Enter" || e.key === " ") {
+                                      e.preventDefault();
+                                      e.stopPropagation();
+                                      bukaRincianSel(sel.hargaCabangId, {
+                                        focusWilayah: true,
+                                      });
+                                    }
+                                  }}
+                                  title={sel.wilayahList
+                                    .map(
+                                      (w) =>
+                                        `${w.namaWilayah}: ${formatRupiah(w.harga)}`
+                                    )
+                                    .join(" · ")}
+                                  className="inline-flex items-center gap-1 mt-1 px-1.5 py-0.5 rounded bg-amber-600 hover:bg-amber-700 text-white text-[10px] font-bold transition-colors"
+                                >
                                   <MapPin className="w-2.5 h-2.5" />
                                   +{sel.jumlahWilayah} wilayah
                                 </span>
@@ -710,7 +752,7 @@ export function TabelMatriksCabang({
                 </div>
                 <button
                   type="button"
-                  onClick={() => setDetail(null)}
+                  onClick={tutupModalDetail}
                   className="p-2 rounded-xl border-2 border-slate-300 bg-white text-slate-600 hover:bg-slate-100 cursor-pointer shrink-0"
                   aria-label="Tutup modal rincian"
                 >
@@ -733,7 +775,7 @@ export function TabelMatriksCabang({
               <div className="px-5 py-3 bg-white border-t-2 border-slate-200 flex items-center justify-end">
                 <button
                   type="button"
-                  onClick={() => setDetail(null)}
+                  onClick={tutupModalDetail}
                   className="px-5 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-800 hover:bg-slate-100 text-xs font-bold cursor-pointer"
                 >
                   Tutup

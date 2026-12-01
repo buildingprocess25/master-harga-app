@@ -75,12 +75,14 @@ function FragmentBaris({ r, no }: { r: BarisKatalog; no: number }) {
         </td>
       </tr>
       {r.wilayahList.map((w) => (
-        <tr key={w.id} className="align-top bg-amber-50 hover:bg-amber-100 break-inside-avoid">
+        <tr key={w.id} className="align-top bg-slate-50 hover:bg-slate-100 border-l-4 border-l-amber-600 break-inside-avoid">
           <td className="py-2.5 pl-4 pr-2" />
-          <td className="py-2.5 px-2 text-slate-600" colSpan={2}>
-            <span className="inline-flex items-center gap-1.5 pl-3 text-xs font-semibold text-amber-900">
-              <CornerDownRight className="w-3.5 h-3.5 text-amber-600" />
-              Harga wilayah untuk item di atas
+          <td className="py-2.5 px-2 text-slate-700" colSpan={2}>
+            <span className="inline-flex items-center gap-1.5 pl-3">
+              <CornerDownRight className="w-3.5 h-3.5 text-amber-700" />
+              <span className="px-2 py-0.5 rounded bg-amber-600 text-white text-[10px] font-black uppercase tracking-wider">
+                Wilayah
+              </span>
             </span>
           </td>
           <td className="py-2.5 px-2">
