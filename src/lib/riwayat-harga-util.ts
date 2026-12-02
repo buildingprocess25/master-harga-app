@@ -5,6 +5,7 @@
 
 export type EntitasRiwayatHargaKey =
   | "MASTER_KOEFISIEN"
+  | "HARGA_KOEFISIEN_CABANG"
   | "HARGA_CABANG"
   | "HARGA_WILAYAH";
 

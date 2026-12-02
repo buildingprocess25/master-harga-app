@@ -13,6 +13,7 @@ import {
 export interface CatatRiwayatHargaInput {
   entitas: EntitasRiwayatHargaKey;
   masterKoefisienId?: string | null;
+  masterHargaKoefisienCabangId?: string | null;
   masterHargaCabangId?: string | null;
   masterHargaWilayahId?: string | null;
   hargaSebelum: number | null;
@@ -40,6 +41,7 @@ export async function catatRiwayatPerubahanHarga(
     data: {
       entitas: input.entitas,
       masterKoefisienId: input.masterKoefisienId ?? null,
+      masterHargaKoefisienCabangId: input.masterHargaKoefisienCabangId ?? null,
       masterHargaCabangId: input.masterHargaCabangId ?? null,
       masterHargaWilayahId: input.masterHargaWilayahId ?? null,
       hargaSebelum:
@@ -124,6 +126,40 @@ export async function getRingkasanRiwayatByKoefisienIds(
   return kelompokkanRingkasan(
     rows.map((r) => ({
       targetId: r.masterKoefisienId,
+      hargaSebelum: r.hargaSebelum,
+      hargaSesudah: r.hargaSesudah,
+      selisihNominal: r.selisihNominal,
+      selisihPersen: r.selisihPersen,
+      createdAt: r.createdAt,
+    }))
+  );
+}
+
+export async function getRingkasanRiwayatByKoefisienCabangIds(
+  ids: string[]
+): Promise<Map<string, RingkasanRiwayatHarga>> {
+  const uniqueIds = Array.from(new Set(ids.filter(Boolean)));
+  if (uniqueIds.length === 0) return new Map();
+
+  const rows = await prisma.riwayatPerubahanHarga.findMany({
+    where: {
+      entitas: "HARGA_KOEFISIEN_CABANG",
+      masterHargaKoefisienCabangId: { in: uniqueIds },
+    },
+    orderBy: { createdAt: "asc" },
+    select: {
+      masterHargaKoefisienCabangId: true,
+      hargaSebelum: true,
+      hargaSesudah: true,
+      selisihNominal: true,
+      selisihPersen: true,
+      createdAt: true,
+    },
+  });
+
+  return kelompokkanRingkasan(
+    rows.map((r) => ({
+      targetId: r.masterHargaKoefisienCabangId,
       hargaSebelum: r.hargaSebelum,
       hargaSesudah: r.hargaSesudah,
       selisihNominal: r.selisihNominal,
@@ -245,6 +281,35 @@ export async function getDetailRiwayatHarga(params: {
     satuan = koef.satuan;
     hargaSaatIni = koef.hargaAcuanDefault?.toNumber() ?? null;
     where = { entitas: "MASTER_KOEFISIEN", masterKoefisienId: koef.id };
+  } else if (entitas === "HARGA_KOEFISIEN_CABANG") {
+    const hkc = await prisma.masterHargaKoefisienCabang.findUnique({
+      where: { id: targetId },
+      select: {
+        id: true,
+        cabangId: true,
+        hargaAcuan: true,
+        cabang: { select: { namaCabang: true } },
+        masterKoefisien: {
+          select: {
+            namaKomponen: true,
+            kategoriKomponen: true,
+            satuan: true,
+            divisi: { select: { namaDivisi: true } },
+          },
+        },
+      },
+    });
+    if (!hkc) {
+      throw new DomainError("Data harga acuan komponen cabang tidak ditemukan.", 404);
+    }
+    if (allowedCabangIds && !allowedCabangIds.includes(hkc.cabangId)) {
+      throw new DomainError("Anda tidak memiliki akses ke cabang ini.", 403);
+    }
+    judul = hkc.masterKoefisien.namaKomponen;
+    subjudul = `${hkc.cabang.namaCabang} · ${hkc.masterKoefisien.kategoriKomponen} · ${hkc.masterKoefisien.divisi.namaDivisi}`;
+    satuan = hkc.masterKoefisien.satuan;
+    hargaSaatIni = hkc.hargaAcuan.toNumber();
+    where = { entitas: "HARGA_KOEFISIEN_CABANG", masterHargaKoefisienCabangId: hkc.id };
   } else if (entitas === "HARGA_CABANG") {
     const hc = await prisma.masterHargaCabang.findUnique({
       where: { id: targetId },

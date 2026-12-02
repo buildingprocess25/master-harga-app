@@ -15,7 +15,6 @@ import { setStatusKoefisien, ubahKoefisien } from "@/lib/services/pustaka-servic
 import { buatMasterItem, SpesifikasiItem, ubahMasterItem } from "@/lib/services/master-item-service";
 import { setStatusHargaCabang } from "@/lib/services/master-harga-service";
 import {
-  jadikanHargaAcuan,
   setStatusMasterTokoSnb,
   simpanMasterTokoSnb,
 } from "@/lib/services/master-survei-service";
@@ -270,24 +269,6 @@ export async function setStatusHargaCabangAction(input: {
     return input.aktif
       ? "Harga cabang diaktifkan kembali di Master Harga."
       : "Harga cabang dinonaktifkan dari Master Harga aktif.";
-  });
-}
-
-export async function jadikanHargaAcuanAction(input: {
-  masterKoefisienId: string;
-  hargaBaru: number;
-}): Promise<HasilAksi> {
-  return jalankan(async () => {
-    const user = await requireRoleAction(["SB_SPECIALIST"]);
-    const res = await jadikanHargaAcuan({
-      masterKoefisienId: String(input.masterKoefisienId),
-      hargaBaru: Number(input.hargaBaru),
-      divisiUser: user.divisiId,
-      diubahOlehId: user.id,
-    });
-    revalidatePath("/sb-specialist/master-survei");
-    revalidatePath("/sb-specialist/master-koefisien");
-    return `Harga acuan "${res.namaKomponen}" berhasil diperbarui menjadi Rp ${res.hargaBaru.toLocaleString("id-ID")}.`;
   });
 }
 

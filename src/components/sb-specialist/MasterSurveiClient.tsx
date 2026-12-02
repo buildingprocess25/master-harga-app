@@ -3,6 +3,7 @@
 import React, { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
+  Building2,
   CheckCircle2,
   Eye,
   History,
@@ -26,7 +27,6 @@ import type {
   MasterSurveiData,
 } from "@/lib/services/master-survei-service";
 import {
-  jadikanHargaAcuanAction,
   setStatusMasterTokoSnbAction,
   simpanMasterTokoSnbAction,
 } from "@/app/sb-specialist/actions";
@@ -36,6 +36,7 @@ import {
   ModalRiwayatHarga,
   RingkasanTrendBadge,
 } from "@/components/global/ModalRiwayatHarga";
+import type { EntitasRiwayatHargaKey } from "@/lib/riwayat-harga-util";
 import { cn, formatRupiah, formatTanggal } from "@/lib/utils";
 import type { SurveyTokoItem } from "@/types";
 
@@ -55,12 +56,7 @@ interface DetailSurveiModalData {
   subjudul: string;
   namaMaterial: string;
   surveiList: SurveyTokoItem[];
-  masterKoefisienId: string;
   hargaAcuanSaatIni: number | null;
-  rataRataSurvei: number;
-  adaKonflikAcuan: boolean;
-  variasiList?: BarisKomponenSurvei["variasiHargaList"];
-  selectedVariasiIdx?: number;
 }
 
 const INPUT_CLS =
@@ -76,53 +72,14 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
   const [detailModal, setDetailModal] = useState<DetailSurveiModalData | null>(
     null
   );
+  const [cabangModalKomponen, setCabangModalKomponen] =
+    useState<BarisKomponenSurvei | null>(null);
   const [tokoForm, setTokoForm] = useState<TokoFormState | null>(null);
   const [riwayatTarget, setRiwayatTarget] = useState<{
+    entitas: EntitasRiwayatHargaKey;
     id: string;
     nama: string;
   } | null>(null);
-
-  const handleJadikanHargaAcuan = async (
-    masterKoefisienId: string,
-    namaKomponen: string,
-    hargaBaru: number,
-    hargaSaatIni: number | null
-  ) => {
-    const confirm = await Swal.fire({
-      title: "Jadikan Harga Acuan?",
-      html: `
-        <div style="text-align:left;font-size:13px;line-height:1.6;">
-          <p>Komponen: <strong>${namaKomponen}</strong></p>
-          <p>Harga acuan saat ini: <strong>${hargaSaatIni !== null ? formatRupiah(hargaSaatIni) : "-"}</strong></p>
-          <p>Harga acuan baru (rata-rata survei): <strong style="color:#005BAC;">${formatRupiah(hargaBaru)}</strong></p>
-        </div>
-      `,
-      icon: "question",
-      showCancelButton: true,
-      confirmButtonColor: "#005BAC",
-      cancelButtonColor: "#64748b",
-      confirmButtonText: "Ya, Jadikan Harga Acuan",
-      cancelButtonText: "Batal",
-    });
-    if (!confirm.isConfirmed) return;
-
-    startTransition(async () => {
-      const res = await jadikanHargaAcuanAction({
-        masterKoefisienId,
-        hargaBaru,
-      });
-      await Swal.fire({
-        icon: res.success ? "success" : "error",
-        title: res.success ? "Harga Acuan Diperbarui" : "Gagal",
-        text: res.message,
-        confirmButtonColor: "#005BAC",
-      });
-      if (res.success) {
-        setDetailModal(null);
-        router.refresh();
-      }
-    });
-  };
 
   const bukaModalTambahToko = () => {
     const firstCabang = data.cabangList[0];
@@ -332,7 +289,7 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
                 <tr>
                   <th className="py-3 pl-4 pr-2">Komponen</th>
                   <th className="py-3 px-2">Divisi</th>
-                  <th className="py-3 px-2 text-right">Harga Acuan Koefisien</th>
+                  <th className="py-3 px-2 text-right">Harga Acuan Cabang</th>
                   <th className="py-3 px-2">Survei Toko Terbaru</th>
                   <th className="py-3 px-2 text-right">Rata-Rata Survei</th>
                   <th className="py-3 pl-2 pr-4 text-right">Aksi</th>
@@ -341,8 +298,15 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
               <tbody className="divide-y-2 divide-slate-100">
                 {data.komponenSurvei.map((k: BarisKomponenSurvei) => {
                   const rata = k.latestSurvei?.rataRataHarga ?? 0;
-                  const acuan = k.hargaAcuanDefault ?? 0;
                   const badgeKat = renderBadgeKategori(k.kategori);
+                  const singleEntry =
+                    k.hargaCabangList.length === 1 ? k.hargaCabangList[0] : null;
+                  const { jumlahCabang, minHarga, maxHarga } = k.ringkasanCabang;
+                  const acuanTerbaruSurveiCabang = k.latestSurvei
+                    ? k.hargaCabangList.find(
+                        (c) => c.namaCabang === k.latestSurvei?.namaCabang
+                      )?.hargaAcuan ?? null
+                    : null;
 
                   const bukaModalRincian = () => {
                     if (!k.latestSurvei) return;
@@ -351,12 +315,7 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
                       subjudul: `Cabang ${k.latestSurvei.namaCabang}${k.latestSurvei.namaWilayah ? ` (${k.latestSurvei.namaWilayah})` : ""} · ${formatTanggal(k.latestSurvei.tanggalPengajuan)}`,
                       namaMaterial: k.namaKomponen,
                       surveiList: k.latestSurvei.tokoList,
-                      masterKoefisienId: k.id,
-                      hargaAcuanSaatIni: k.hargaAcuanDefault,
-                      rataRataSurvei: rata,
-                      adaKonflikAcuan: k.adaKonflikAcuan,
-                      variasiList: k.variasiHargaList,
-                      selectedVariasiIdx: 0,
+                      hargaAcuanSaatIni: acuanTerbaruSurveiCabang ?? k.hargaAcuanDefault,
                     });
                   };
 
@@ -379,18 +338,41 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
                         </div>
                       </td>
                       <td className="py-3 px-2 text-right font-mono tabular-nums font-bold text-slate-900 whitespace-nowrap">
-                        <div>
-                          {k.hargaAcuanDefault !== null ? (
-                            formatRupiah(k.hargaAcuanDefault)
-                          ) : k.adaKonflikAcuan ? (
-                            <span className="inline-block px-2 py-0.5 rounded bg-amber-600 text-white font-sans text-[10px] font-bold">
-                              Belum Dipilih
-                            </span>
-                          ) : (
-                            "-"
-                          )}
-                        </div>
-                        <RingkasanTrendBadge ringkasan={k.riwayatHarga} />
+                        {singleEntry ? (
+                          <div>
+                            <div>{formatRupiah(singleEntry.hargaAcuan)}</div>
+                            <div className="mt-0.5 flex items-center justify-end gap-1.5 font-sans">
+                              <span className="px-2 py-0.5 rounded bg-[#005BAC] text-white text-[10px] font-bold">
+                                {singleEntry.namaCabang}
+                              </span>
+                            </div>
+                            <RingkasanTrendBadge ringkasan={singleEntry.riwayatHarga} />
+                          </div>
+                        ) : jumlahCabang > 1 && minHarga !== null && maxHarga !== null ? (
+                          <div>
+                            <div>
+                              {minHarga === maxHarga
+                                ? formatRupiah(minHarga)
+                                : `${formatRupiah(minHarga)} – ${formatRupiah(maxHarga)}`}
+                            </div>
+                            <div className="mt-1 flex justify-end font-sans">
+                              <span className="px-2 py-0.5 rounded bg-[#005BAC] text-white text-[10px] font-bold">
+                                {jumlahCabang} Cabang
+                              </span>
+                            </div>
+                          </div>
+                        ) : k.hargaAcuanDefault !== null ? (
+                          <div>
+                            <div>{formatRupiah(k.hargaAcuanDefault)}</div>
+                            <div className="mt-0.5 font-sans text-[10px] font-bold text-slate-500">
+                              Default
+                            </div>
+                          </div>
+                        ) : (
+                          <span className="font-sans text-[11px] font-medium text-slate-400">
+                            Belum rilis
+                          </span>
+                        )}
                       </td>
                       <td className="py-3 px-2 min-w-60">
                         {k.latestSurvei ? (
@@ -405,11 +387,6 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
                               <span className="text-[11px] font-mono text-slate-500">
                                 · {formatTanggal(k.latestSurvei.tanggalPengajuan)}
                               </span>
-                              {k.jumlahVariasiHarga > 1 && (
-                                <span className="px-2 py-0.5 rounded bg-amber-600 text-white text-[10px] font-bold">
-                                  {k.jumlahVariasiHarga} Harga Berbeda
-                                </span>
-                              )}
                             </div>
                             <div className="text-[11px] text-slate-500">
                               {k.latestSurvei.tokoList
@@ -429,11 +406,12 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
                             <span className="font-mono tabular-nums font-black text-[#005BAC] text-sm">
                               {formatRupiah(rata)}
                             </span>
-                            {acuan > 0 && Math.round(acuan) === Math.round(rata) && (
-                              <span className="block text-[10px] font-bold text-emerald-700 mt-0.5">
-                                Acuan aktif
-                              </span>
-                            )}
+                            {acuanTerbaruSurveiCabang !== null &&
+                              Math.round(acuanTerbaruSurveiCabang) === Math.round(rata) && (
+                                <span className="block text-[10px] font-bold text-emerald-700 mt-0.5">
+                                  Acuan Cabang Aktif
+                                </span>
+                              )}
                           </div>
                         ) : (
                           <span className="text-slate-400">-</span>
@@ -443,14 +421,38 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
                         <div className="inline-flex items-center gap-1.5">
                           <button
                             type="button"
-                            onClick={() =>
-                              setRiwayatTarget({ id: k.id, nama: k.namaKomponen })
-                            }
+                            onClick={() => {
+                              if (singleEntry) {
+                                setRiwayatTarget({
+                                  entitas: "HARGA_KOEFISIEN_CABANG",
+                                  id: singleEntry.id,
+                                  nama: `${k.namaKomponen} (${singleEntry.namaCabang})`,
+                                });
+                              } else if (k.hargaCabangList.length > 1) {
+                                setCabangModalKomponen(k);
+                              } else {
+                                setRiwayatTarget({
+                                  entitas: "MASTER_KOEFISIEN",
+                                  id: k.id,
+                                  nama: k.namaKomponen,
+                                });
+                              }
+                            }}
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-slate-700 bg-white text-slate-800 hover:bg-slate-800 hover:text-white text-[11px] font-bold transition-colors cursor-pointer"
                           >
                             <History className="w-3.5 h-3.5" />
                             <span>Riwayat</span>
                           </button>
+                          {k.hargaCabangList.length > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => setCabangModalKomponen(k)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-[#005BAC] bg-white text-[#005BAC] hover:bg-[#005BAC] hover:text-white text-[11px] font-bold transition-colors cursor-pointer"
+                            >
+                              <Building2 className="w-3.5 h-3.5" />
+                              <span>Detail Cabang</span>
+                            </button>
+                          )}
                           {k.latestSurvei && (
                             <button
                               type="button"
@@ -460,39 +462,6 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
                               <Eye className="w-3.5 h-3.5" />
                               <span>Rincian</span>
                             </button>
-                          )}
-                          {k.adaKonflikAcuan && rata > 0 && (
-                            k.jumlahVariasiHarga > 1 ? (
-                              <button
-                                type="button"
-                                onClick={bukaModalRincian}
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#005BAC] hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer"
-                              >
-                                <CheckCircle2 className="w-3.5 h-3.5" />
-                                <span>Pilih Acuan</span>
-                              </button>
-                            ) : (
-                              <button
-                                type="button"
-                                disabled={pending}
-                                onClick={() =>
-                                  handleJadikanHargaAcuan(
-                                    k.id,
-                                    k.namaKomponen,
-                                    rata,
-                                    k.hargaAcuanDefault
-                                  )
-                                }
-                                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#005BAC] hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer disabled:bg-slate-400"
-                              >
-                                {pending ? (
-                                  <Loader2 className="w-3.5 h-3.5 animate-spin" />
-                                ) : (
-                                  <CheckCircle2 className="w-3.5 h-3.5" />
-                                )}
-                                <span>Jadikan Acuan</span>
-                              </button>
-                            )
                           )}
                         </div>
                       </td>
@@ -526,10 +495,8 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
               <tbody className="divide-y-2 divide-slate-100">
                 {data.riwayatSurvei.map((r: BarisRiwayatSurvei) => {
                   const isAcuanAktif =
-                    r.hargaAcuanDefault !== null &&
-                    Math.round(r.rataRataHarga) === Math.round(r.hargaAcuanDefault);
-                  const bisaPilihAcuan =
-                    r.adaKonflikAcuan && r.rataRataHarga > 0 && !isAcuanAktif;
+                    r.hargaAcuanCabang !== null &&
+                    Math.round(r.rataRataHarga) === Math.round(r.hargaAcuanCabang);
 
                   return (
                     <tr key={r.id} className="align-top hover:bg-slate-50">
@@ -570,9 +537,9 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
                           {formatRupiah(r.rataRataHarga)}
                         </div>
                         <div className="text-[11px] text-slate-500">
-                          Acuan Koef:{" "}
-                          {r.hargaAcuanDefault !== null
-                            ? formatRupiah(r.hargaAcuanDefault)
+                          Acuan Cabang:{" "}
+                          {r.hargaAcuanCabang !== null
+                            ? formatRupiah(r.hargaAcuanCabang)
                             : "-"}
                         </div>
                       </td>
@@ -586,10 +553,7 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
                                 subjudul: `Cabang ${r.namaCabang}${r.namaWilayah ? ` (${r.namaWilayah})` : ""} · ${formatTanggal(r.tanggalPengajuan)}`,
                                 namaMaterial: r.namaKomponen,
                                 surveiList: r.tokoList,
-                                masterKoefisienId: r.masterKoefisienId,
-                                hargaAcuanSaatIni: r.hargaAcuanDefault,
-                                rataRataSurvei: r.rataRataHarga,
-                                adaKonflikAcuan: r.adaKonflikAcuan,
+                                hargaAcuanSaatIni: r.hargaAcuanCabang ?? r.hargaAcuanDefault,
                               })
                             }
                             className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-700 hover:border-[#005BAC] hover:text-[#005BAC] text-[11px] font-bold cursor-pointer"
@@ -597,29 +561,11 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
                             <Eye className="w-3.5 h-3.5" />
                             <span>Rincian</span>
                           </button>
-                          {r.adaKonflikAcuan && isAcuanAktif && (
-                            <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-600 text-white text-[11px] font-bold">
+                          {isAcuanAktif && (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-emerald-700 text-white text-[11px] font-bold">
                               <CheckCircle2 className="w-3.5 h-3.5" />
                               <span>Acuan Aktif</span>
                             </span>
-                          )}
-                          {bisaPilihAcuan && (
-                            <button
-                              type="button"
-                              disabled={pending}
-                              onClick={() =>
-                                handleJadikanHargaAcuan(
-                                  r.masterKoefisienId,
-                                  r.namaKomponen,
-                                  r.rataRataHarga,
-                                  r.hargaAcuanDefault
-                                )
-                              }
-                              className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-[#005BAC] hover:bg-blue-700 text-white text-[11px] font-bold cursor-pointer disabled:bg-slate-400"
-                            >
-                              <CheckCircle2 className="w-3.5 h-3.5" />
-                              <span>Jadikan Acuan</span>
-                            </button>
                           )}
                         </div>
                       </td>
@@ -738,158 +684,191 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
       )}
 
       {/* MODAL RINCIAN SURVEI 3 TOKO */}
-      {detailModal && (() => {
-        const variasiList = detailModal.variasiList || [];
-        const activeIdx = detailModal.selectedVariasiIdx ?? 0;
-        const activeVar = variasiList[activeIdx];
-        const activeSurveiList = activeVar ? activeVar.tokoList : detailModal.surveiList;
-        const activeRata = activeVar ? activeVar.rataRataHarga : detailModal.rataRataSurvei;
-        const activeSubjudul = activeVar
-          ? `Cabang ${activeVar.namaCabang}${activeVar.namaWilayah ? ` (${activeVar.namaWilayah})` : ""} · ${formatTanggal(activeVar.tanggalPengajuan)}`
-          : detailModal.subjudul;
-        const sudahSamaDenganAcuan =
-          detailModal.hargaAcuanSaatIni !== null &&
-          Math.round(activeRata) === Math.round(detailModal.hargaAcuanSaatIni);
-
-        return (
-          <div
-            role="dialog"
-            aria-modal="true"
-            className="fixed inset-0 z-50 bg-slate-900/60 flex items-start justify-center p-4 overflow-y-auto"
-          >
-            <div className="bg-white border-2 border-slate-300 rounded-2xl shadow-xl max-w-4xl w-full my-8 overflow-hidden">
-              <div className="px-5 py-4 bg-slate-50 border-b-2 border-slate-200 flex items-center justify-between gap-3">
-                <div>
-                  <h2 className="text-sm font-black text-slate-900">
-                    {detailModal.judul}
-                  </h2>
-                  <p className="text-xs text-slate-600 font-medium">
-                    {activeSubjudul}
-                  </p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setDetailModal(null)}
-                  className="p-2 rounded-xl border-2 border-slate-300 bg-white text-slate-600 hover:bg-slate-100 cursor-pointer"
-                >
-                  <X className="w-4 h-4" />
-                </button>
+      {detailModal && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          className="fixed inset-0 z-50 bg-slate-900/60 flex items-start justify-center p-4 overflow-y-auto"
+        >
+          <div className="bg-white border-2 border-slate-300 rounded-2xl shadow-xl max-w-4xl w-full my-8 overflow-hidden">
+            <div className="px-5 py-4 bg-slate-50 border-b-2 border-slate-200 flex items-center justify-between gap-3">
+              <div>
+                <h2 className="text-sm font-black text-slate-900">
+                  {detailModal.judul}
+                </h2>
+                <p className="text-xs text-slate-600 font-medium">
+                  {detailModal.subjudul}
+                </p>
               </div>
+              <button
+                type="button"
+                onClick={() => setDetailModal(null)}
+                className="p-2 rounded-xl border-2 border-slate-300 bg-white text-slate-600 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
 
-              <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
-                {variasiList.length > 1 && (
-                  <div className="bg-slate-50 border-2 border-slate-300 rounded-xl p-3 space-y-2">
-                    <div className="text-[11px] font-black uppercase tracking-wider text-slate-700">
-                      Pilih Variasi Harga Survei ({variasiList.length} Harga Berbeda)
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
-                      {variasiList.map((v, idx) => {
-                        const isSelected = idx === activeIdx;
-                        const isCurrentAcuan =
-                          detailModal.hargaAcuanSaatIni !== null &&
-                          Math.round(v.rataRataHarga) ===
-                            Math.round(detailModal.hargaAcuanSaatIni);
-                        return (
-                          <button
-                            key={v.rincianId}
-                            type="button"
-                            onClick={() =>
-                              setDetailModal({
-                                ...detailModal,
-                                selectedVariasiIdx: idx,
-                              })
-                            }
-                            className={cn(
-                              "text-left p-2.5 rounded-xl border-2 transition-colors cursor-pointer",
-                              isSelected
-                                ? "bg-[#005BAC] border-[#004585] text-white"
-                                : "bg-white border-slate-300 text-slate-800 hover:border-[#005BAC]"
-                            )}
-                          >
-                            <div className="flex items-center justify-between gap-2">
-                              <span className="font-mono font-black text-xs">
-                                {formatRupiah(v.rataRataHarga)}
-                              </span>
-                              {isCurrentAcuan && (
-                                <span className="px-1.5 py-0.5 rounded bg-emerald-600 text-white text-[9px] font-bold uppercase">
-                                  Acuan Aktif
-                                </span>
-                              )}
-                            </div>
-                            <div
-                              className={cn(
-                                "text-[11px] font-semibold mt-0.5 truncate",
-                                isSelected ? "text-blue-100" : "text-slate-600"
-                              )}
-                            >
-                              {v.namaCabang} · {formatTanggal(v.tanggalPengajuan)}
-                            </div>
-                          </button>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
+            <div className="p-5 space-y-4 max-h-[75vh] overflow-y-auto">
+              <RingkasanBiayaMaterial
+                surveiList={detailModal.surveiList}
+                namaMaterial={detailModal.namaMaterial}
+              />
+              <RincianSurvei3TokoCard
+                surveiList={detailModal.surveiList}
+                materialName={detailModal.namaMaterial}
+                readonly={true}
+              />
+            </div>
 
-                <RingkasanBiayaMaterial
-                  surveiList={activeSurveiList}
-                  namaMaterial={detailModal.namaMaterial}
-                />
-                <RincianSurvei3TokoCard
-                  surveiList={activeSurveiList}
-                  materialName={detailModal.namaMaterial}
-                  readonly={true}
-                />
+            <div className="px-5 py-3.5 bg-slate-50 border-t-2 border-slate-200 flex items-center justify-between gap-3">
+              <div className="text-xs text-slate-700 font-semibold">
+                Harga Acuan Cabang saat ini:{" "}
+                <span className="font-mono font-black text-slate-900">
+                  {detailModal.hargaAcuanSaatIni !== null
+                    ? formatRupiah(detailModal.hargaAcuanSaatIni)
+                    : "-"}
+                </span>
               </div>
-
-              <div className="px-5 py-3.5 bg-slate-50 border-t-2 border-slate-200 flex items-center justify-between gap-3">
-                <div className="text-xs text-slate-700 font-semibold">
-                  Acuan Master Koefisien saat ini:{" "}
-                  <span className="font-mono font-black text-slate-900">
-                    {detailModal.hargaAcuanSaatIni !== null
-                      ? formatRupiah(detailModal.hargaAcuanSaatIni)
-                      : "-"}
-                  </span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setDetailModal(null)}
-                    className="px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-xs font-bold cursor-pointer"
-                  >
-                    Tutup
-                  </button>
-                  {detailModal.adaKonflikAcuan && activeRata > 0 && (
-                    sudahSamaDenganAcuan ? (
-                      <span className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-bold">
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>Acuan Aktif</span>
-                      </span>
-                    ) : (
-                      <button
-                        type="button"
-                        disabled={pending}
-                        onClick={() =>
-                          handleJadikanHargaAcuan(
-                            detailModal.masterKoefisienId,
-                            detailModal.namaMaterial,
-                            activeRata,
-                            detailModal.hargaAcuanSaatIni
-                          )
-                        }
-                        className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#005BAC] hover:bg-blue-700 text-white text-xs font-bold cursor-pointer disabled:bg-slate-400"
-                      >
-                        <CheckCircle2 className="w-3.5 h-3.5" />
-                        <span>Jadikan Acuan</span>
-                      </button>
-                    )
-                  )}
-                </div>
-              </div>
+              <button
+                type="button"
+                onClick={() => setDetailModal(null)}
+                className="px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-xs font-bold cursor-pointer"
+              >
+                Tutup
+              </button>
             </div>
           </div>
-        );
-      })()}
+        </div>
+      )}
+
+      {/* MODAL DETAIL HARGA ACUAN PER CABANG */}
+      {cabangModalKomponen && (
+        <div
+          role="dialog"
+          aria-modal="true"
+          style={{ zIndex: 1020 }}
+          className="fixed inset-0 bg-black/60 flex items-start justify-center p-4 overflow-y-auto"
+          onClick={() => setCabangModalKomponen(null)}
+        >
+          <div
+            className="bg-white border-2 border-slate-300 rounded-2xl shadow-xl max-w-4xl w-full my-8 overflow-hidden"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <div className="px-5 py-4 bg-white border-b-2 border-slate-200 flex items-start justify-between gap-3">
+              <div className="flex items-start gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-[#005BAC] text-white flex items-center justify-center shrink-0">
+                  <Building2 className="w-4 h-4" />
+                </div>
+                <div>
+                  <h2 className="text-sm font-black text-slate-900">
+                    Harga Acuan per Cabang: {cabangModalKomponen.namaKomponen}
+                  </h2>
+                  <p className="text-xs text-slate-600 font-medium">
+                    {cabangModalKomponen.namaDivisi} · Satuan {cabangModalKomponen.satuan} ·{" "}
+                    {cabangModalKomponen.hargaCabangList.length} Cabang Rilis
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setCabangModalKomponen(null)}
+                aria-label="Tutup modal detail cabang"
+                className="p-2 rounded-xl border-2 border-slate-300 bg-white text-slate-600 hover:bg-slate-100 cursor-pointer"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 bg-slate-50 max-h-[70vh] overflow-y-auto">
+              <div className="bg-white border-2 border-slate-200 rounded-xl overflow-x-auto">
+                <table className="w-full text-xs text-left">
+                  <thead className="bg-slate-100 text-slate-700 font-bold border-b-2 border-slate-200 text-[11px] uppercase tracking-wider">
+                    <tr>
+                      <th className="py-2.5 px-3">Cabang</th>
+                      <th className="py-2.5 px-3 text-right">Harga Acuan &amp; Tren</th>
+                      <th className="py-2.5 px-3">Sumber Rilis</th>
+                      <th className="py-2.5 px-3 text-right">Aksi</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-slate-200">
+                    {cabangModalKomponen.hargaCabangList.map((hc) => (
+                      <tr key={hc.id} className="hover:bg-slate-50">
+                        <td className="py-2.5 px-3">
+                          <div className="font-bold text-slate-900">
+                            {hc.namaCabang}
+                          </div>
+                          <div className="text-[11px] text-slate-500 font-mono">
+                            {hc.kodeCabang} · {hc.regional}
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-3 text-right font-mono tabular-nums whitespace-nowrap">
+                          <div className="font-black text-slate-900">
+                            {formatRupiah(hc.hargaAcuan)}
+                          </div>
+                          <RingkasanTrendBadge ringkasan={hc.riwayatHarga} />
+                        </td>
+                        <td className="py-2.5 px-3">
+                          <div className="flex flex-wrap items-center gap-1.5">
+                            <span
+                              className={cn(
+                                "px-2 py-0.5 rounded text-white text-[10px] font-bold uppercase",
+                                hc.cakupanHarga === "KHUSUS_WILAYAH"
+                                  ? "bg-amber-600"
+                                  : "bg-[#005BAC]"
+                              )}
+                            >
+                              {hc.cakupanHarga === "KHUSUS_WILAYAH"
+                                ? hc.namaWilayahSumber
+                                  ? `Wilayah ${hc.namaWilayahSumber}`
+                                  : "Wilayah"
+                                : "Induk"}
+                            </span>
+                            {hc.nomorTiket && (
+                              <span className="px-2 py-0.5 rounded bg-slate-800 text-white font-mono text-[10px] font-bold">
+                                {hc.nomorTiket}
+                              </span>
+                            )}
+                          </div>
+                          <div className="mt-1 text-[11px] font-mono text-slate-500">
+                            Berlaku {formatTanggal(hc.berlakuSejak)}
+                          </div>
+                        </td>
+                        <td className="py-2.5 px-3 text-right whitespace-nowrap">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setRiwayatTarget({
+                                entitas: "HARGA_KOEFISIEN_CABANG",
+                                id: hc.id,
+                                nama: `${cabangModalKomponen.namaKomponen} (${hc.namaCabang})`,
+                              })
+                            }
+                            className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-slate-700 bg-white text-slate-800 hover:bg-slate-800 hover:text-white text-[11px] font-bold transition-colors cursor-pointer"
+                          >
+                            <History className="w-3.5 h-3.5" />
+                            <span>Riwayat</span>
+                          </button>
+                        </td>
+                      </tr>
+                    ))}
+                  </tbody>
+                </table>
+              </div>
+            </div>
+
+            <div className="px-5 py-3 bg-white border-t-2 border-slate-200 flex justify-end">
+              <button
+                type="button"
+                onClick={() => setCabangModalKomponen(null)}
+                className="px-4 py-2 rounded-xl border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-100 text-xs font-bold cursor-pointer"
+              >
+                Tutup
+              </button>
+            </div>
+          </div>
+        </div>
+      )}
 
       {/* MODAL TAMBAH / EDIT TOKO */}
       {tokoForm && (
@@ -1052,7 +1031,7 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
       )}
       <ModalRiwayatHarga
         open={Boolean(riwayatTarget)}
-        entitas="MASTER_KOEFISIEN"
+        entitas={riwayatTarget?.entitas ?? "HARGA_KOEFISIEN_CABANG"}
         targetId={riwayatTarget?.id ?? null}
         judulFallback={riwayatTarget?.nama}
         onClose={() => setRiwayatTarget(null)}

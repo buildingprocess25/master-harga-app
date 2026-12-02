@@ -416,6 +416,7 @@ export const ModelName = {
   VotingKontraktor: 'VotingKontraktor',
   LampiranBanding: 'LampiranBanding',
   ApprovalAuditLog: 'ApprovalAuditLog',
+  MasterHargaKoefisienCabang: 'MasterHargaKoefisienCabang',
   RiwayatPerubahanHarga: 'RiwayatPerubahanHarga'
 } as const
 
@@ -432,7 +433,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "divisi" | "cabang" | "wilayahCabang" | "user" | "userCabangCoverage" | "kontraktor" | "kontraktorCabang" | "masterToko" | "masterItem" | "masterKoefisien" | "masterHargaCabang" | "masterHargaWilayah" | "pengajuanHarga" | "rincianAhspPengajuan" | "surveiTokoItem" | "lampiranSurvei" | "votingKontraktor" | "lampiranBanding" | "approvalAuditLog" | "riwayatPerubahanHarga"
+    modelProps: "divisi" | "cabang" | "wilayahCabang" | "user" | "userCabangCoverage" | "kontraktor" | "kontraktorCabang" | "masterToko" | "masterItem" | "masterKoefisien" | "masterHargaCabang" | "masterHargaWilayah" | "pengajuanHarga" | "rincianAhspPengajuan" | "surveiTokoItem" | "lampiranSurvei" | "votingKontraktor" | "lampiranBanding" | "approvalAuditLog" | "masterHargaKoefisienCabang" | "riwayatPerubahanHarga"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1842,6 +1843,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    MasterHargaKoefisienCabang: {
+      payload: Prisma.$MasterHargaKoefisienCabangPayload<ExtArgs>
+      fields: Prisma.MasterHargaKoefisienCabangFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.MasterHargaKoefisienCabangFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterHargaKoefisienCabangPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.MasterHargaKoefisienCabangFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterHargaKoefisienCabangPayload>
+        }
+        findFirst: {
+          args: Prisma.MasterHargaKoefisienCabangFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterHargaKoefisienCabangPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.MasterHargaKoefisienCabangFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterHargaKoefisienCabangPayload>
+        }
+        findMany: {
+          args: Prisma.MasterHargaKoefisienCabangFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterHargaKoefisienCabangPayload>[]
+        }
+        create: {
+          args: Prisma.MasterHargaKoefisienCabangCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterHargaKoefisienCabangPayload>
+        }
+        createMany: {
+          args: Prisma.MasterHargaKoefisienCabangCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.MasterHargaKoefisienCabangCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterHargaKoefisienCabangPayload>[]
+        }
+        delete: {
+          args: Prisma.MasterHargaKoefisienCabangDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterHargaKoefisienCabangPayload>
+        }
+        update: {
+          args: Prisma.MasterHargaKoefisienCabangUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterHargaKoefisienCabangPayload>
+        }
+        deleteMany: {
+          args: Prisma.MasterHargaKoefisienCabangDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.MasterHargaKoefisienCabangUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.MasterHargaKoefisienCabangUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterHargaKoefisienCabangPayload>[]
+        }
+        upsert: {
+          args: Prisma.MasterHargaKoefisienCabangUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$MasterHargaKoefisienCabangPayload>
+        }
+        aggregate: {
+          args: Prisma.MasterHargaKoefisienCabangAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateMasterHargaKoefisienCabang>
+        }
+        groupBy: {
+          args: Prisma.MasterHargaKoefisienCabangGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MasterHargaKoefisienCabangGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.MasterHargaKoefisienCabangCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.MasterHargaKoefisienCabangCountAggregateOutputType> | number
+        }
+      }
+    }
     RiwayatPerubahanHarga: {
       payload: Prisma.$RiwayatPerubahanHargaPayload<ExtArgs>
       fields: Prisma.RiwayatPerubahanHargaFieldRefs
@@ -2264,10 +2339,24 @@ export const ApprovalAuditLogScalarFieldEnum = {
 export type ApprovalAuditLogScalarFieldEnum = (typeof ApprovalAuditLogScalarFieldEnum)[keyof typeof ApprovalAuditLogScalarFieldEnum]
 
 
+export const MasterHargaKoefisienCabangScalarFieldEnum = {
+  id: 'id',
+  masterKoefisienId: 'masterKoefisienId',
+  cabangId: 'cabangId',
+  pengajuanTerakhirId: 'pengajuanTerakhirId',
+  hargaAcuan: 'hargaAcuan',
+  berlakuSejak: 'berlakuSejak',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MasterHargaKoefisienCabangScalarFieldEnum = (typeof MasterHargaKoefisienCabangScalarFieldEnum)[keyof typeof MasterHargaKoefisienCabangScalarFieldEnum]
+
+
 export const RiwayatPerubahanHargaScalarFieldEnum = {
   id: 'id',
   entitas: 'entitas',
   masterKoefisienId: 'masterKoefisienId',
+  masterHargaKoefisienCabangId: 'masterHargaKoefisienCabangId',
   masterHargaCabangId: 'masterHargaCabangId',
   masterHargaWilayahId: 'masterHargaWilayahId',
   hargaSebelum: 'hargaSebelum',
@@ -2672,6 +2761,7 @@ export type GlobalOmitConfig = {
   votingKontraktor?: Prisma.VotingKontraktorOmit
   lampiranBanding?: Prisma.LampiranBandingOmit
   approvalAuditLog?: Prisma.ApprovalAuditLogOmit
+  masterHargaKoefisienCabang?: Prisma.MasterHargaKoefisienCabangOmit
   riwayatPerubahanHarga?: Prisma.RiwayatPerubahanHargaOmit
 }
 

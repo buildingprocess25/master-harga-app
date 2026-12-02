@@ -184,11 +184,23 @@ export function ModalRiwayatHarga({
     };
   }, [open, entitas, targetId]);
 
+  useEffect(() => {
+    if (!open) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") onClose();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [open, onClose]);
+
   if (!open || typeof document === "undefined") return null;
 
   return createPortal(
     <div
-      className="fixed inset-0 z-[70] flex items-center justify-center bg-black/60 p-4"
+      role="dialog"
+      aria-modal="true"
+      style={{ zIndex: 1050 }}
+      className="fixed inset-0 flex items-center justify-center bg-black/60 p-4"
       onClick={onClose}
     >
       <div

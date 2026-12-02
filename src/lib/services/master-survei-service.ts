@@ -1,11 +1,7 @@
 import prisma from "@/lib/prisma";
-import { bulat2 } from "@/lib/kalkulasi-ahsp";
-import { evaluasiAcuanSurveiKomponen } from "@/lib/master-survei-util";
+import { ringkasHargaKomponenPerCabang } from "@/lib/master-survei-util";
 import { DomainError } from "@/lib/services/transisi-tiket";
-import {
-  catatRiwayatPerubahanHarga,
-  getRingkasanRiwayatByKoefisienIds,
-} from "@/lib/services/riwayat-harga-service";
+import { getRingkasanRiwayatByKoefisienCabangIds } from "@/lib/services/riwayat-harga-service";
 import { KategoriKoefisien, TipeLampiranSurvei } from "@/types";
 
 export const KATEGORI_SURVEI: KategoriKoefisien[] = ["MATERIAL", "ALAT"];
@@ -64,6 +60,23 @@ export async function getMasterSurveiData(filter: MasterSurveiFilter) {
       },
       include: {
         divisi: { select: { id: true, namaDivisi: true } },
+        hargaPerCabang: {
+          where: filter.cabangId ? { cabangId: filter.cabangId } : undefined,
+          orderBy: { cabang: { namaCabang: "asc" } },
+          include: {
+            cabang: {
+              select: { id: true, namaCabang: true, kodeCabang: true, regional: true },
+            },
+            pengajuanTerakhir: {
+              select: {
+                id: true,
+                nomorTiket: true,
+                cakupanHarga: true,
+                wilayahCabang: { select: { namaWilayah: true } },
+              },
+            },
+          },
+        },
         rincianAHSP: {
           where: {
             surveiTokoList: { some: {} },
@@ -217,9 +230,15 @@ export async function getMasterSurveiData(filter: MasterSurveiFilter) {
     };
   };
 
-  const ringkasanRiwayatMap = await getRingkasanRiwayatByKoefisienIds(
-    koefRows.map((k) => k.id)
+  const allKoefCabangIds = koefRows.flatMap((k) =>
+    k.hargaPerCabang.map((hc) => hc.id)
   );
+  const ringkasanKoefCabangMap = await getRingkasanRiwayatByKoefisienCabangIds(
+    allKoefCabangIds
+  );
+
+  // Peta harga acuan aktif per (masterKoefisienId::cabangId) untuk pencocokan di Tab 2
+  const hargaCabangByKey = new Map<string, number>();
 
   const komponenSurvei = koefRows.map((k) => {
     const entriSurvei = k.rincianAHSP
@@ -238,14 +257,27 @@ export async function getMasterSurveiData(filter: MasterSurveiFilter) {
       })
       .filter((e) => e.rataRataHarga > 0);
 
+    const hargaCabangList = k.hargaPerCabang.map((hc) => {
+      const hargaNum = hc.hargaAcuan.toNumber();
+      hargaCabangByKey.set(`${k.id}::${hc.cabangId}`, hargaNum);
+      return {
+        id: hc.id,
+        cabangId: hc.cabangId,
+        namaCabang: hc.cabang.namaCabang,
+        kodeCabang: hc.cabang.kodeCabang,
+        regional: hc.cabang.regional,
+        hargaAcuan: hargaNum,
+        berlakuSejak: hc.berlakuSejak.toISOString(),
+        nomorTiket: hc.pengajuanTerakhir?.nomorTiket ?? null,
+        cakupanHarga: hc.pengajuanTerakhir?.cakupanHarga ?? "INDUK_CABANG",
+        namaWilayahSumber: hc.pengajuanTerakhir?.wilayahCabang?.namaWilayah ?? null,
+        riwayatHarga: ringkasanKoefCabangMap.get(hc.id) ?? null,
+      };
+    });
+
     const terbaru = entriSurvei[0] ?? null;
     const hargaDb = k.hargaAcuanDefault?.toNumber() ?? null;
-    const {
-      variasiHargaList,
-      jumlahVariasiHarga,
-      hargaAcuanEfektif,
-      adaKonflikAcuan,
-    } = evaluasiAcuanSurveiKomponen(entriSurvei, hargaDb);
+    const ringkasanCabang = ringkasHargaKomponenPerCabang(hargaCabangList);
 
     return {
       id: k.id,
@@ -255,32 +287,21 @@ export async function getMasterSurveiData(filter: MasterSurveiFilter) {
       namaKomponen: k.namaKomponen,
       satuan: k.satuan,
       nilaiKoefisienDefault: k.nilaiKoefisienDefault.toNumber(),
-      hargaAcuanDefault: hargaAcuanEfektif,
-      hargaAcuanTersimpan: hargaDb,
+      hargaAcuanDefault: hargaDb,
       wajibSurveiToko: k.wajibSurveiToko,
       riwayatCount: entriSurvei.length,
-      jumlahVariasiHarga,
-      adaKonflikAcuan,
-      variasiHargaList,
+      filteredCabangId: filter.cabangId ?? null,
+      hargaCabangList,
+      ringkasanCabang,
       latestSurvei: terbaru,
-      riwayatHarga: ringkasanRiwayatMap.get(k.id) ?? null,
     };
   });
 
-  // Peta info variasi per masterKoefisienId agar Tab 2 juga konsisten mengetahui komponen mana yang punya perbedaan harga
-  const infoKomponenMap = new Map(
-    komponenSurvei.map((k) => [
-      k.id,
-      {
-        hargaAcuanEfektif: k.hargaAcuanDefault,
-        adaKonflikAcuan: k.adaKonflikAcuan,
-      },
-    ])
-  );
-
   const riwayatSurvei = riwayatRows.map((r) => {
     const stats = mapSurveiStats(r.surveiTokoList);
-    const info = infoKomponenMap.get(r.masterKoefisienId);
+    const hargaAcuanCabang =
+      hargaCabangByKey.get(`${r.masterKoefisienId}::${r.pengajuanHarga.cabang.id}`) ??
+      null;
     const hargaAcuanDb = r.masterKoefisien.hargaAcuanDefault?.toNumber() ?? null;
     return {
       id: r.id,
@@ -288,8 +309,8 @@ export async function getMasterSurveiData(filter: MasterSurveiFilter) {
       namaKomponen: r.namaKomponen,
       kategori: r.kategoriKomponen as KategoriKoefisien,
       satuan: r.satuan,
-      hargaAcuanDefault: info?.hargaAcuanEfektif ?? hargaAcuanDb,
-      adaKonflikAcuan: info?.adaKonflikAcuan ?? false,
+      hargaAcuanCabang,
+      hargaAcuanDefault: hargaAcuanCabang ?? hargaAcuanDb,
       tiketId: r.pengajuanHarga.id,
       statusTiket: r.pengajuanHarga.status,
       namaItem: r.pengajuanHarga.masterItem?.namaItem ?? "-",
@@ -328,63 +349,6 @@ export type MasterSurveiData = Awaited<ReturnType<typeof getMasterSurveiData>>;
 export type BarisKomponenSurvei = MasterSurveiData["komponenSurvei"][number];
 export type BarisRiwayatSurvei = MasterSurveiData["riwayatSurvei"][number];
 export type BarisMasterToko = MasterSurveiData["masterTokoList"][number];
-
-/**
- * Menetapkan harga rata-rata hasil survei 3 toko sebagai hargaAcuanDefault
- * pada MasterKoefisien (khusus komponen MATERIAL dan ALAT).
- */
-export async function jadikanHargaAcuan(params: {
-  masterKoefisienId: string;
-  hargaBaru: number;
-  divisiUser?: string | null;
-  diubahOlehId?: string | null;
-  catatan?: string | null;
-}) {
-  const harga = Number(params.hargaBaru);
-  if (!Number.isFinite(harga) || harga <= 0 || harga > 1_000_000_000) {
-    throw new DomainError("Harga acuan harus lebih besar dari Rp 0.");
-  }
-
-  const koef = await prisma.masterKoefisien.findUnique({
-    where: { id: params.masterKoefisienId },
-    select: {
-      id: true,
-      divisiId: true,
-      namaKomponen: true,
-      kategoriKomponen: true,
-      hargaAcuanDefault: true,
-    },
-  });
-  if (!koef) throw new DomainError("Komponen koefisien tidak ditemukan.", 404);
-  if (params.divisiUser && koef.divisiId !== params.divisiUser) {
-    throw new DomainError("Komponen ini bukan milik divisi Anda.", 403);
-  }
-  if (!KATEGORI_SURVEI.includes(koef.kategoriKomponen as KategoriKoefisien)) {
-    throw new DomainError("Hanya komponen Material Bahan dan Peralatan yang dapat diperbarui dari survei pasar.");
-  }
-
-  const hargaBaruRounded = bulat2(harga);
-  const hargaSebelum = koef.hargaAcuanDefault?.toNumber() ?? null;
-
-  await prisma.$transaction(async (tx) => {
-    await tx.masterKoefisien.update({
-      where: { id: koef.id },
-      data: { hargaAcuanDefault: hargaBaruRounded },
-    });
-
-    await catatRiwayatPerubahanHarga(tx, {
-      entitas: "MASTER_KOEFISIEN",
-      masterKoefisienId: koef.id,
-      hargaSebelum,
-      hargaSesudah: hargaBaruRounded,
-      sumberPerubahan: "MASTER_SURVEI",
-      catatan: params.catatan ?? "Penetapan harga acuan dari hasil survei toko",
-      diubahOlehId: params.diubahOlehId ?? null,
-    });
-  });
-
-  return { namaKomponen: koef.namaKomponen, hargaBaru: hargaBaruRounded };
-}
 
 export async function simpanMasterTokoSnb(input: {
   id?: string;

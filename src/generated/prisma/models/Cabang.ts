@@ -204,6 +204,7 @@ export type CabangWhereInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangListRelationFilter
   masterTokoList?: Prisma.MasterTokoListRelationFilter
   masterHargaList?: Prisma.MasterHargaCabangListRelationFilter
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangListRelationFilter
   pengajuanHargaList?: Prisma.PengajuanHargaListRelationFilter
 }
 
@@ -221,6 +222,7 @@ export type CabangOrderByWithRelationInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangOrderByRelationAggregateInput
   masterTokoList?: Prisma.MasterTokoOrderByRelationAggregateInput
   masterHargaList?: Prisma.MasterHargaCabangOrderByRelationAggregateInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangOrderByRelationAggregateInput
   pengajuanHargaList?: Prisma.PengajuanHargaOrderByRelationAggregateInput
 }
 
@@ -241,6 +243,7 @@ export type CabangWhereUniqueInput = Prisma.AtLeast<{
   kontraktorRelasi?: Prisma.KontraktorCabangListRelationFilter
   masterTokoList?: Prisma.MasterTokoListRelationFilter
   masterHargaList?: Prisma.MasterHargaCabangListRelationFilter
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangListRelationFilter
   pengajuanHargaList?: Prisma.PengajuanHargaListRelationFilter
 }, "id" | "kodeCabang">
 
@@ -284,6 +287,7 @@ export type CabangCreateInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangCreateNestedManyWithoutCabangInput
   masterTokoList?: Prisma.MasterTokoCreateNestedManyWithoutCabangInput
   masterHargaList?: Prisma.MasterHargaCabangCreateNestedManyWithoutCabangInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutCabangInput
   pengajuanHargaList?: Prisma.PengajuanHargaCreateNestedManyWithoutCabangInput
 }
 
@@ -301,6 +305,7 @@ export type CabangUncheckedCreateInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangUncheckedCreateNestedManyWithoutCabangInput
   masterTokoList?: Prisma.MasterTokoUncheckedCreateNestedManyWithoutCabangInput
   masterHargaList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutCabangInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutCabangInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedCreateNestedManyWithoutCabangInput
 }
 
@@ -318,6 +323,7 @@ export type CabangUpdateInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangUpdateManyWithoutCabangNestedInput
   masterTokoList?: Prisma.MasterTokoUpdateManyWithoutCabangNestedInput
   masterHargaList?: Prisma.MasterHargaCabangUpdateManyWithoutCabangNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutCabangNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUpdateManyWithoutCabangNestedInput
 }
 
@@ -335,6 +341,7 @@ export type CabangUncheckedUpdateInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangUncheckedUpdateManyWithoutCabangNestedInput
   masterTokoList?: Prisma.MasterTokoUncheckedUpdateManyWithoutCabangNestedInput
   masterHargaList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutCabangNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutCabangNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedUpdateManyWithoutCabangNestedInput
 }
 
@@ -508,6 +515,20 @@ export type CabangUpdateOneRequiredWithoutPengajuanHargaListNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.CabangUpdateToOneWithWhereWithoutPengajuanHargaListInput, Prisma.CabangUpdateWithoutPengajuanHargaListInput>, Prisma.CabangUncheckedUpdateWithoutPengajuanHargaListInput>
 }
 
+export type CabangCreateNestedOneWithoutHargaKoefisienCabangListInput = {
+  create?: Prisma.XOR<Prisma.CabangCreateWithoutHargaKoefisienCabangListInput, Prisma.CabangUncheckedCreateWithoutHargaKoefisienCabangListInput>
+  connectOrCreate?: Prisma.CabangCreateOrConnectWithoutHargaKoefisienCabangListInput
+  connect?: Prisma.CabangWhereUniqueInput
+}
+
+export type CabangUpdateOneRequiredWithoutHargaKoefisienCabangListNestedInput = {
+  create?: Prisma.XOR<Prisma.CabangCreateWithoutHargaKoefisienCabangListInput, Prisma.CabangUncheckedCreateWithoutHargaKoefisienCabangListInput>
+  connectOrCreate?: Prisma.CabangCreateOrConnectWithoutHargaKoefisienCabangListInput
+  upsert?: Prisma.CabangUpsertWithoutHargaKoefisienCabangListInput
+  connect?: Prisma.CabangWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.CabangUpdateToOneWithWhereWithoutHargaKoefisienCabangListInput, Prisma.CabangUpdateWithoutHargaKoefisienCabangListInput>, Prisma.CabangUncheckedUpdateWithoutHargaKoefisienCabangListInput>
+}
+
 export type CabangCreateWithoutWilayahListInput = {
   id?: string
   kodeCabang: string
@@ -521,6 +542,7 @@ export type CabangCreateWithoutWilayahListInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangCreateNestedManyWithoutCabangInput
   masterTokoList?: Prisma.MasterTokoCreateNestedManyWithoutCabangInput
   masterHargaList?: Prisma.MasterHargaCabangCreateNestedManyWithoutCabangInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutCabangInput
   pengajuanHargaList?: Prisma.PengajuanHargaCreateNestedManyWithoutCabangInput
 }
 
@@ -537,6 +559,7 @@ export type CabangUncheckedCreateWithoutWilayahListInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangUncheckedCreateNestedManyWithoutCabangInput
   masterTokoList?: Prisma.MasterTokoUncheckedCreateNestedManyWithoutCabangInput
   masterHargaList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutCabangInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutCabangInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedCreateNestedManyWithoutCabangInput
 }
 
@@ -569,6 +592,7 @@ export type CabangUpdateWithoutWilayahListInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangUpdateManyWithoutCabangNestedInput
   masterTokoList?: Prisma.MasterTokoUpdateManyWithoutCabangNestedInput
   masterHargaList?: Prisma.MasterHargaCabangUpdateManyWithoutCabangNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutCabangNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUpdateManyWithoutCabangNestedInput
 }
 
@@ -585,6 +609,7 @@ export type CabangUncheckedUpdateWithoutWilayahListInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangUncheckedUpdateManyWithoutCabangNestedInput
   masterTokoList?: Prisma.MasterTokoUncheckedUpdateManyWithoutCabangNestedInput
   masterHargaList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutCabangNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutCabangNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedUpdateManyWithoutCabangNestedInput
 }
 
@@ -601,6 +626,7 @@ export type CabangCreateWithoutUsersInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangCreateNestedManyWithoutCabangInput
   masterTokoList?: Prisma.MasterTokoCreateNestedManyWithoutCabangInput
   masterHargaList?: Prisma.MasterHargaCabangCreateNestedManyWithoutCabangInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutCabangInput
   pengajuanHargaList?: Prisma.PengajuanHargaCreateNestedManyWithoutCabangInput
 }
 
@@ -617,6 +643,7 @@ export type CabangUncheckedCreateWithoutUsersInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangUncheckedCreateNestedManyWithoutCabangInput
   masterTokoList?: Prisma.MasterTokoUncheckedCreateNestedManyWithoutCabangInput
   masterHargaList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutCabangInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutCabangInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedCreateNestedManyWithoutCabangInput
 }
 
@@ -649,6 +676,7 @@ export type CabangUpdateWithoutUsersInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangUpdateManyWithoutCabangNestedInput
   masterTokoList?: Prisma.MasterTokoUpdateManyWithoutCabangNestedInput
   masterHargaList?: Prisma.MasterHargaCabangUpdateManyWithoutCabangNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutCabangNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUpdateManyWithoutCabangNestedInput
 }
 
@@ -665,6 +693,7 @@ export type CabangUncheckedUpdateWithoutUsersInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangUncheckedUpdateManyWithoutCabangNestedInput
   masterTokoList?: Prisma.MasterTokoUncheckedUpdateManyWithoutCabangNestedInput
   masterHargaList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutCabangNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutCabangNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedUpdateManyWithoutCabangNestedInput
 }
 
@@ -681,6 +710,7 @@ export type CabangCreateWithoutUserCoveragesInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangCreateNestedManyWithoutCabangInput
   masterTokoList?: Prisma.MasterTokoCreateNestedManyWithoutCabangInput
   masterHargaList?: Prisma.MasterHargaCabangCreateNestedManyWithoutCabangInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutCabangInput
   pengajuanHargaList?: Prisma.PengajuanHargaCreateNestedManyWithoutCabangInput
 }
 
@@ -697,6 +727,7 @@ export type CabangUncheckedCreateWithoutUserCoveragesInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangUncheckedCreateNestedManyWithoutCabangInput
   masterTokoList?: Prisma.MasterTokoUncheckedCreateNestedManyWithoutCabangInput
   masterHargaList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutCabangInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutCabangInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedCreateNestedManyWithoutCabangInput
 }
 
@@ -729,6 +760,7 @@ export type CabangUpdateWithoutUserCoveragesInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangUpdateManyWithoutCabangNestedInput
   masterTokoList?: Prisma.MasterTokoUpdateManyWithoutCabangNestedInput
   masterHargaList?: Prisma.MasterHargaCabangUpdateManyWithoutCabangNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutCabangNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUpdateManyWithoutCabangNestedInput
 }
 
@@ -745,6 +777,7 @@ export type CabangUncheckedUpdateWithoutUserCoveragesInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangUncheckedUpdateManyWithoutCabangNestedInput
   masterTokoList?: Prisma.MasterTokoUncheckedUpdateManyWithoutCabangNestedInput
   masterHargaList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutCabangNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutCabangNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedUpdateManyWithoutCabangNestedInput
 }
 
@@ -761,6 +794,7 @@ export type CabangCreateWithoutKontraktorRelasiInput = {
   userCoverages?: Prisma.UserCabangCoverageCreateNestedManyWithoutCabangInput
   masterTokoList?: Prisma.MasterTokoCreateNestedManyWithoutCabangInput
   masterHargaList?: Prisma.MasterHargaCabangCreateNestedManyWithoutCabangInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutCabangInput
   pengajuanHargaList?: Prisma.PengajuanHargaCreateNestedManyWithoutCabangInput
 }
 
@@ -777,6 +811,7 @@ export type CabangUncheckedCreateWithoutKontraktorRelasiInput = {
   userCoverages?: Prisma.UserCabangCoverageUncheckedCreateNestedManyWithoutCabangInput
   masterTokoList?: Prisma.MasterTokoUncheckedCreateNestedManyWithoutCabangInput
   masterHargaList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutCabangInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutCabangInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedCreateNestedManyWithoutCabangInput
 }
 
@@ -809,6 +844,7 @@ export type CabangUpdateWithoutKontraktorRelasiInput = {
   userCoverages?: Prisma.UserCabangCoverageUpdateManyWithoutCabangNestedInput
   masterTokoList?: Prisma.MasterTokoUpdateManyWithoutCabangNestedInput
   masterHargaList?: Prisma.MasterHargaCabangUpdateManyWithoutCabangNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutCabangNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUpdateManyWithoutCabangNestedInput
 }
 
@@ -825,6 +861,7 @@ export type CabangUncheckedUpdateWithoutKontraktorRelasiInput = {
   userCoverages?: Prisma.UserCabangCoverageUncheckedUpdateManyWithoutCabangNestedInput
   masterTokoList?: Prisma.MasterTokoUncheckedUpdateManyWithoutCabangNestedInput
   masterHargaList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutCabangNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutCabangNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedUpdateManyWithoutCabangNestedInput
 }
 
@@ -841,6 +878,7 @@ export type CabangCreateWithoutMasterTokoListInput = {
   userCoverages?: Prisma.UserCabangCoverageCreateNestedManyWithoutCabangInput
   kontraktorRelasi?: Prisma.KontraktorCabangCreateNestedManyWithoutCabangInput
   masterHargaList?: Prisma.MasterHargaCabangCreateNestedManyWithoutCabangInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutCabangInput
   pengajuanHargaList?: Prisma.PengajuanHargaCreateNestedManyWithoutCabangInput
 }
 
@@ -857,6 +895,7 @@ export type CabangUncheckedCreateWithoutMasterTokoListInput = {
   userCoverages?: Prisma.UserCabangCoverageUncheckedCreateNestedManyWithoutCabangInput
   kontraktorRelasi?: Prisma.KontraktorCabangUncheckedCreateNestedManyWithoutCabangInput
   masterHargaList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutCabangInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutCabangInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedCreateNestedManyWithoutCabangInput
 }
 
@@ -889,6 +928,7 @@ export type CabangUpdateWithoutMasterTokoListInput = {
   userCoverages?: Prisma.UserCabangCoverageUpdateManyWithoutCabangNestedInput
   kontraktorRelasi?: Prisma.KontraktorCabangUpdateManyWithoutCabangNestedInput
   masterHargaList?: Prisma.MasterHargaCabangUpdateManyWithoutCabangNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutCabangNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUpdateManyWithoutCabangNestedInput
 }
 
@@ -905,6 +945,7 @@ export type CabangUncheckedUpdateWithoutMasterTokoListInput = {
   userCoverages?: Prisma.UserCabangCoverageUncheckedUpdateManyWithoutCabangNestedInput
   kontraktorRelasi?: Prisma.KontraktorCabangUncheckedUpdateManyWithoutCabangNestedInput
   masterHargaList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutCabangNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutCabangNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedUpdateManyWithoutCabangNestedInput
 }
 
@@ -921,6 +962,7 @@ export type CabangCreateWithoutMasterHargaListInput = {
   userCoverages?: Prisma.UserCabangCoverageCreateNestedManyWithoutCabangInput
   kontraktorRelasi?: Prisma.KontraktorCabangCreateNestedManyWithoutCabangInput
   masterTokoList?: Prisma.MasterTokoCreateNestedManyWithoutCabangInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutCabangInput
   pengajuanHargaList?: Prisma.PengajuanHargaCreateNestedManyWithoutCabangInput
 }
 
@@ -937,6 +979,7 @@ export type CabangUncheckedCreateWithoutMasterHargaListInput = {
   userCoverages?: Prisma.UserCabangCoverageUncheckedCreateNestedManyWithoutCabangInput
   kontraktorRelasi?: Prisma.KontraktorCabangUncheckedCreateNestedManyWithoutCabangInput
   masterTokoList?: Prisma.MasterTokoUncheckedCreateNestedManyWithoutCabangInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutCabangInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedCreateNestedManyWithoutCabangInput
 }
 
@@ -969,6 +1012,7 @@ export type CabangUpdateWithoutMasterHargaListInput = {
   userCoverages?: Prisma.UserCabangCoverageUpdateManyWithoutCabangNestedInput
   kontraktorRelasi?: Prisma.KontraktorCabangUpdateManyWithoutCabangNestedInput
   masterTokoList?: Prisma.MasterTokoUpdateManyWithoutCabangNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutCabangNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUpdateManyWithoutCabangNestedInput
 }
 
@@ -985,6 +1029,7 @@ export type CabangUncheckedUpdateWithoutMasterHargaListInput = {
   userCoverages?: Prisma.UserCabangCoverageUncheckedUpdateManyWithoutCabangNestedInput
   kontraktorRelasi?: Prisma.KontraktorCabangUncheckedUpdateManyWithoutCabangNestedInput
   masterTokoList?: Prisma.MasterTokoUncheckedUpdateManyWithoutCabangNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutCabangNestedInput
   pengajuanHargaList?: Prisma.PengajuanHargaUncheckedUpdateManyWithoutCabangNestedInput
 }
 
@@ -1002,6 +1047,7 @@ export type CabangCreateWithoutPengajuanHargaListInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangCreateNestedManyWithoutCabangInput
   masterTokoList?: Prisma.MasterTokoCreateNestedManyWithoutCabangInput
   masterHargaList?: Prisma.MasterHargaCabangCreateNestedManyWithoutCabangInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutCabangInput
 }
 
 export type CabangUncheckedCreateWithoutPengajuanHargaListInput = {
@@ -1018,6 +1064,7 @@ export type CabangUncheckedCreateWithoutPengajuanHargaListInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangUncheckedCreateNestedManyWithoutCabangInput
   masterTokoList?: Prisma.MasterTokoUncheckedCreateNestedManyWithoutCabangInput
   masterHargaList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutCabangInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutCabangInput
 }
 
 export type CabangCreateOrConnectWithoutPengajuanHargaListInput = {
@@ -1050,6 +1097,7 @@ export type CabangUpdateWithoutPengajuanHargaListInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangUpdateManyWithoutCabangNestedInput
   masterTokoList?: Prisma.MasterTokoUpdateManyWithoutCabangNestedInput
   masterHargaList?: Prisma.MasterHargaCabangUpdateManyWithoutCabangNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutCabangNestedInput
 }
 
 export type CabangUncheckedUpdateWithoutPengajuanHargaListInput = {
@@ -1066,6 +1114,91 @@ export type CabangUncheckedUpdateWithoutPengajuanHargaListInput = {
   kontraktorRelasi?: Prisma.KontraktorCabangUncheckedUpdateManyWithoutCabangNestedInput
   masterTokoList?: Prisma.MasterTokoUncheckedUpdateManyWithoutCabangNestedInput
   masterHargaList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutCabangNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutCabangNestedInput
+}
+
+export type CabangCreateWithoutHargaKoefisienCabangListInput = {
+  id?: string
+  kodeCabang: string
+  namaCabang: string
+  regional: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  wilayahList?: Prisma.WilayahCabangCreateNestedManyWithoutCabangInput
+  users?: Prisma.UserCreateNestedManyWithoutCabangInput
+  userCoverages?: Prisma.UserCabangCoverageCreateNestedManyWithoutCabangInput
+  kontraktorRelasi?: Prisma.KontraktorCabangCreateNestedManyWithoutCabangInput
+  masterTokoList?: Prisma.MasterTokoCreateNestedManyWithoutCabangInput
+  masterHargaList?: Prisma.MasterHargaCabangCreateNestedManyWithoutCabangInput
+  pengajuanHargaList?: Prisma.PengajuanHargaCreateNestedManyWithoutCabangInput
+}
+
+export type CabangUncheckedCreateWithoutHargaKoefisienCabangListInput = {
+  id?: string
+  kodeCabang: string
+  namaCabang: string
+  regional: string
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  wilayahList?: Prisma.WilayahCabangUncheckedCreateNestedManyWithoutCabangInput
+  users?: Prisma.UserUncheckedCreateNestedManyWithoutCabangInput
+  userCoverages?: Prisma.UserCabangCoverageUncheckedCreateNestedManyWithoutCabangInput
+  kontraktorRelasi?: Prisma.KontraktorCabangUncheckedCreateNestedManyWithoutCabangInput
+  masterTokoList?: Prisma.MasterTokoUncheckedCreateNestedManyWithoutCabangInput
+  masterHargaList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutCabangInput
+  pengajuanHargaList?: Prisma.PengajuanHargaUncheckedCreateNestedManyWithoutCabangInput
+}
+
+export type CabangCreateOrConnectWithoutHargaKoefisienCabangListInput = {
+  where: Prisma.CabangWhereUniqueInput
+  create: Prisma.XOR<Prisma.CabangCreateWithoutHargaKoefisienCabangListInput, Prisma.CabangUncheckedCreateWithoutHargaKoefisienCabangListInput>
+}
+
+export type CabangUpsertWithoutHargaKoefisienCabangListInput = {
+  update: Prisma.XOR<Prisma.CabangUpdateWithoutHargaKoefisienCabangListInput, Prisma.CabangUncheckedUpdateWithoutHargaKoefisienCabangListInput>
+  create: Prisma.XOR<Prisma.CabangCreateWithoutHargaKoefisienCabangListInput, Prisma.CabangUncheckedCreateWithoutHargaKoefisienCabangListInput>
+  where?: Prisma.CabangWhereInput
+}
+
+export type CabangUpdateToOneWithWhereWithoutHargaKoefisienCabangListInput = {
+  where?: Prisma.CabangWhereInput
+  data: Prisma.XOR<Prisma.CabangUpdateWithoutHargaKoefisienCabangListInput, Prisma.CabangUncheckedUpdateWithoutHargaKoefisienCabangListInput>
+}
+
+export type CabangUpdateWithoutHargaKoefisienCabangListInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kodeCabang?: Prisma.StringFieldUpdateOperationsInput | string
+  namaCabang?: Prisma.StringFieldUpdateOperationsInput | string
+  regional?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  wilayahList?: Prisma.WilayahCabangUpdateManyWithoutCabangNestedInput
+  users?: Prisma.UserUpdateManyWithoutCabangNestedInput
+  userCoverages?: Prisma.UserCabangCoverageUpdateManyWithoutCabangNestedInput
+  kontraktorRelasi?: Prisma.KontraktorCabangUpdateManyWithoutCabangNestedInput
+  masterTokoList?: Prisma.MasterTokoUpdateManyWithoutCabangNestedInput
+  masterHargaList?: Prisma.MasterHargaCabangUpdateManyWithoutCabangNestedInput
+  pengajuanHargaList?: Prisma.PengajuanHargaUpdateManyWithoutCabangNestedInput
+}
+
+export type CabangUncheckedUpdateWithoutHargaKoefisienCabangListInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kodeCabang?: Prisma.StringFieldUpdateOperationsInput | string
+  namaCabang?: Prisma.StringFieldUpdateOperationsInput | string
+  regional?: Prisma.StringFieldUpdateOperationsInput | string
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  wilayahList?: Prisma.WilayahCabangUncheckedUpdateManyWithoutCabangNestedInput
+  users?: Prisma.UserUncheckedUpdateManyWithoutCabangNestedInput
+  userCoverages?: Prisma.UserCabangCoverageUncheckedUpdateManyWithoutCabangNestedInput
+  kontraktorRelasi?: Prisma.KontraktorCabangUncheckedUpdateManyWithoutCabangNestedInput
+  masterTokoList?: Prisma.MasterTokoUncheckedUpdateManyWithoutCabangNestedInput
+  masterHargaList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutCabangNestedInput
+  pengajuanHargaList?: Prisma.PengajuanHargaUncheckedUpdateManyWithoutCabangNestedInput
 }
 
 
@@ -1080,6 +1213,7 @@ export type CabangCountOutputType = {
   kontraktorRelasi: number
   masterTokoList: number
   masterHargaList: number
+  hargaKoefisienCabangList: number
   pengajuanHargaList: number
 }
 
@@ -1090,6 +1224,7 @@ export type CabangCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   kontraktorRelasi?: boolean | CabangCountOutputTypeCountKontraktorRelasiArgs
   masterTokoList?: boolean | CabangCountOutputTypeCountMasterTokoListArgs
   masterHargaList?: boolean | CabangCountOutputTypeCountMasterHargaListArgs
+  hargaKoefisienCabangList?: boolean | CabangCountOutputTypeCountHargaKoefisienCabangListArgs
   pengajuanHargaList?: boolean | CabangCountOutputTypeCountPengajuanHargaListArgs
 }
 
@@ -1148,6 +1283,13 @@ export type CabangCountOutputTypeCountMasterHargaListArgs<ExtArgs extends runtim
 /**
  * CabangCountOutputType without action
  */
+export type CabangCountOutputTypeCountHargaKoefisienCabangListArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MasterHargaKoefisienCabangWhereInput
+}
+
+/**
+ * CabangCountOutputType without action
+ */
 export type CabangCountOutputTypeCountPengajuanHargaListArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   where?: Prisma.PengajuanHargaWhereInput
 }
@@ -1167,6 +1309,7 @@ export type CabangSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   kontraktorRelasi?: boolean | Prisma.Cabang$kontraktorRelasiArgs<ExtArgs>
   masterTokoList?: boolean | Prisma.Cabang$masterTokoListArgs<ExtArgs>
   masterHargaList?: boolean | Prisma.Cabang$masterHargaListArgs<ExtArgs>
+  hargaKoefisienCabangList?: boolean | Prisma.Cabang$hargaKoefisienCabangListArgs<ExtArgs>
   pengajuanHargaList?: boolean | Prisma.Cabang$pengajuanHargaListArgs<ExtArgs>
   _count?: boolean | Prisma.CabangCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["cabang"]>
@@ -1209,6 +1352,7 @@ export type CabangInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   kontraktorRelasi?: boolean | Prisma.Cabang$kontraktorRelasiArgs<ExtArgs>
   masterTokoList?: boolean | Prisma.Cabang$masterTokoListArgs<ExtArgs>
   masterHargaList?: boolean | Prisma.Cabang$masterHargaListArgs<ExtArgs>
+  hargaKoefisienCabangList?: boolean | Prisma.Cabang$hargaKoefisienCabangListArgs<ExtArgs>
   pengajuanHargaList?: boolean | Prisma.Cabang$pengajuanHargaListArgs<ExtArgs>
   _count?: boolean | Prisma.CabangCountOutputTypeDefaultArgs<ExtArgs>
 }
@@ -1224,6 +1368,7 @@ export type $CabangPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     kontraktorRelasi: Prisma.$KontraktorCabangPayload<ExtArgs>[]
     masterTokoList: Prisma.$MasterTokoPayload<ExtArgs>[]
     masterHargaList: Prisma.$MasterHargaCabangPayload<ExtArgs>[]
+    hargaKoefisienCabangList: Prisma.$MasterHargaKoefisienCabangPayload<ExtArgs>[]
     pengajuanHargaList: Prisma.$PengajuanHargaPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
@@ -1634,6 +1779,7 @@ export interface Prisma__CabangClient<T, Null = never, ExtArgs extends runtime.T
   kontraktorRelasi<T extends Prisma.Cabang$kontraktorRelasiArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Cabang$kontraktorRelasiArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$KontraktorCabangPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   masterTokoList<T extends Prisma.Cabang$masterTokoListArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Cabang$masterTokoListArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MasterTokoPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   masterHargaList<T extends Prisma.Cabang$masterHargaListArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Cabang$masterHargaListArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MasterHargaCabangPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  hargaKoefisienCabangList<T extends Prisma.Cabang$hargaKoefisienCabangListArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Cabang$hargaKoefisienCabangListArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MasterHargaKoefisienCabangPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   pengajuanHargaList<T extends Prisma.Cabang$pengajuanHargaListArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Cabang$pengajuanHargaListArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PengajuanHargaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
@@ -2205,6 +2351,30 @@ export type Cabang$masterHargaListArgs<ExtArgs extends runtime.Types.Extensions.
   take?: number
   skip?: number
   distinct?: Prisma.MasterHargaCabangScalarFieldEnum | Prisma.MasterHargaCabangScalarFieldEnum[]
+}
+
+/**
+ * Cabang.hargaKoefisienCabangList
+ */
+export type Cabang$hargaKoefisienCabangListArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MasterHargaKoefisienCabang
+   */
+  select?: Prisma.MasterHargaKoefisienCabangSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MasterHargaKoefisienCabang
+   */
+  omit?: Prisma.MasterHargaKoefisienCabangOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MasterHargaKoefisienCabangInclude<ExtArgs> | null
+  where?: Prisma.MasterHargaKoefisienCabangWhereInput
+  orderBy?: Prisma.MasterHargaKoefisienCabangOrderByWithRelationInput | Prisma.MasterHargaKoefisienCabangOrderByWithRelationInput[]
+  cursor?: Prisma.MasterHargaKoefisienCabangWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MasterHargaKoefisienCabangScalarFieldEnum | Prisma.MasterHargaKoefisienCabangScalarFieldEnum[]
 }
 
 /**

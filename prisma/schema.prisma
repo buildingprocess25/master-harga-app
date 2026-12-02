@@ -80,9 +80,10 @@ enum JenisMitra {
 }
 
 enum EntitasRiwayatHarga {
-  MASTER_KOEFISIEN @map("MASTER_KOEFISIEN")
-  HARGA_CABANG     @map("HARGA_CABANG")
-  HARGA_WILAYAH    @map("HARGA_WILAYAH")
+  MASTER_KOEFISIEN       @map("MASTER_KOEFISIEN")
+  HARGA_KOEFISIEN_CABANG @map("HARGA_KOEFISIEN_CABANG")
+  HARGA_CABANG           @map("HARGA_CABANG")
+  HARGA_WILAYAH          @map("HARGA_WILAYAH")
 
   @@map("entitas_riwayat_harga")
 }
@@ -122,9 +123,10 @@ model Cabang {
   users              User[]
   userCoverages      UserCabangCoverage[]
   kontraktorRelasi   KontraktorCabang[]
-  masterTokoList     MasterToko[]
-  masterHargaList    MasterHargaCabang[]
-  pengajuanHargaList PengajuanHarga[]
+  masterTokoList            MasterToko[]
+  masterHargaList           MasterHargaCabang[]
+  hargaKoefisienCabangList  MasterHargaKoefisienCabang[]
+  pengajuanHargaList        PengajuanHarga[]
 
   @@map("cabang")
 }
@@ -310,9 +312,10 @@ model MasterKoefisien {
   createdAt             DateTime @default(now()) @map("created_at")
   updatedAt             DateTime @updatedAt @map("updated_at")
 
-  divisi       Divisi                  @relation(fields: [divisiId], references: [id], onDelete: Cascade, map: "fk_master_koefisien_divisi")
-  rincianAHSP  RincianAhspPengajuan[]
-  riwayatHarga RiwayatPerubahanHarga[]
+  divisi         Divisi                       @relation(fields: [divisiId], references: [id], onDelete: Cascade, map: "fk_master_koefisien_divisi")
+  rincianAHSP    RincianAhspPengajuan[]
+  hargaPerCabang MasterHargaKoefisienCabang[]
+  riwayatHarga   RiwayatPerubahanHarga[]
 
   @@index([divisiId, kategoriKomponen], map: "idx_master_koefisien_divisi_kategori")
   @@map("master_koefisien")
@@ -403,9 +406,10 @@ model PengajuanHarga {
   rincianAHSP          RincianAhspPengajuan[]
   votingKontraktorList VotingKontraktor[]
   auditLogs            ApprovalAuditLog[]
-  hargaCabangList      MasterHargaCabang[]    @relation("RelasiHargaCabangRilis")
-  hargaWilayahList     MasterHargaWilayah[]   @relation("RelasiHargaWilayahRilis")
-  riwayatHarga         RiwayatPerubahanHarga[]
+  hargaCabangList          MasterHargaCabang[]          @relation("RelasiHargaCabangRilis")
+  hargaWilayahList         MasterHargaWilayah[]         @relation("RelasiHargaWilayahRilis")
+  hargaKoefisienCabangList MasterHargaKoefisienCabang[] @relation("RelasiHargaKoefCabangRilis")
+  riwayatHarga             RiwayatPerubahanHarga[]
 
   @@index([cabangId, status], map: "idx_pengajuan_harga_cabang_status")
   @@index([status], map: "idx_pengajuan_harga_status")
@@ -530,32 +534,54 @@ model ApprovalAuditLog {
 }
 
 // ============================================================================
-// 9. RIWAYAT PERUBAHAN HARGA & TREND (AUDIT HARGA)
+// 9. HARGA ACUAN KOMPONEN PER CABANG & RIWAYAT PERUBAHAN HARGA
 // ============================================================================
 
-model RiwayatPerubahanHarga {
-  id                   String              @id(map: "pk_riwayat_perubahan_harga") @default(cuid()) @map("id")
-  entitas              EntitasRiwayatHarga @map("entitas")
-  masterKoefisienId    String?             @map("master_koefisien_id")
-  masterHargaCabangId  String?             @map("master_harga_cabang_id")
-  masterHargaWilayahId String?             @map("master_harga_wilayah_id")
-  hargaSebelum         Decimal?            @db.Decimal(15, 2) @map("harga_sebelum")
-  hargaSesudah         Decimal             @db.Decimal(15, 2) @map("harga_sesudah")
-  selisihNominal       Decimal             @db.Decimal(15, 2) @map("selisih_nominal")
-  selisihPersen        Decimal             @db.Decimal(7, 2) @map("selisih_persen")
-  sumberPerubahan      String              @map("sumber_perubahan")
-  catatan              String?             @map("catatan")
-  pengajuanHargaId     String?             @map("pengajuan_harga_id")
-  diubahOlehId         String?             @map("diubah_oleh_id")
-  createdAt            DateTime            @default(now()) @map("created_at")
+model MasterHargaKoefisienCabang {
+  id                  String   @id(map: "pk_master_harga_koefisien_cabang") @default(cuid()) @map("id")
+  masterKoefisienId   String   @map("master_koefisien_id")
+  cabangId            String   @map("cabang_id")
+  pengajuanTerakhirId String?  @map("pengajuan_terakhir_id")
+  hargaAcuan          Decimal  @db.Decimal(15, 2) @map("harga_acuan")
+  berlakuSejak        DateTime @default(now()) @map("berlaku_sejak")
+  updatedAt           DateTime @updatedAt @map("updated_at")
 
-  masterKoefisien    MasterKoefisien?    @relation(fields: [masterKoefisienId], references: [id], onDelete: Cascade, map: "fk_riwayat_harga_koefisien")
-  masterHargaCabang  MasterHargaCabang?  @relation(fields: [masterHargaCabangId], references: [id], onDelete: Cascade, map: "fk_riwayat_harga_cabang")
-  masterHargaWilayah MasterHargaWilayah? @relation(fields: [masterHargaWilayahId], references: [id], onDelete: Cascade, map: "fk_riwayat_harga_wilayah")
-  pengajuanHarga     PengajuanHarga?     @relation(fields: [pengajuanHargaId], references: [id], onDelete: SetNull, map: "fk_riwayat_harga_pengajuan")
-  diubahOleh         User?               @relation(fields: [diubahOlehId], references: [id], onDelete: SetNull, map: "fk_riwayat_harga_user")
+  masterKoefisien   MasterKoefisien         @relation(fields: [masterKoefisienId], references: [id], onDelete: Cascade, map: "fk_master_harga_koef_cabang_koef")
+  cabang            Cabang                  @relation(fields: [cabangId], references: [id], onDelete: Cascade, map: "fk_master_harga_koef_cabang_cabang")
+  pengajuanTerakhir PengajuanHarga?         @relation("RelasiHargaKoefCabangRilis", fields: [pengajuanTerakhirId], references: [id], onDelete: SetNull, map: "fk_master_harga_koef_cabang_pengajuan")
+  riwayatHarga      RiwayatPerubahanHarga[]
+
+  @@unique([masterKoefisienId, cabangId], map: "uq_master_harga_koefisien_cabang")
+  @@index([cabangId], map: "idx_master_harga_koef_cabang_cabang")
+  @@map("master_harga_koefisien_cabang")
+}
+
+model RiwayatPerubahanHarga {
+  id                           String              @id(map: "pk_riwayat_perubahan_harga") @default(cuid()) @map("id")
+  entitas                      EntitasRiwayatHarga @map("entitas")
+  masterKoefisienId            String?             @map("master_koefisien_id")
+  masterHargaKoefisienCabangId String?             @map("master_harga_koefisien_cabang_id")
+  masterHargaCabangId          String?             @map("master_harga_cabang_id")
+  masterHargaWilayahId         String?             @map("master_harga_wilayah_id")
+  hargaSebelum                 Decimal?            @db.Decimal(15, 2) @map("harga_sebelum")
+  hargaSesudah                 Decimal             @db.Decimal(15, 2) @map("harga_sesudah")
+  selisihNominal               Decimal             @db.Decimal(15, 2) @map("selisih_nominal")
+  selisihPersen                Decimal             @db.Decimal(7, 2) @map("selisih_persen")
+  sumberPerubahan              String              @map("sumber_perubahan")
+  catatan                      String?             @map("catatan")
+  pengajuanHargaId             String?             @map("pengajuan_harga_id")
+  diubahOlehId                 String?             @map("diubah_oleh_id")
+  createdAt                    DateTime            @default(now()) @map("created_at")
+
+  masterKoefisien            MasterKoefisien?            @relation(fields: [masterKoefisienId], references: [id], onDelete: Cascade, map: "fk_riwayat_harga_koefisien")
+  masterHargaKoefisienCabang MasterHargaKoefisienCabang? @relation(fields: [masterHargaKoefisienCabangId], references: [id], onDelete: Cascade, map: "fk_riwayat_harga_koef_cabang")
+  masterHargaCabang          MasterHargaCabang?          @relation(fields: [masterHargaCabangId], references: [id], onDelete: Cascade, map: "fk_riwayat_harga_cabang")
+  masterHargaWilayah         MasterHargaWilayah?         @relation(fields: [masterHargaWilayahId], references: [id], onDelete: Cascade, map: "fk_riwayat_harga_wilayah")
+  pengajuanHarga             PengajuanHarga?             @relation(fields: [pengajuanHargaId], references: [id], onDelete: SetNull, map: "fk_riwayat_harga_pengajuan")
+  diubahOleh                 User?                       @relation(fields: [diubahOlehId], references: [id], onDelete: SetNull, map: "fk_riwayat_harga_user")
 
   @@index([entitas, masterKoefisienId, createdAt], map: "idx_riwayat_harga_koefisien")
+  @@index([entitas, masterHargaKoefisienCabangId, createdAt], map: "idx_riwayat_harga_koef_cabang")
   @@index([entitas, masterHargaCabangId, createdAt], map: "idx_riwayat_harga_cabang")
   @@index([entitas, masterHargaWilayahId, createdAt], map: "idx_riwayat_harga_wilayah")
   @@index([pengajuanHargaId], map: "idx_riwayat_harga_pengajuan")

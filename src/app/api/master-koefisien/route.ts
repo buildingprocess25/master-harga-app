@@ -7,6 +7,7 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const divisiId = searchParams.get("divisiId");
+    const cabangId = searchParams.get("cabangId") || undefined;
     const kategori = searchParams.get("kategori") || undefined;
     const q = searchParams.get("q") || undefined;
 
@@ -18,26 +19,47 @@ export async function GET(request: NextRequest) {
           ...(kategori ? { kategoriKomponen: kategori } : {}),
           ...(q ? { namaKomponen: { contains: q, mode: "insensitive" } } : {}),
         },
+        ...(cabangId
+          ? {
+              include: {
+                hargaPerCabang: {
+                  where: { cabangId },
+                  select: { hargaAcuan: true },
+                  take: 1,
+                },
+              },
+            }
+          : {}),
         orderBy: [{ kategoriKomponen: "asc" }, { namaKomponen: "asc" }],
         take: 300,
       });
 
       return NextResponse.json({
         success: true,
-        data: all.map((k) => ({
-          id: k.id,
-          divisiId: k.divisiId,
-          kategori: k.kategoriKomponen,
-          namaKomponen: k.namaKomponen,
-          satuan: k.satuan,
-          nilaiKoefisienDefault: Number(k.nilaiKoefisienDefault),
-          hargaAcuanDefault: k.hargaAcuanDefault ? Number(k.hargaAcuanDefault) : null,
-          wajibSurveiToko: k.wajibSurveiToko,
-        })),
+        data: all.map((k) => {
+          const hargaCabang =
+            "hargaPerCabang" in k && Array.isArray(k.hargaPerCabang)
+              ? k.hargaPerCabang[0]?.hargaAcuan
+              : null;
+          return {
+            id: k.id,
+            divisiId: k.divisiId,
+            kategori: k.kategoriKomponen,
+            namaKomponen: k.namaKomponen,
+            satuan: k.satuan,
+            nilaiKoefisienDefault: Number(k.nilaiKoefisienDefault),
+            hargaAcuanDefault: hargaCabang
+              ? Number(hargaCabang)
+              : k.hargaAcuanDefault
+                ? Number(k.hargaAcuanDefault)
+                : null,
+            wajibSurveiToko: k.wajibSurveiToko,
+          };
+        }),
       });
     }
 
-    const items = await cariKoefisien({ divisiId, kategori, q });
+    const items = await cariKoefisien({ divisiId, kategori, q, cabangId });
     return NextResponse.json({ success: true, data: items });
   } catch (err: any) {
     console.error("Gagal memuat master koefisien:", err);

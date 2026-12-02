@@ -137,6 +137,11 @@ export type LampiranBanding = Prisma.LampiranBandingModel
  */
 export type ApprovalAuditLog = Prisma.ApprovalAuditLogModel
 /**
+ * Model MasterHargaKoefisienCabang
+ * 
+ */
+export type MasterHargaKoefisienCabang = Prisma.MasterHargaKoefisienCabangModel
+/**
  * Model RiwayatPerubahanHarga
  * 
  */

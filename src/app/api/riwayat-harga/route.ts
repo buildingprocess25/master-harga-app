@@ -9,6 +9,7 @@ import type { RoleUser } from "@/types";
 const ALLOWED_ROLES: RoleUser[] = ["SB_SPECIALIST", "REGIONAL_MANAGER", "ADMIN"];
 const VALID_ENTITAS: EntitasRiwayatHargaKey[] = [
   "MASTER_KOEFISIEN",
+  "HARGA_KOEFISIEN_CABANG",
   "HARGA_CABANG",
   "HARGA_WILAYAH",
 ];
