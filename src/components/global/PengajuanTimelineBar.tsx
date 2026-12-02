@@ -81,7 +81,7 @@ export function PengajuanTimelineBar({
       {
         id: "step-2",
         label: "Review",
-        role: "S&B Controller Spesialist",
+        role: "S&B Controller Specialist",
         state: isDone
           ? "completed"
           : [
@@ -144,7 +144,7 @@ export function PengajuanTimelineBar({
       {
         id: "step-5",
         label: "Review",
-        role: "S&B Controller Spesialist",
+        role: "S&B Controller Specialist",
         state: isDone
           ? "completed"
           : [
