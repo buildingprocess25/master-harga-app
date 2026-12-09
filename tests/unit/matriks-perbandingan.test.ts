@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
   bangunCsvMatriks,
+  bangunKolomTampilanMatriks,
   bangunMatriksPerbandingan,
   type CabangKolom,
   type InputItemMatriks,
@@ -211,6 +212,7 @@ describe("Unit: Matriks Perbandingan Harga per Cabang (Phase R4)", () => {
     const csv = bangunCsvMatriks({
       columns: matriks.columns,
       rows: matriks.rows,
+      tampilkanWilayah: true,
       terpotong: true,
       batasEkspor: 2000,
     });
@@ -218,13 +220,46 @@ describe("Unit: Matriks Perbandingan Harga per Cabang (Phase R4)", () => {
     expect(csv.startsWith("\uFEFF")).toBe(true);
     const lines = csv.slice(1).split("\r\n");
     expect(lines[0]).toBe(
-      "No;Kode Item;Item Pekerjaan;Spesifikasi;Kategori;Satuan;Cabang Bandung 1;Cabang Cikokol;Cabang Surabaya;Terendah (Rp);Tertinggi (Rp);Selisih (%)"
+      "No;Kode Item;Item Pekerjaan;Spesifikasi;Kategori;Satuan;Cabang Bandung 1;Cabang Bandung 1 - Wilayah Lembang;Cabang Bandung 1 - Wilayah Soreang;Cabang Cikokol;Cabang Surabaya;Terendah (Rp);Tertinggi (Rp);Selisih (%)"
     );
     expect(lines[0]).not.toContain("Margin");
     expect(lines[1]).toContain("'=SUM(A1:A2) Keramik Lantai");
     expect(lines[1]).toBe(
-      "1;SIP-001;'=SUM(A1:A2) Keramik Lantai;Roman, 60x60 cm;Pekerjaan Keramik;m2;200000;250000;;200000;250000;25"
+      "1;SIP-001;'=SUM(A1:A2) Keramik Lantai;Roman, 60x60 cm;Pekerjaan Keramik;m2;200000;220000;215000;250000;;200000;250000;25"
     );
     expect(lines[lines.length - 1]).toContain("Data dipotong pada 2000 item");
+
+    const csvTanpaWilayah = bangunCsvMatriks({
+      columns: matriks.columns,
+      rows: matriks.rows,
+      tampilkanWilayah: false,
+    });
+    const headerTanpaWilayah = csvTanpaWilayah.slice(1).split("\r\n")[0];
+    expect(headerTanpaWilayah).toBe(
+      "No;Kode Item;Item Pekerjaan;Spesifikasi;Kategori;Satuan;Cabang Bandung 1;Cabang Cikokol;Cabang Surabaya;Terendah (Rp);Tertinggi (Rp);Selisih (%)"
+    );
+  });
+
+  it("menyusun kolom 1 baris dengan wilayah tepat di sebelah induk cabangnya", () => {
+    const matriks = bangunMatriksPerbandingan({
+      items: ITEMS,
+      columns: COLUMNS,
+      slots: SLOTS,
+      includeMargin: false,
+    });
+
+    const colsDenganWilayah = bangunKolomTampilanMatriks(matriks.columns, true);
+    expect(
+      colsDenganWilayah.map((c) =>
+        c.tipe === "INDUK" ? c.cabang.kodeCabang : `WIL:${c.wilayah.kodeWilayah}`
+      )
+    ).toEqual(["BDG", "WIL:W-LMB", "WIL:W-SRG", "CKK", "SBY"]);
+
+    const colsTanpaWilayah = bangunKolomTampilanMatriks(matriks.columns, false);
+    expect(
+      colsTanpaWilayah.map((c) =>
+        c.tipe === "INDUK" ? c.cabang.kodeCabang : `WIL:${c.wilayah.kodeWilayah}`
+      )
+    ).toEqual(["BDG", "CKK", "SBY"]);
   });
 });
