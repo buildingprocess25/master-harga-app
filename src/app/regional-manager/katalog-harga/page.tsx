@@ -1,31 +1,19 @@
 import { AppLayoutShell } from "@/components/global";
-import { MasterHargaNasionalView } from "@/components/sb-specialist/MasterHargaNasionalView";
+import { WorkspacePageHeader } from "@/components/global/WorkspaceToolbar";
+import { TabelMatriksCabang } from "@/components/katalog/TabelMatriksCabang";
 import { requireRolePage } from "@/lib/auth/require-role";
 import { getCabangWewenang } from "@/lib/services/kuorum-service";
-import {
-  getMasterHargaPerItem,
-  getOpsiFilterKatalog,
-  parseFilterKatalog,
-} from "@/lib/services/master-harga-service";
+import { getMatriksHargaPerCabang } from "@/lib/services/master-harga-service";
 
-type SP = Record<string, string | string[] | undefined>;
-
-export default async function KatalogRegionalPage({
-  searchParams,
-}: {
-  searchParams: Promise<SP>;
-}) {
+export default async function KatalogRegionalPage() {
   const user = await requireRolePage(["REGIONAL_MANAGER"]);
-  const sp = await searchParams;
   const wewenang = await getCabangWewenang(user.id, user.role);
-  const cabangIds = wewenang === "SEMUA" ? undefined : wewenang;
-  const filter = { ...parseFilterKatalog(sp), cabangIds };
-  const pageParam = Number(Array.isArray(sp.page) ? sp.page[0] : sp.page) || 1;
+  const allowedCabangIds = wewenang === "SEMUA" ? undefined : wewenang;
 
-  const [katalog, opsi] = await Promise.all([
-    getMasterHargaPerItem(filter, pageParam),
-    getOpsiFilterKatalog(cabangIds),
-  ]);
+  const initialData = await getMatriksHargaPerCabang(
+    { allowedCabangIds, includeMargin: false },
+    1
+  );
 
   return (
     <AppLayoutShell
@@ -35,14 +23,13 @@ export default async function KatalogRegionalPage({
         { label: "Master Harga" },
       ]}
     >
-      <MasterHargaNasionalView
-        katalog={katalog}
-        opsi={opsi}
-        filter={filter}
-        sp={sp}
-        basePath="/regional-manager/katalog-harga"
-        readonly={true}
-      />
+      <div className="space-y-4">
+        <WorkspacePageHeader
+          title="Master Harga Satuan"
+          subtitle="Daftar harga resmi cabang dan wilayah dalam cakupan regional Anda."
+        />
+        <TabelMatriksCabang initialData={initialData} readonly={true} />
+      </div>
     </AppLayoutShell>
   );
 }

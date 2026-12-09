@@ -68,7 +68,7 @@ export function DetailSpesifikasi({
       {showHeader && (
         <div className="p-4 sm:p-5 border-b-2 border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white">
           <div className="flex items-start sm:items-center gap-3">
-            <div className="p-2.5 bg-blue-50 text-[#005BAC] border-2 border-blue-200 rounded-xl shrink-0 mt-0.5 sm:mt-0">
+            <div className="p-2.5 bg-[#005BAC] text-white rounded-xl shrink-0 mt-0.5 sm:mt-0">
               <Layers className="w-5 h-5" />
             </div>
             <div>
@@ -101,8 +101,8 @@ export function DetailSpesifikasi({
           </div>
         )}
 
-        {/* Grid 12 Field Spesifikasi */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3 bg-slate-50 p-4 rounded-xl border-2 border-slate-200">
+        {/* Grid Parameter Spesifikasi */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-3 bg-slate-50 p-4 rounded-xl border-2 border-slate-200">
           {showCodes && (
             <>
               <div>
@@ -129,7 +129,7 @@ export function DetailSpesifikasi({
               <span className="text-[11px] text-slate-500 block font-bold">
                 {field.label}
               </span>
-              <span className="font-bold text-slate-800 text-xs break-words">
+              <span className="font-bold text-slate-900 text-xs break-words">
                 {field.value || "-"}
               </span>
             </div>

@@ -358,6 +358,8 @@ export type PengajuanHargaWhereInput = {
   auditLogs?: Prisma.ApprovalAuditLogListRelationFilter
   hargaCabangList?: Prisma.MasterHargaCabangListRelationFilter
   hargaWilayahList?: Prisma.MasterHargaWilayahListRelationFilter
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangListRelationFilter
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaListRelationFilter
 }
 
 export type PengajuanHargaOrderByWithRelationInput = {
@@ -391,6 +393,8 @@ export type PengajuanHargaOrderByWithRelationInput = {
   auditLogs?: Prisma.ApprovalAuditLogOrderByRelationAggregateInput
   hargaCabangList?: Prisma.MasterHargaCabangOrderByRelationAggregateInput
   hargaWilayahList?: Prisma.MasterHargaWilayahOrderByRelationAggregateInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangOrderByRelationAggregateInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaOrderByRelationAggregateInput
 }
 
 export type PengajuanHargaWhereUniqueInput = Prisma.AtLeast<{
@@ -427,6 +431,8 @@ export type PengajuanHargaWhereUniqueInput = Prisma.AtLeast<{
   auditLogs?: Prisma.ApprovalAuditLogListRelationFilter
   hargaCabangList?: Prisma.MasterHargaCabangListRelationFilter
   hargaWilayahList?: Prisma.MasterHargaWilayahListRelationFilter
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangListRelationFilter
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaListRelationFilter
 }, "id" | "nomorTiket">
 
 export type PengajuanHargaOrderByWithAggregationInput = {
@@ -509,6 +515,8 @@ export type PengajuanHargaCreateInput = {
   auditLogs?: Prisma.ApprovalAuditLogCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangCreateNestedManyWithoutPengajuanTerakhirInput
   hargaWilayahList?: Prisma.MasterHargaWilayahCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaUncheckedCreateInput = {
@@ -537,6 +545,8 @@ export type PengajuanHargaUncheckedCreateInput = {
   auditLogs?: Prisma.ApprovalAuditLogUncheckedCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaUpdateInput = {
@@ -565,6 +575,8 @@ export type PengajuanHargaUpdateInput = {
   auditLogs?: Prisma.ApprovalAuditLogUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUpdateManyWithoutPengajuanTerakhirNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaUncheckedUpdateInput = {
@@ -593,6 +605,8 @@ export type PengajuanHargaUncheckedUpdateInput = {
   auditLogs?: Prisma.ApprovalAuditLogUncheckedUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaCreateManyInput = {
@@ -1054,6 +1068,38 @@ export type PengajuanHargaUpdateOneRequiredWithoutAuditLogsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.PengajuanHargaUpdateToOneWithWhereWithoutAuditLogsInput, Prisma.PengajuanHargaUpdateWithoutAuditLogsInput>, Prisma.PengajuanHargaUncheckedUpdateWithoutAuditLogsInput>
 }
 
+export type PengajuanHargaCreateNestedOneWithoutHargaKoefisienCabangListInput = {
+  create?: Prisma.XOR<Prisma.PengajuanHargaCreateWithoutHargaKoefisienCabangListInput, Prisma.PengajuanHargaUncheckedCreateWithoutHargaKoefisienCabangListInput>
+  connectOrCreate?: Prisma.PengajuanHargaCreateOrConnectWithoutHargaKoefisienCabangListInput
+  connect?: Prisma.PengajuanHargaWhereUniqueInput
+}
+
+export type PengajuanHargaUpdateOneWithoutHargaKoefisienCabangListNestedInput = {
+  create?: Prisma.XOR<Prisma.PengajuanHargaCreateWithoutHargaKoefisienCabangListInput, Prisma.PengajuanHargaUncheckedCreateWithoutHargaKoefisienCabangListInput>
+  connectOrCreate?: Prisma.PengajuanHargaCreateOrConnectWithoutHargaKoefisienCabangListInput
+  upsert?: Prisma.PengajuanHargaUpsertWithoutHargaKoefisienCabangListInput
+  disconnect?: Prisma.PengajuanHargaWhereInput | boolean
+  delete?: Prisma.PengajuanHargaWhereInput | boolean
+  connect?: Prisma.PengajuanHargaWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PengajuanHargaUpdateToOneWithWhereWithoutHargaKoefisienCabangListInput, Prisma.PengajuanHargaUpdateWithoutHargaKoefisienCabangListInput>, Prisma.PengajuanHargaUncheckedUpdateWithoutHargaKoefisienCabangListInput>
+}
+
+export type PengajuanHargaCreateNestedOneWithoutRiwayatHargaInput = {
+  create?: Prisma.XOR<Prisma.PengajuanHargaCreateWithoutRiwayatHargaInput, Prisma.PengajuanHargaUncheckedCreateWithoutRiwayatHargaInput>
+  connectOrCreate?: Prisma.PengajuanHargaCreateOrConnectWithoutRiwayatHargaInput
+  connect?: Prisma.PengajuanHargaWhereUniqueInput
+}
+
+export type PengajuanHargaUpdateOneWithoutRiwayatHargaNestedInput = {
+  create?: Prisma.XOR<Prisma.PengajuanHargaCreateWithoutRiwayatHargaInput, Prisma.PengajuanHargaUncheckedCreateWithoutRiwayatHargaInput>
+  connectOrCreate?: Prisma.PengajuanHargaCreateOrConnectWithoutRiwayatHargaInput
+  upsert?: Prisma.PengajuanHargaUpsertWithoutRiwayatHargaInput
+  disconnect?: Prisma.PengajuanHargaWhereInput | boolean
+  delete?: Prisma.PengajuanHargaWhereInput | boolean
+  connect?: Prisma.PengajuanHargaWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.PengajuanHargaUpdateToOneWithWhereWithoutRiwayatHargaInput, Prisma.PengajuanHargaUpdateWithoutRiwayatHargaInput>, Prisma.PengajuanHargaUncheckedUpdateWithoutRiwayatHargaInput>
+}
+
 export type PengajuanHargaCreateWithoutDivisiInput = {
   id?: string
   nomorTiket: string
@@ -1079,6 +1125,8 @@ export type PengajuanHargaCreateWithoutDivisiInput = {
   auditLogs?: Prisma.ApprovalAuditLogCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangCreateNestedManyWithoutPengajuanTerakhirInput
   hargaWilayahList?: Prisma.MasterHargaWilayahCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaUncheckedCreateWithoutDivisiInput = {
@@ -1106,6 +1154,8 @@ export type PengajuanHargaUncheckedCreateWithoutDivisiInput = {
   auditLogs?: Prisma.ApprovalAuditLogUncheckedCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaCreateOrConnectWithoutDivisiInput = {
@@ -1185,6 +1235,8 @@ export type PengajuanHargaCreateWithoutCabangInput = {
   auditLogs?: Prisma.ApprovalAuditLogCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangCreateNestedManyWithoutPengajuanTerakhirInput
   hargaWilayahList?: Prisma.MasterHargaWilayahCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaUncheckedCreateWithoutCabangInput = {
@@ -1212,6 +1264,8 @@ export type PengajuanHargaUncheckedCreateWithoutCabangInput = {
   auditLogs?: Prisma.ApprovalAuditLogUncheckedCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaCreateOrConnectWithoutCabangInput = {
@@ -1265,6 +1319,8 @@ export type PengajuanHargaCreateWithoutWilayahCabangInput = {
   auditLogs?: Prisma.ApprovalAuditLogCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangCreateNestedManyWithoutPengajuanTerakhirInput
   hargaWilayahList?: Prisma.MasterHargaWilayahCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaUncheckedCreateWithoutWilayahCabangInput = {
@@ -1292,6 +1348,8 @@ export type PengajuanHargaUncheckedCreateWithoutWilayahCabangInput = {
   auditLogs?: Prisma.ApprovalAuditLogUncheckedCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaCreateOrConnectWithoutWilayahCabangInput = {
@@ -1345,6 +1403,8 @@ export type PengajuanHargaCreateWithoutPembuatUserInput = {
   auditLogs?: Prisma.ApprovalAuditLogCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangCreateNestedManyWithoutPengajuanTerakhirInput
   hargaWilayahList?: Prisma.MasterHargaWilayahCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaUncheckedCreateWithoutPembuatUserInput = {
@@ -1372,6 +1432,8 @@ export type PengajuanHargaUncheckedCreateWithoutPembuatUserInput = {
   auditLogs?: Prisma.ApprovalAuditLogUncheckedCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaCreateOrConnectWithoutPembuatUserInput = {
@@ -1425,6 +1487,8 @@ export type PengajuanHargaCreateWithoutMasterItemInput = {
   auditLogs?: Prisma.ApprovalAuditLogCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangCreateNestedManyWithoutPengajuanTerakhirInput
   hargaWilayahList?: Prisma.MasterHargaWilayahCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaUncheckedCreateWithoutMasterItemInput = {
@@ -1452,6 +1516,8 @@ export type PengajuanHargaUncheckedCreateWithoutMasterItemInput = {
   auditLogs?: Prisma.ApprovalAuditLogUncheckedCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaCreateOrConnectWithoutMasterItemInput = {
@@ -1505,6 +1571,8 @@ export type PengajuanHargaCreateWithoutHargaCabangListInput = {
   votingKontraktorList?: Prisma.VotingKontraktorCreateNestedManyWithoutPengajuanHargaInput
   auditLogs?: Prisma.ApprovalAuditLogCreateNestedManyWithoutPengajuanHargaInput
   hargaWilayahList?: Prisma.MasterHargaWilayahCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaUncheckedCreateWithoutHargaCabangListInput = {
@@ -1532,6 +1600,8 @@ export type PengajuanHargaUncheckedCreateWithoutHargaCabangListInput = {
   votingKontraktorList?: Prisma.VotingKontraktorUncheckedCreateNestedManyWithoutPengajuanHargaInput
   auditLogs?: Prisma.ApprovalAuditLogUncheckedCreateNestedManyWithoutPengajuanHargaInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaCreateOrConnectWithoutHargaCabangListInput = {
@@ -1575,6 +1645,8 @@ export type PengajuanHargaUpdateWithoutHargaCabangListInput = {
   votingKontraktorList?: Prisma.VotingKontraktorUpdateManyWithoutPengajuanHargaNestedInput
   auditLogs?: Prisma.ApprovalAuditLogUpdateManyWithoutPengajuanHargaNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaUncheckedUpdateWithoutHargaCabangListInput = {
@@ -1602,6 +1674,8 @@ export type PengajuanHargaUncheckedUpdateWithoutHargaCabangListInput = {
   votingKontraktorList?: Prisma.VotingKontraktorUncheckedUpdateManyWithoutPengajuanHargaNestedInput
   auditLogs?: Prisma.ApprovalAuditLogUncheckedUpdateManyWithoutPengajuanHargaNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaCreateWithoutHargaWilayahListInput = {
@@ -1629,6 +1703,8 @@ export type PengajuanHargaCreateWithoutHargaWilayahListInput = {
   votingKontraktorList?: Prisma.VotingKontraktorCreateNestedManyWithoutPengajuanHargaInput
   auditLogs?: Prisma.ApprovalAuditLogCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaUncheckedCreateWithoutHargaWilayahListInput = {
@@ -1656,6 +1732,8 @@ export type PengajuanHargaUncheckedCreateWithoutHargaWilayahListInput = {
   votingKontraktorList?: Prisma.VotingKontraktorUncheckedCreateNestedManyWithoutPengajuanHargaInput
   auditLogs?: Prisma.ApprovalAuditLogUncheckedCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaCreateOrConnectWithoutHargaWilayahListInput = {
@@ -1699,6 +1777,8 @@ export type PengajuanHargaUpdateWithoutHargaWilayahListInput = {
   votingKontraktorList?: Prisma.VotingKontraktorUpdateManyWithoutPengajuanHargaNestedInput
   auditLogs?: Prisma.ApprovalAuditLogUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaUncheckedUpdateWithoutHargaWilayahListInput = {
@@ -1726,6 +1806,8 @@ export type PengajuanHargaUncheckedUpdateWithoutHargaWilayahListInput = {
   votingKontraktorList?: Prisma.VotingKontraktorUncheckedUpdateManyWithoutPengajuanHargaNestedInput
   auditLogs?: Prisma.ApprovalAuditLogUncheckedUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaCreateWithoutRincianAHSPInput = {
@@ -1753,6 +1835,8 @@ export type PengajuanHargaCreateWithoutRincianAHSPInput = {
   auditLogs?: Prisma.ApprovalAuditLogCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangCreateNestedManyWithoutPengajuanTerakhirInput
   hargaWilayahList?: Prisma.MasterHargaWilayahCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaUncheckedCreateWithoutRincianAHSPInput = {
@@ -1780,6 +1864,8 @@ export type PengajuanHargaUncheckedCreateWithoutRincianAHSPInput = {
   auditLogs?: Prisma.ApprovalAuditLogUncheckedCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaCreateOrConnectWithoutRincianAHSPInput = {
@@ -1823,6 +1909,8 @@ export type PengajuanHargaUpdateWithoutRincianAHSPInput = {
   auditLogs?: Prisma.ApprovalAuditLogUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUpdateManyWithoutPengajuanTerakhirNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaUncheckedUpdateWithoutRincianAHSPInput = {
@@ -1850,6 +1938,8 @@ export type PengajuanHargaUncheckedUpdateWithoutRincianAHSPInput = {
   auditLogs?: Prisma.ApprovalAuditLogUncheckedUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaCreateWithoutVotingKontraktorListInput = {
@@ -1877,6 +1967,8 @@ export type PengajuanHargaCreateWithoutVotingKontraktorListInput = {
   auditLogs?: Prisma.ApprovalAuditLogCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangCreateNestedManyWithoutPengajuanTerakhirInput
   hargaWilayahList?: Prisma.MasterHargaWilayahCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaUncheckedCreateWithoutVotingKontraktorListInput = {
@@ -1904,6 +1996,8 @@ export type PengajuanHargaUncheckedCreateWithoutVotingKontraktorListInput = {
   auditLogs?: Prisma.ApprovalAuditLogUncheckedCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaCreateOrConnectWithoutVotingKontraktorListInput = {
@@ -1947,6 +2041,8 @@ export type PengajuanHargaUpdateWithoutVotingKontraktorListInput = {
   auditLogs?: Prisma.ApprovalAuditLogUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUpdateManyWithoutPengajuanTerakhirNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaUncheckedUpdateWithoutVotingKontraktorListInput = {
@@ -1974,6 +2070,8 @@ export type PengajuanHargaUncheckedUpdateWithoutVotingKontraktorListInput = {
   auditLogs?: Prisma.ApprovalAuditLogUncheckedUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaCreateWithoutAuditLogsInput = {
@@ -2001,6 +2099,8 @@ export type PengajuanHargaCreateWithoutAuditLogsInput = {
   votingKontraktorList?: Prisma.VotingKontraktorCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangCreateNestedManyWithoutPengajuanTerakhirInput
   hargaWilayahList?: Prisma.MasterHargaWilayahCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaUncheckedCreateWithoutAuditLogsInput = {
@@ -2028,6 +2128,8 @@ export type PengajuanHargaUncheckedCreateWithoutAuditLogsInput = {
   votingKontraktorList?: Prisma.VotingKontraktorUncheckedCreateNestedManyWithoutPengajuanHargaInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutPengajuanHargaInput
 }
 
 export type PengajuanHargaCreateOrConnectWithoutAuditLogsInput = {
@@ -2071,6 +2173,8 @@ export type PengajuanHargaUpdateWithoutAuditLogsInput = {
   votingKontraktorList?: Prisma.VotingKontraktorUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUpdateManyWithoutPengajuanTerakhirNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaUncheckedUpdateWithoutAuditLogsInput = {
@@ -2098,6 +2202,272 @@ export type PengajuanHargaUncheckedUpdateWithoutAuditLogsInput = {
   votingKontraktorList?: Prisma.VotingKontraktorUncheckedUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutPengajuanHargaNestedInput
+}
+
+export type PengajuanHargaCreateWithoutHargaKoefisienCabangListInput = {
+  id?: string
+  nomorTiket: string
+  kodePaket?: string | null
+  cakupanHarga?: $Enums.CakupanHarga
+  status?: $Enums.StatusPengajuanHarga
+  isTermasukBongkaran?: boolean
+  rataRataSurveiMaterial?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  marginAwalPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isHasilNegosiasi?: boolean
+  marginSNBPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hargaDitetapkanSNB?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  catatanReview?: string | null
+  deadlineVoting?: Date | string | null
+  tanggalPengajuan?: Date | string
+  updatedAt?: Date | string
+  divisi: Prisma.DivisiCreateNestedOneWithoutPengajuanHargaListInput
+  cabang: Prisma.CabangCreateNestedOneWithoutPengajuanHargaListInput
+  wilayahCabang?: Prisma.WilayahCabangCreateNestedOneWithoutPengajuanHargaListInput
+  masterItem?: Prisma.MasterItemCreateNestedOneWithoutPengajuanHargaListInput
+  pembuatUser?: Prisma.UserCreateNestedOneWithoutPengajuanHargaListInput
+  rincianAHSP?: Prisma.RincianAhspPengajuanCreateNestedManyWithoutPengajuanHargaInput
+  votingKontraktorList?: Prisma.VotingKontraktorCreateNestedManyWithoutPengajuanHargaInput
+  auditLogs?: Prisma.ApprovalAuditLogCreateNestedManyWithoutPengajuanHargaInput
+  hargaCabangList?: Prisma.MasterHargaCabangCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaWilayahList?: Prisma.MasterHargaWilayahCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutPengajuanHargaInput
+}
+
+export type PengajuanHargaUncheckedCreateWithoutHargaKoefisienCabangListInput = {
+  id?: string
+  nomorTiket: string
+  kodePaket?: string | null
+  divisiId: string
+  cabangId: string
+  wilayahCabangId?: string | null
+  masterItemId?: string | null
+  pembuatUserId?: string | null
+  cakupanHarga?: $Enums.CakupanHarga
+  status?: $Enums.StatusPengajuanHarga
+  isTermasukBongkaran?: boolean
+  rataRataSurveiMaterial?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  marginAwalPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isHasilNegosiasi?: boolean
+  marginSNBPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hargaDitetapkanSNB?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  catatanReview?: string | null
+  deadlineVoting?: Date | string | null
+  tanggalPengajuan?: Date | string
+  updatedAt?: Date | string
+  rincianAHSP?: Prisma.RincianAhspPengajuanUncheckedCreateNestedManyWithoutPengajuanHargaInput
+  votingKontraktorList?: Prisma.VotingKontraktorUncheckedCreateNestedManyWithoutPengajuanHargaInput
+  auditLogs?: Prisma.ApprovalAuditLogUncheckedCreateNestedManyWithoutPengajuanHargaInput
+  hargaCabangList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutPengajuanHargaInput
+}
+
+export type PengajuanHargaCreateOrConnectWithoutHargaKoefisienCabangListInput = {
+  where: Prisma.PengajuanHargaWhereUniqueInput
+  create: Prisma.XOR<Prisma.PengajuanHargaCreateWithoutHargaKoefisienCabangListInput, Prisma.PengajuanHargaUncheckedCreateWithoutHargaKoefisienCabangListInput>
+}
+
+export type PengajuanHargaUpsertWithoutHargaKoefisienCabangListInput = {
+  update: Prisma.XOR<Prisma.PengajuanHargaUpdateWithoutHargaKoefisienCabangListInput, Prisma.PengajuanHargaUncheckedUpdateWithoutHargaKoefisienCabangListInput>
+  create: Prisma.XOR<Prisma.PengajuanHargaCreateWithoutHargaKoefisienCabangListInput, Prisma.PengajuanHargaUncheckedCreateWithoutHargaKoefisienCabangListInput>
+  where?: Prisma.PengajuanHargaWhereInput
+}
+
+export type PengajuanHargaUpdateToOneWithWhereWithoutHargaKoefisienCabangListInput = {
+  where?: Prisma.PengajuanHargaWhereInput
+  data: Prisma.XOR<Prisma.PengajuanHargaUpdateWithoutHargaKoefisienCabangListInput, Prisma.PengajuanHargaUncheckedUpdateWithoutHargaKoefisienCabangListInput>
+}
+
+export type PengajuanHargaUpdateWithoutHargaKoefisienCabangListInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nomorTiket?: Prisma.StringFieldUpdateOperationsInput | string
+  kodePaket?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cakupanHarga?: Prisma.EnumCakupanHargaFieldUpdateOperationsInput | $Enums.CakupanHarga
+  status?: Prisma.EnumStatusPengajuanHargaFieldUpdateOperationsInput | $Enums.StatusPengajuanHarga
+  isTermasukBongkaran?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rataRataSurveiMaterial?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  marginAwalPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isHasilNegosiasi?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  marginSNBPersen?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hargaDitetapkanSNB?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  catatanReview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deadlineVoting?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tanggalPengajuan?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisi?: Prisma.DivisiUpdateOneRequiredWithoutPengajuanHargaListNestedInput
+  cabang?: Prisma.CabangUpdateOneRequiredWithoutPengajuanHargaListNestedInput
+  wilayahCabang?: Prisma.WilayahCabangUpdateOneWithoutPengajuanHargaListNestedInput
+  masterItem?: Prisma.MasterItemUpdateOneWithoutPengajuanHargaListNestedInput
+  pembuatUser?: Prisma.UserUpdateOneWithoutPengajuanHargaListNestedInput
+  rincianAHSP?: Prisma.RincianAhspPengajuanUpdateManyWithoutPengajuanHargaNestedInput
+  votingKontraktorList?: Prisma.VotingKontraktorUpdateManyWithoutPengajuanHargaNestedInput
+  auditLogs?: Prisma.ApprovalAuditLogUpdateManyWithoutPengajuanHargaNestedInput
+  hargaCabangList?: Prisma.MasterHargaCabangUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaWilayahList?: Prisma.MasterHargaWilayahUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutPengajuanHargaNestedInput
+}
+
+export type PengajuanHargaUncheckedUpdateWithoutHargaKoefisienCabangListInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nomorTiket?: Prisma.StringFieldUpdateOperationsInput | string
+  kodePaket?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  divisiId?: Prisma.StringFieldUpdateOperationsInput | string
+  cabangId?: Prisma.StringFieldUpdateOperationsInput | string
+  wilayahCabangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  masterItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pembuatUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cakupanHarga?: Prisma.EnumCakupanHargaFieldUpdateOperationsInput | $Enums.CakupanHarga
+  status?: Prisma.EnumStatusPengajuanHargaFieldUpdateOperationsInput | $Enums.StatusPengajuanHarga
+  isTermasukBongkaran?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rataRataSurveiMaterial?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  marginAwalPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isHasilNegosiasi?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  marginSNBPersen?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hargaDitetapkanSNB?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  catatanReview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deadlineVoting?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tanggalPengajuan?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rincianAHSP?: Prisma.RincianAhspPengajuanUncheckedUpdateManyWithoutPengajuanHargaNestedInput
+  votingKontraktorList?: Prisma.VotingKontraktorUncheckedUpdateManyWithoutPengajuanHargaNestedInput
+  auditLogs?: Prisma.ApprovalAuditLogUncheckedUpdateManyWithoutPengajuanHargaNestedInput
+  hargaCabangList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutPengajuanHargaNestedInput
+}
+
+export type PengajuanHargaCreateWithoutRiwayatHargaInput = {
+  id?: string
+  nomorTiket: string
+  kodePaket?: string | null
+  cakupanHarga?: $Enums.CakupanHarga
+  status?: $Enums.StatusPengajuanHarga
+  isTermasukBongkaran?: boolean
+  rataRataSurveiMaterial?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  marginAwalPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isHasilNegosiasi?: boolean
+  marginSNBPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hargaDitetapkanSNB?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  catatanReview?: string | null
+  deadlineVoting?: Date | string | null
+  tanggalPengajuan?: Date | string
+  updatedAt?: Date | string
+  divisi: Prisma.DivisiCreateNestedOneWithoutPengajuanHargaListInput
+  cabang: Prisma.CabangCreateNestedOneWithoutPengajuanHargaListInput
+  wilayahCabang?: Prisma.WilayahCabangCreateNestedOneWithoutPengajuanHargaListInput
+  masterItem?: Prisma.MasterItemCreateNestedOneWithoutPengajuanHargaListInput
+  pembuatUser?: Prisma.UserCreateNestedOneWithoutPengajuanHargaListInput
+  rincianAHSP?: Prisma.RincianAhspPengajuanCreateNestedManyWithoutPengajuanHargaInput
+  votingKontraktorList?: Prisma.VotingKontraktorCreateNestedManyWithoutPengajuanHargaInput
+  auditLogs?: Prisma.ApprovalAuditLogCreateNestedManyWithoutPengajuanHargaInput
+  hargaCabangList?: Prisma.MasterHargaCabangCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaWilayahList?: Prisma.MasterHargaWilayahCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutPengajuanTerakhirInput
+}
+
+export type PengajuanHargaUncheckedCreateWithoutRiwayatHargaInput = {
+  id?: string
+  nomorTiket: string
+  kodePaket?: string | null
+  divisiId: string
+  cabangId: string
+  wilayahCabangId?: string | null
+  masterItemId?: string | null
+  pembuatUserId?: string | null
+  cakupanHarga?: $Enums.CakupanHarga
+  status?: $Enums.StatusPengajuanHarga
+  isTermasukBongkaran?: boolean
+  rataRataSurveiMaterial?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  marginAwalPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string
+  isHasilNegosiasi?: boolean
+  marginSNBPersen?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hargaDitetapkanSNB?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  catatanReview?: string | null
+  deadlineVoting?: Date | string | null
+  tanggalPengajuan?: Date | string
+  updatedAt?: Date | string
+  rincianAHSP?: Prisma.RincianAhspPengajuanUncheckedCreateNestedManyWithoutPengajuanHargaInput
+  votingKontraktorList?: Prisma.VotingKontraktorUncheckedCreateNestedManyWithoutPengajuanHargaInput
+  auditLogs?: Prisma.ApprovalAuditLogUncheckedCreateNestedManyWithoutPengajuanHargaInput
+  hargaCabangList?: Prisma.MasterHargaCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutPengajuanTerakhirInput
+}
+
+export type PengajuanHargaCreateOrConnectWithoutRiwayatHargaInput = {
+  where: Prisma.PengajuanHargaWhereUniqueInput
+  create: Prisma.XOR<Prisma.PengajuanHargaCreateWithoutRiwayatHargaInput, Prisma.PengajuanHargaUncheckedCreateWithoutRiwayatHargaInput>
+}
+
+export type PengajuanHargaUpsertWithoutRiwayatHargaInput = {
+  update: Prisma.XOR<Prisma.PengajuanHargaUpdateWithoutRiwayatHargaInput, Prisma.PengajuanHargaUncheckedUpdateWithoutRiwayatHargaInput>
+  create: Prisma.XOR<Prisma.PengajuanHargaCreateWithoutRiwayatHargaInput, Prisma.PengajuanHargaUncheckedCreateWithoutRiwayatHargaInput>
+  where?: Prisma.PengajuanHargaWhereInput
+}
+
+export type PengajuanHargaUpdateToOneWithWhereWithoutRiwayatHargaInput = {
+  where?: Prisma.PengajuanHargaWhereInput
+  data: Prisma.XOR<Prisma.PengajuanHargaUpdateWithoutRiwayatHargaInput, Prisma.PengajuanHargaUncheckedUpdateWithoutRiwayatHargaInput>
+}
+
+export type PengajuanHargaUpdateWithoutRiwayatHargaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nomorTiket?: Prisma.StringFieldUpdateOperationsInput | string
+  kodePaket?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cakupanHarga?: Prisma.EnumCakupanHargaFieldUpdateOperationsInput | $Enums.CakupanHarga
+  status?: Prisma.EnumStatusPengajuanHargaFieldUpdateOperationsInput | $Enums.StatusPengajuanHarga
+  isTermasukBongkaran?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rataRataSurveiMaterial?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  marginAwalPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isHasilNegosiasi?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  marginSNBPersen?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hargaDitetapkanSNB?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  catatanReview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deadlineVoting?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tanggalPengajuan?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisi?: Prisma.DivisiUpdateOneRequiredWithoutPengajuanHargaListNestedInput
+  cabang?: Prisma.CabangUpdateOneRequiredWithoutPengajuanHargaListNestedInput
+  wilayahCabang?: Prisma.WilayahCabangUpdateOneWithoutPengajuanHargaListNestedInput
+  masterItem?: Prisma.MasterItemUpdateOneWithoutPengajuanHargaListNestedInput
+  pembuatUser?: Prisma.UserUpdateOneWithoutPengajuanHargaListNestedInput
+  rincianAHSP?: Prisma.RincianAhspPengajuanUpdateManyWithoutPengajuanHargaNestedInput
+  votingKontraktorList?: Prisma.VotingKontraktorUpdateManyWithoutPengajuanHargaNestedInput
+  auditLogs?: Prisma.ApprovalAuditLogUpdateManyWithoutPengajuanHargaNestedInput
+  hargaCabangList?: Prisma.MasterHargaCabangUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaWilayahList?: Prisma.MasterHargaWilayahUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutPengajuanTerakhirNestedInput
+}
+
+export type PengajuanHargaUncheckedUpdateWithoutRiwayatHargaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  nomorTiket?: Prisma.StringFieldUpdateOperationsInput | string
+  kodePaket?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  divisiId?: Prisma.StringFieldUpdateOperationsInput | string
+  cabangId?: Prisma.StringFieldUpdateOperationsInput | string
+  wilayahCabangId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  masterItemId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  pembuatUserId?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cakupanHarga?: Prisma.EnumCakupanHargaFieldUpdateOperationsInput | $Enums.CakupanHarga
+  status?: Prisma.EnumStatusPengajuanHargaFieldUpdateOperationsInput | $Enums.StatusPengajuanHarga
+  isTermasukBongkaran?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  rataRataSurveiMaterial?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  marginAwalPersen?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  isHasilNegosiasi?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  marginSNBPersen?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  hargaDitetapkanSNB?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  catatanReview?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  deadlineVoting?: Prisma.NullableDateTimeFieldUpdateOperationsInput | Date | string | null
+  tanggalPengajuan?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rincianAHSP?: Prisma.RincianAhspPengajuanUncheckedUpdateManyWithoutPengajuanHargaNestedInput
+  votingKontraktorList?: Prisma.VotingKontraktorUncheckedUpdateManyWithoutPengajuanHargaNestedInput
+  auditLogs?: Prisma.ApprovalAuditLogUncheckedUpdateManyWithoutPengajuanHargaNestedInput
+  hargaCabangList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
 }
 
 export type PengajuanHargaCreateManyDivisiInput = {
@@ -2147,6 +2517,8 @@ export type PengajuanHargaUpdateWithoutDivisiInput = {
   auditLogs?: Prisma.ApprovalAuditLogUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUpdateManyWithoutPengajuanTerakhirNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaUncheckedUpdateWithoutDivisiInput = {
@@ -2174,6 +2546,8 @@ export type PengajuanHargaUncheckedUpdateWithoutDivisiInput = {
   auditLogs?: Prisma.ApprovalAuditLogUncheckedUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaUncheckedUpdateManyWithoutDivisiInput = {
@@ -2245,6 +2619,8 @@ export type PengajuanHargaUpdateWithoutCabangInput = {
   auditLogs?: Prisma.ApprovalAuditLogUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUpdateManyWithoutPengajuanTerakhirNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaUncheckedUpdateWithoutCabangInput = {
@@ -2272,6 +2648,8 @@ export type PengajuanHargaUncheckedUpdateWithoutCabangInput = {
   auditLogs?: Prisma.ApprovalAuditLogUncheckedUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaUncheckedUpdateManyWithoutCabangInput = {
@@ -2343,6 +2721,8 @@ export type PengajuanHargaUpdateWithoutWilayahCabangInput = {
   auditLogs?: Prisma.ApprovalAuditLogUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUpdateManyWithoutPengajuanTerakhirNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaUncheckedUpdateWithoutWilayahCabangInput = {
@@ -2370,6 +2750,8 @@ export type PengajuanHargaUncheckedUpdateWithoutWilayahCabangInput = {
   auditLogs?: Prisma.ApprovalAuditLogUncheckedUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaUncheckedUpdateManyWithoutWilayahCabangInput = {
@@ -2441,6 +2823,8 @@ export type PengajuanHargaUpdateWithoutPembuatUserInput = {
   auditLogs?: Prisma.ApprovalAuditLogUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUpdateManyWithoutPengajuanTerakhirNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaUncheckedUpdateWithoutPembuatUserInput = {
@@ -2468,6 +2852,8 @@ export type PengajuanHargaUncheckedUpdateWithoutPembuatUserInput = {
   auditLogs?: Prisma.ApprovalAuditLogUncheckedUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaUncheckedUpdateManyWithoutPembuatUserInput = {
@@ -2539,6 +2925,8 @@ export type PengajuanHargaUpdateWithoutMasterItemInput = {
   auditLogs?: Prisma.ApprovalAuditLogUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUpdateManyWithoutPengajuanTerakhirNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaUncheckedUpdateWithoutMasterItemInput = {
@@ -2566,6 +2954,8 @@ export type PengajuanHargaUncheckedUpdateWithoutMasterItemInput = {
   auditLogs?: Prisma.ApprovalAuditLogUncheckedUpdateManyWithoutPengajuanHargaNestedInput
   hargaCabangList?: Prisma.MasterHargaCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
   hargaWilayahList?: Prisma.MasterHargaWilayahUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  hargaKoefisienCabangList?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutPengajuanTerakhirNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutPengajuanHargaNestedInput
 }
 
 export type PengajuanHargaUncheckedUpdateManyWithoutMasterItemInput = {
@@ -2601,6 +2991,8 @@ export type PengajuanHargaCountOutputType = {
   auditLogs: number
   hargaCabangList: number
   hargaWilayahList: number
+  hargaKoefisienCabangList: number
+  riwayatHarga: number
 }
 
 export type PengajuanHargaCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2609,6 +3001,8 @@ export type PengajuanHargaCountOutputTypeSelect<ExtArgs extends runtime.Types.Ex
   auditLogs?: boolean | PengajuanHargaCountOutputTypeCountAuditLogsArgs
   hargaCabangList?: boolean | PengajuanHargaCountOutputTypeCountHargaCabangListArgs
   hargaWilayahList?: boolean | PengajuanHargaCountOutputTypeCountHargaWilayahListArgs
+  hargaKoefisienCabangList?: boolean | PengajuanHargaCountOutputTypeCountHargaKoefisienCabangListArgs
+  riwayatHarga?: boolean | PengajuanHargaCountOutputTypeCountRiwayatHargaArgs
 }
 
 /**
@@ -2656,6 +3050,20 @@ export type PengajuanHargaCountOutputTypeCountHargaWilayahListArgs<ExtArgs exten
   where?: Prisma.MasterHargaWilayahWhereInput
 }
 
+/**
+ * PengajuanHargaCountOutputType without action
+ */
+export type PengajuanHargaCountOutputTypeCountHargaKoefisienCabangListArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MasterHargaKoefisienCabangWhereInput
+}
+
+/**
+ * PengajuanHargaCountOutputType without action
+ */
+export type PengajuanHargaCountOutputTypeCountRiwayatHargaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RiwayatPerubahanHargaWhereInput
+}
+
 
 export type PengajuanHargaSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -2688,6 +3096,8 @@ export type PengajuanHargaSelect<ExtArgs extends runtime.Types.Extensions.Intern
   auditLogs?: boolean | Prisma.PengajuanHarga$auditLogsArgs<ExtArgs>
   hargaCabangList?: boolean | Prisma.PengajuanHarga$hargaCabangListArgs<ExtArgs>
   hargaWilayahList?: boolean | Prisma.PengajuanHarga$hargaWilayahListArgs<ExtArgs>
+  hargaKoefisienCabangList?: boolean | Prisma.PengajuanHarga$hargaKoefisienCabangListArgs<ExtArgs>
+  riwayatHarga?: boolean | Prisma.PengajuanHarga$riwayatHargaArgs<ExtArgs>
   _count?: boolean | Prisma.PengajuanHargaCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["pengajuanHarga"]>
 
@@ -2782,6 +3192,8 @@ export type PengajuanHargaInclude<ExtArgs extends runtime.Types.Extensions.Inter
   auditLogs?: boolean | Prisma.PengajuanHarga$auditLogsArgs<ExtArgs>
   hargaCabangList?: boolean | Prisma.PengajuanHarga$hargaCabangListArgs<ExtArgs>
   hargaWilayahList?: boolean | Prisma.PengajuanHarga$hargaWilayahListArgs<ExtArgs>
+  hargaKoefisienCabangList?: boolean | Prisma.PengajuanHarga$hargaKoefisienCabangListArgs<ExtArgs>
+  riwayatHarga?: boolean | Prisma.PengajuanHarga$riwayatHargaArgs<ExtArgs>
   _count?: boolean | Prisma.PengajuanHargaCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type PengajuanHargaIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -2812,6 +3224,8 @@ export type $PengajuanHargaPayload<ExtArgs extends runtime.Types.Extensions.Inte
     auditLogs: Prisma.$ApprovalAuditLogPayload<ExtArgs>[]
     hargaCabangList: Prisma.$MasterHargaCabangPayload<ExtArgs>[]
     hargaWilayahList: Prisma.$MasterHargaWilayahPayload<ExtArgs>[]
+    hargaKoefisienCabangList: Prisma.$MasterHargaKoefisienCabangPayload<ExtArgs>[]
+    riwayatHarga: Prisma.$RiwayatPerubahanHargaPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -3238,6 +3652,8 @@ export interface Prisma__PengajuanHargaClient<T, Null = never, ExtArgs extends r
   auditLogs<T extends Prisma.PengajuanHarga$auditLogsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PengajuanHarga$auditLogsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ApprovalAuditLogPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   hargaCabangList<T extends Prisma.PengajuanHarga$hargaCabangListArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PengajuanHarga$hargaCabangListArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MasterHargaCabangPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   hargaWilayahList<T extends Prisma.PengajuanHarga$hargaWilayahListArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PengajuanHarga$hargaWilayahListArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MasterHargaWilayahPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  hargaKoefisienCabangList<T extends Prisma.PengajuanHarga$hargaKoefisienCabangListArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PengajuanHarga$hargaKoefisienCabangListArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MasterHargaKoefisienCabangPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  riwayatHarga<T extends Prisma.PengajuanHarga$riwayatHargaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.PengajuanHarga$riwayatHargaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RiwayatPerubahanHargaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -3862,6 +4278,54 @@ export type PengajuanHarga$hargaWilayahListArgs<ExtArgs extends runtime.Types.Ex
   take?: number
   skip?: number
   distinct?: Prisma.MasterHargaWilayahScalarFieldEnum | Prisma.MasterHargaWilayahScalarFieldEnum[]
+}
+
+/**
+ * PengajuanHarga.hargaKoefisienCabangList
+ */
+export type PengajuanHarga$hargaKoefisienCabangListArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MasterHargaKoefisienCabang
+   */
+  select?: Prisma.MasterHargaKoefisienCabangSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MasterHargaKoefisienCabang
+   */
+  omit?: Prisma.MasterHargaKoefisienCabangOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MasterHargaKoefisienCabangInclude<ExtArgs> | null
+  where?: Prisma.MasterHargaKoefisienCabangWhereInput
+  orderBy?: Prisma.MasterHargaKoefisienCabangOrderByWithRelationInput | Prisma.MasterHargaKoefisienCabangOrderByWithRelationInput[]
+  cursor?: Prisma.MasterHargaKoefisienCabangWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MasterHargaKoefisienCabangScalarFieldEnum | Prisma.MasterHargaKoefisienCabangScalarFieldEnum[]
+}
+
+/**
+ * PengajuanHarga.riwayatHarga
+ */
+export type PengajuanHarga$riwayatHargaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RiwayatPerubahanHarga
+   */
+  select?: Prisma.RiwayatPerubahanHargaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RiwayatPerubahanHarga
+   */
+  omit?: Prisma.RiwayatPerubahanHargaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RiwayatPerubahanHargaInclude<ExtArgs> | null
+  where?: Prisma.RiwayatPerubahanHargaWhereInput
+  orderBy?: Prisma.RiwayatPerubahanHargaOrderByWithRelationInput | Prisma.RiwayatPerubahanHargaOrderByWithRelationInput[]
+  cursor?: Prisma.RiwayatPerubahanHargaWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RiwayatPerubahanHargaScalarFieldEnum | Prisma.RiwayatPerubahanHargaScalarFieldEnum[]
 }
 
 /**

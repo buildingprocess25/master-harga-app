@@ -349,7 +349,7 @@ const solidComboboxStyles = {
     backgroundColor: state.isSelected
       ? "#005BAC"
       : state.isFocused
-      ? "#e0f2fe"
+      ? "#f1f5f9"
       : "#ffffff",
     color: state.isSelected ? "#ffffff" : "#0f172a",
     fontWeight: state.isSelected ? "700" : "500",
@@ -432,7 +432,7 @@ const solidMultiSelectStyles = {
     backgroundColor: state.isSelected
       ? "#005BAC"
       : state.isFocused
-      ? "#e0f2fe"
+      ? "#f1f5f9"
       : "#ffffff",
     color: state.isSelected ? "#ffffff" : "#0f172a",
     fontWeight: state.isSelected ? "700" : "500",
@@ -494,7 +494,7 @@ const solidUnitSelectStyles = {
     backgroundColor: state.isSelected
       ? "#005BAC"
       : state.isFocused
-      ? "#e0f2fe"
+      ? "#f1f5f9"
       : "#ffffff",
     color: state.isSelected ? "#ffffff" : "#0f172a",
     fontWeight: state.isSelected ? "700" : "500",
@@ -1783,7 +1783,7 @@ export function TambahPengajuanModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-slate-900/70 overflow-y-auto">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 overflow-y-auto">
       <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-4">
         {/* Header Modal (Solid Standard) */}
         <div className="px-5 py-4 border-b-2 border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 shrink-0">
@@ -1840,19 +1840,20 @@ export function TambahPengajuanModal({
 
         {/* Catatan Revisi jika ada */}
         {itemToEdit && latestCatatanRevisi && (
-          <div className="mx-5 mt-4 bg-amber-50 border-2 border-amber-400 rounded-xl p-3.5 flex items-start gap-2.5 text-xs text-amber-950 shadow-2xs">
-            <RotateCcw className="w-4 h-4 text-amber-700 shrink-0 mt-0.5" />
+          <div className="mx-5 mt-4 bg-white border-2 border-amber-500 rounded-xl p-3.5 flex items-start gap-2.5 text-xs text-slate-900 shadow-2xs shrink-0">
+            <RotateCcw className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
             <div className="space-y-0.5">
-              <p className="font-bold text-amber-900">Catatan Revisi S&amp;B Specialist:</p>
-              <p className="text-amber-800 text-[11px] leading-relaxed italic">
+              <p className="font-bold text-slate-900">Catatan Revisi S&amp;B Specialist:</p>
+              <p className="text-slate-700 text-[11px] leading-relaxed italic">
                 "{latestCatatanRevisi}"
               </p>
             </div>
           </div>
         )}
 
-        {/* Scrollable Form Body */}
-        <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+        {/* Scrollable Form Body + Sticky Footer */}
+        <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
+          <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
           {/* Divisi Target Pengaktifan (Global Scope untuk Pengajuan Baru) */}
           {!itemToEdit && (
             <div className="bg-slate-50 p-4 rounded-xl border-2 border-slate-300 space-y-3 shadow-2xs">
@@ -2036,7 +2037,7 @@ export function TambahPengajuanModal({
 
             {/* Dynamic Alert Banner */}
             {jenisPengajuan === "Hanya Jasa" && (
-              <div className="bg-blue-50 border-2 border-blue-400 text-blue-900 text-xs p-3 rounded-lg flex items-center gap-2">
+              <div className="bg-white border-2 border-[#005BAC] text-slate-900 text-xs p-3 rounded-lg flex items-center gap-2">
                 <AlertCircle className="w-4 h-4 text-[#005BAC] shrink-0" />
                 <p className="font-semibold">
                   Mode <strong>Hanya Jasa</strong>: Pengajuan dihitung murni komponen upah tenaga tanpa pengadaan material.
@@ -2044,16 +2045,16 @@ export function TambahPengajuanModal({
               </div>
             )}
             {jenisPengajuan === "Material" && item && existingItems.some((i) => (i.item || i.namaItem)?.toLowerCase() === item.toLowerCase()) && (
-              <div className="bg-emerald-50 border-2 border-emerald-400 text-emerald-950 text-xs p-3 rounded-lg flex items-center gap-2">
-                <Check className="w-4 h-4 text-emerald-700 shrink-0" />
+              <div className="bg-white border-2 border-emerald-600 text-slate-900 text-xs p-3 rounded-lg flex items-center gap-2">
+                <Check className="w-4 h-4 text-emerald-600 shrink-0" />
                 <p className="font-semibold">
                   Material <strong>"{item}"</strong> terdaftar di katalog. Data spesifikasi otomatis diisikan dan siap disesuaikan.
                 </p>
               </div>
             )}
             {jenisPengajuan === "Material" && item && !existingItems.some((i) => (i.item || i.namaItem)?.toLowerCase() === item.toLowerCase()) && (
-              <div className="bg-amber-50 border-2 border-amber-400 text-amber-950 text-xs p-3 rounded-lg flex items-center gap-2">
-                <Sparkles className="w-4 h-4 text-amber-700 shrink-0" />
+              <div className="bg-white border-2 border-amber-500 text-slate-900 text-xs p-3 rounded-lg flex items-center gap-2">
+                <Sparkles className="w-4 h-4 text-amber-600 shrink-0" />
                 <p className="font-semibold">
                   Material baru <strong>"{item}"</strong>. Sistem akan mendaftarkannya sebagai Master Harga baru.
                 </p>
@@ -2409,7 +2410,7 @@ export function TambahPengajuanModal({
                   <span className="px-3 py-1.5 rounded-lg bg-slate-900 text-white font-mono font-black text-xs inline-block flex-1 truncate">
                     {kodeData.kodeMaster}
                   </span>
-                  <span className="text-xs font-bold px-2.5 py-1 rounded bg-amber-100 border border-amber-300 text-amber-900 shrink-0">
+                  <span className="text-xs font-bold px-2.5 py-1 rounded bg-amber-600 text-white shrink-0">
                     Varian {kodeData.kodeArea}
                   </span>
                 </div>
@@ -2424,13 +2425,13 @@ export function TambahPengajuanModal({
               <div
                 className={`border-2 rounded-xl p-3 flex items-start gap-2.5 text-xs ${
                   duplicateAnalysis.allBlocked
-                    ? "bg-red-50 border-red-400 text-red-950"
-                    : "bg-amber-50 border-amber-400 text-amber-950"
+                    ? "bg-white border-[#ED1C24] text-slate-900"
+                    : "bg-white border-amber-500 text-slate-900"
                 }`}
               >
                 <AlertCircle
                   className={`w-4 h-4 shrink-0 mt-0.5 ${
-                    duplicateAnalysis.allBlocked ? "text-red-700" : "text-amber-700"
+                    duplicateAnalysis.allBlocked ? "text-[#ED1C24]" : "text-amber-600"
                   }`}
                 />
                 <div className="space-y-0.5">
@@ -2570,7 +2571,7 @@ export function TambahPengajuanModal({
                   <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-xs">
                       <thead>
-                        <tr className="bg-slate-900 text-white">
+                        <tr className="bg-slate-100 border-b-2 border-slate-200 text-slate-700">
                           <th className="px-3 py-2.5 font-black text-[11px] uppercase tracking-wider w-10">#</th>
                           <th className="px-3 py-2.5 font-black text-[11px] uppercase tracking-wider">Material &amp; Spesifikasi</th>
                           <th className="px-3 py-2.5 font-black text-[11px] uppercase tracking-wider">Lokasi / Kode</th>
@@ -2683,8 +2684,10 @@ export function TambahPengajuanModal({
             </div>
           )}
 
-          {/* Footer Actions */}
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pt-3 border-t-2 border-slate-200">
+          </div>
+
+          {/* Sticky Footer Actions */}
+          <div className="px-5 py-3.5 bg-white border-t-2 border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shrink-0">
             <div className="text-xs font-semibold text-slate-600">
               {!itemToEdit && queuedItems.length > 0 ? (
                 <span>

@@ -30,6 +30,7 @@ export async function GET(request: NextRequest) {
       divisiId,
       kategori: sp.get("kategori") ?? undefined,
       q: sp.get("q") ?? undefined,
+      cabangId: sp.get("cabangId") ?? undefined,
     });
     return NextResponse.json({ success: true, data });
   } catch (error) {

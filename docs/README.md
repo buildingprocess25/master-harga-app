@@ -19,3 +19,5 @@ Folder ini berisi dokumen **Single Source of Truth (SSOT)** rekayasa perangkat l
    * **Master Design System & UI Standards**: Panduan desain *Industrial High-Legibility* berakar pada warna resmi Alfamart (HEX Solid `#005BAC` Alfa Blue, `#ED1C24` Alfa Red, `#FFD100` Alfa Yellow, dan Pastel Tints), tipografi Geist Sans & Mono (`tabular-nums`), aturan kontras WCAG AA (> 4.5:1), serta standar *Dense Data Table & Matrix UX*.
 6. **[`database-schema-erd.md`](./database-schema-erd.md)**
    * **Master Database Schema & ERD (PostgreSQL + Prisma 7)**: Diagram relasi entitas (ERD) lengkap untuk 13 model tabel, konvensi mapping fisik `snake_case` (`@@map` dan `@map`), penamaan kunci eksplisit (`pk_`, `fk_`, `uq_`, `idx_`), serta rancangan skema Prisma yang siap dimigrasikan.
+7. **[`revisi-roadmap-sparta-pricing.md`](./revisi-roadmap-sparta-pricing.md)**
+   * **Breakdown Revisi, Klasifikasi Effort & Roadmap 2 Minggu**: Hasil bedah 10 catatan revisi pengguna terhadap codebase saat ini, pemeringkatan *effort* (*Effortless* hingga *Ditunda*), dan rencana eksekusi prioritas UI 2 minggu ke depan.

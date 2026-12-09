@@ -27,6 +27,7 @@ import {
   ChevronLeft,
   ChevronRight,
   Sparkles,
+  Table2,
 } from "lucide-react";
 import { UserSessionProfile, RoleUser } from "@/types";
 import { getLokasiUnitLabel, getRoleDisplayName } from "@/lib/utils";
@@ -72,8 +73,6 @@ export function AppSidebar({
                 label: "Siap Survei Pasar",
                 href: "/building-coordinator",
                 icon: ClipboardList,
-                badgeCount: 2,
-                badgeVariant: "red",
               },
               {
                 label: "Survei Perbaikan",
@@ -135,8 +134,6 @@ export function AppSidebar({
                 label: "Dashboard Pengajuan",
                 href: "/sb-specialist",
                 icon: Sliders,
-                badgeCount: 3,
-                badgeVariant: "blue",
               },
             ],
           },
@@ -176,8 +173,6 @@ export function AppSidebar({
                 label: "Approval",
                 href: "/regional-manager",
                 icon: ShieldCheck,
-                badgeCount: 2,
-                badgeVariant: "red",
               },
               {
                 label: "Rekanan Nonaktif",
@@ -185,7 +180,7 @@ export function AppSidebar({
                 icon: Ban,
               },
               {
-                label: "Katalog Master Harga",
+                label: "Master Harga",
                 href: "/regional-manager/katalog-harga",
                 icon: Tag,
               },
@@ -202,8 +197,6 @@ export function AppSidebar({
                 label: "Penawaran Aktif",
                 href: "/kontraktor",
                 icon: Clock,
-                badgeCount: 1,
-                badgeVariant: "red",
               },
               {
                 label: "Riwayat Voting",
@@ -344,7 +337,9 @@ export function AppSidebar({
                     item.href !== "/bm-manager" &&
                     item.href !== "/building-coordinator" &&
                     item.href !== "/sb-specialist" &&
+                    item.href !== "/sb-specialist/master-harga" &&
                     item.href !== "/regional-manager" &&
+                    item.href !== "/regional-manager/katalog-harga" &&
                     item.href !== "/kontraktor" &&
                     pathname.startsWith(item.href));
 
@@ -358,7 +353,7 @@ export function AppSidebar({
                       className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                         isActive
                           ? "bg-[#005BAC] text-white shadow-sm"
-                          : "text-slate-700 hover:bg-blue-50 hover:text-[#005BAC]"
+                          : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
                       } ${isCollapsed ? "justify-center px-2" : ""}`}
                       title={isCollapsed ? item.label : undefined}
                     >

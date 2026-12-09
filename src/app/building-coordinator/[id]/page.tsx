@@ -23,6 +23,11 @@ import { RincianSurvei3TokoCard } from "@/components/global/RincianSurvei3TokoCa
 import { PengajuanHargaItem, UserSessionProfile } from "@/types";
 import { formatRupiah } from "@/lib/utils";
 import { getStoredPengajuan, saveStoredPengajuan } from "@/lib/pengajuanStorage";
+import {
+  MAX_TOKO_SURVEI,
+  MIN_TOKO_SURVEI,
+  hitungRataRataTokoSurvei,
+} from "@/lib/wilayah-ahsp";
 
 interface StoreSurveyState {
   noToko: number;
@@ -34,6 +39,7 @@ interface StoreSurveyState {
   catatanSurvei?: string;
   buktiSurveiUrl?: string;
   buktiSurveiName?: string;
+  lampiranList?: any[];
 }
 
 interface MaterialComponentState {
@@ -68,12 +74,14 @@ export default function BuildingCoordinatorSurveyDetailPage() {
     Array<{ id: string; namaToko: string; alamat: string }>
   >([]);
 
-  // Helper Inisialisasi 3 Slot Toko
+  // Helper Inisialisasi Minimal 3 Slot Toko (mendukung s.d. 10 toko)
   const makeInitialStores = (existingStores?: any[]): StoreSurveyState[] => {
     const today = new Date().toISOString().slice(0, 10);
     const ex = existingStores || [];
+    const count = Math.max(MIN_TOKO_SURVEI, Math.min(ex.length, MAX_TOKO_SURVEI));
 
-    return [1, 2, 3].map((num, idx) => {
+    return Array.from({ length: count }, (_, idx) => {
+      const num = idx + 1;
       const match = ex[idx] || ex.find((s: any) => s.noToko === num || s.urutanToko === num);
       return {
         noToko: num,
@@ -85,6 +93,7 @@ export default function BuildingCoordinatorSurveyDetailPage() {
         catatanSurvei: match?.catatanSurvei || match?.catatan || "",
         buktiSurveiUrl: match?.buktiSurveiUrl || match?.url || match?.lampiranList?.[0]?.url || "",
         buktiSurveiName: match?.buktiSurveiName || match?.lampiranList?.[0]?.namaFile || "",
+        lampiranList: Array.isArray(match?.lampiranList) ? match.lampiranList : [],
       };
     });
   };
@@ -209,11 +218,13 @@ export default function BuildingCoordinatorSurveyDetailPage() {
         // Petakan ke state komponen terpadu
         const formattedComponents: MaterialComponentState[] = rawMaterials.map((m, idx) => {
           const stores = makeInitialStores(m.surveyToko || m.surveiTokoList);
-          const h1 = Number(stores[0]?.hargaSatuan) || 0;
-          const h2 = Number(stores[1]?.hargaSatuan) || 0;
-          const h3 = Number(stores[2]?.hargaSatuan) || 0;
-          const valid = [h1, h2, h3].filter((h) => h > 0).length;
-          const avg = valid === 3 ? Math.round((h1 + h2 + h3) / 3) : m.hargaAcuan || 0;
+          const { rataRata } = hitungRataRataTokoSurvei(
+            stores.map((s) => ({
+              namaToko: s.namaToko || `Toko ${s.noToko}`,
+              hargaSatuan: s.hargaSatuan,
+            }))
+          );
+          const avg = rataRata > 0 ? rataRata : m.hargaAcuan || 0;
           const koef = Number(m.value || m.koefisien) || 1.0;
           const subtotal = avg > 0 ? Math.round(avg * koef) : 0;
 
@@ -246,6 +257,28 @@ export default function BuildingCoordinatorSurveyDetailPage() {
     fetchData();
   }, [itemId]);
 
+  const recalcMaterialComponent = (
+    target: MaterialComponentState,
+    nextStores: StoreSurveyState[]
+  ): MaterialComponentState => {
+    const normalized = nextStores.map((s, idx) => ({ ...s, noToko: idx + 1 }));
+    const { rataRata } = hitungRataRataTokoSurvei(
+      normalized.map((s) => ({
+        namaToko: s.namaToko || `Toko ${s.noToko}`,
+        hargaSatuan: s.hargaSatuan,
+      }))
+    );
+    const koef = Number(target.value) || 1.0;
+    const subtotal = rataRata > 0 ? Math.round(rataRata * koef) : 0;
+    return {
+      ...target,
+      surveyToko: normalized,
+      hargaSurveiRataRata: rataRata,
+      hargaAcuan: rataRata,
+      subtotal,
+    };
+  };
+
   // Handler Perubahan Data Toko untuk Komponen Tertentu
   const handleChangeTokoForMaterial = (
     materialIndex: number,
@@ -254,23 +287,46 @@ export default function BuildingCoordinatorSurveyDetailPage() {
   ) => {
     setMaterialItems((prev) => {
       const next = [...prev];
-      const target = { ...next[materialIndex] };
+      const target = next[materialIndex];
       const nextStores = [...target.surveyToko];
       nextStores[storeIndex] = updatedStore;
+      next[materialIndex] = recalcMaterialComponent(target, nextStores);
+      return next;
+    });
+  };
 
-      const h1 = Number(nextStores[0]?.hargaSatuan) || 0;
-      const h2 = Number(nextStores[1]?.hargaSatuan) || 0;
-      const h3 = Number(nextStores[2]?.hargaSatuan) || 0;
-      const valid = [h1, h2, h3].filter((h) => h > 0).length;
-      const avg = valid === 3 ? Math.round((h1 + h2 + h3) / 3) : 0;
-      const koef = Number(target.value) || 1.0;
-      const subtotal = avg > 0 ? Math.round(avg * koef) : 0;
+  const handleAddTokoForMaterial = (materialIndex: number) => {
+    setMaterialItems((prev) => {
+      const next = [...prev];
+      const target = next[materialIndex];
+      if (!target || target.surveyToko.length >= MAX_TOKO_SURVEI) return prev;
+      const newStore: StoreSurveyState = {
+        noToko: target.surveyToko.length + 1,
+        namaToko: "",
+        alamatToko: "",
+        volumeAcuan: 1,
+        hargaSatuan: 0,
+        tanggalSurvei: new Date().toISOString().slice(0, 10),
+        catatanSurvei: "",
+        lampiranList: [],
+      };
+      next[materialIndex] = recalcMaterialComponent(target, [
+        ...target.surveyToko,
+        newStore,
+      ]);
+      return next;
+    });
+  };
 
-      target.surveyToko = nextStores;
-      target.hargaSurveiRataRata = avg;
-      target.hargaAcuan = avg;
-      target.subtotal = subtotal;
-      next[materialIndex] = target;
+  const handleRemoveTokoForMaterial = (materialIndex: number, storeIndex: number) => {
+    setMaterialItems((prev) => {
+      const next = [...prev];
+      const target = next[materialIndex];
+      if (!target || target.surveyToko.length <= MIN_TOKO_SURVEI || storeIndex < MIN_TOKO_SURVEI) {
+        return prev;
+      }
+      const nextStores = target.surveyToko.filter((_, idx) => idx !== storeIndex);
+      next[materialIndex] = recalcMaterialComponent(target, nextStores);
       return next;
     });
   };
@@ -307,62 +363,74 @@ export default function BuildingCoordinatorSurveyDetailPage() {
     e.preventDefault();
     if (!item) return;
 
-    // 1. Validasi Kelengkapan Setiap Komponen Material
+    // 1. Validasi Kelengkapan Setiap Komponen Material (Minimal 3 Toko, Maksimal 10 Toko)
     for (let i = 0; i < materialItems.length; i++) {
       const mat = materialItems[i];
       const stores = mat.surveyToko;
-      const [t1, t2, t3] = stores;
 
-      if (!t1?.namaToko?.trim() || !t2?.namaToko?.trim() || !t3?.namaToko?.trim()) {
+      if (stores.length < MIN_TOKO_SURVEI || stores.length > MAX_TOKO_SURVEI) {
         if (!openAccordionIds.includes(mat.id)) {
           setOpenAccordionIds((prev) => [...prev, mat.id]);
         }
         Swal.fire({
           icon: "warning",
-          title: "Nama Toko Wajib Diisi",
-          text: `Silakan lengkapi nama ketiga toko fisik pada komponen "${mat.label}".`,
+          title: "Jumlah Toko Tidak Valid",
+          text: `Komponen "${mat.label}" harus memiliki antara ${MIN_TOKO_SURVEI} hingga ${MAX_TOKO_SURVEI} toko.`,
           confirmButtonColor: "#005BAC",
           customClass: { confirmButton: "px-5 py-2 font-bold text-xs rounded-lg" },
         });
         return;
       }
 
-      if (!t1?.alamatToko?.trim() || !t2?.alamatToko?.trim() || !t3?.alamatToko?.trim()) {
-        if (!openAccordionIds.includes(mat.id)) {
-          setOpenAccordionIds((prev) => [...prev, mat.id]);
+      for (let sIdx = 0; sIdx < stores.length; sIdx++) {
+        const s = stores[sIdx];
+        if (!s?.namaToko?.trim()) {
+          if (!openAccordionIds.includes(mat.id)) {
+            setOpenAccordionIds((prev) => [...prev, mat.id]);
+          }
+          Swal.fire({
+            icon: "warning",
+            title: "Nama Toko Wajib Diisi",
+            text: `Silakan lengkapi nama Toko ${sIdx + 1} pada komponen "${mat.label}".`,
+            confirmButtonColor: "#005BAC",
+            customClass: { confirmButton: "px-5 py-2 font-bold text-xs rounded-lg" },
+          });
+          return;
         }
-        Swal.fire({
-          icon: "warning",
-          title: "Alamat Toko Wajib Diisi",
-          text: `Silakan lengkapi alamat lokasi fisik pada komponen "${mat.label}".`,
-          confirmButtonColor: "#005BAC",
-          customClass: { confirmButton: "px-5 py-2 font-bold text-xs rounded-lg" },
-        });
-        return;
-      }
 
-      const h1 = Number(t1.hargaSatuan) || 0;
-      const h2 = Number(t2.hargaSatuan) || 0;
-      const h3 = Number(t3.hargaSatuan) || 0;
-
-      if (h1 <= 0 || h2 <= 0 || h3 <= 0) {
-        if (!openAccordionIds.includes(mat.id)) {
-          setOpenAccordionIds((prev) => [...prev, mat.id]);
+        if (!s?.alamatToko?.trim()) {
+          if (!openAccordionIds.includes(mat.id)) {
+            setOpenAccordionIds((prev) => [...prev, mat.id]);
+          }
+          Swal.fire({
+            icon: "warning",
+            title: "Alamat Toko Wajib Diisi",
+            text: `Silakan lengkapi alamat Toko ${sIdx + 1} pada komponen "${mat.label}".`,
+            confirmButtonColor: "#005BAC",
+            customClass: { confirmButton: "px-5 py-2 font-bold text-xs rounded-lg" },
+          });
+          return;
         }
-        Swal.fire({
-          icon: "warning",
-          title: "Harga Survei Belum Lengkap",
-          text: `Harga survei pada ketiga toko komponen "${mat.label}" harus lebih besar dari Rp 0.`,
-          confirmButtonColor: "#005BAC",
-          customClass: { confirmButton: "px-5 py-2 font-bold text-xs rounded-lg" },
-        });
-        return;
+
+        if ((Number(s.hargaSatuan) || 0) <= 0) {
+          if (!openAccordionIds.includes(mat.id)) {
+            setOpenAccordionIds((prev) => [...prev, mat.id]);
+          }
+          Swal.fire({
+            icon: "warning",
+            title: "Harga Survei Belum Lengkap",
+            text: `Harga survei pada Toko ${sIdx + 1} komponen "${mat.label}" harus lebih besar dari Rp 0.`,
+            confirmButtonColor: "#005BAC",
+            customClass: { confirmButton: "px-5 py-2 font-bold text-xs rounded-lg" },
+          });
+          return;
+        }
       }
     }
 
     // 2. Konfirmasi Kirim via SweetAlert2 (Solid Standard)
     const confirmResult = await Swal.fire({
-      title: `<span class="text-base font-black text-slate-900">Ajukan Hasil Survei 3 Toko?</span>`,
+      title: `<span class="text-base font-black text-slate-900">Ajukan Hasil Survei Pasar?</span>`,
       html: `
         <div class="text-left text-xs bg-slate-50 p-4 rounded-xl border-2 border-slate-300 space-y-2 text-slate-700 font-medium">
           <p>Data survei untuk tiket <strong>#${item.noTiket || item.kode}</strong> akan dikirimkan ke <strong>B&M Manager</strong> untuk Layer 1 Review.</p>
@@ -392,7 +460,7 @@ export default function BuildingCoordinatorSurveyDetailPage() {
 
       // Siapkan payload
       const payload = {
-        catatan: `Survei 3 toko fisik selesai diinput oleh Building Coordinator (${user?.fullName || "BC Cabang"}). Total HPP Material: ${formatRupiah(totalBiayaMaterial)}.`,
+        catatan: `Survei pasar (${materialItems[0]?.surveyToko?.length ?? MIN_TOKO_SURVEI} toko) selesai diinput oleh Building Coordinator (${user?.fullName || "BC Cabang"}). Total HPP Material: ${formatRupiah(totalBiayaMaterial)}.`,
         materialItems: materialItems.map((m) => ({
           id: m.id,
           rincianAhspId: m.rincianAhspId,
@@ -608,7 +676,8 @@ export default function BuildingCoordinatorSurveyDetailPage() {
                 const validCount = stores.filter(
                   (s) => s.namaToko?.trim() && Number(s.hargaSatuan) > 0
                 ).length;
-                const isComplete = validCount === 3;
+                const isComplete =
+                  validCount >= MIN_TOKO_SURVEI && validCount === stores.length;
 
                 return (
                   <div
@@ -630,11 +699,11 @@ export default function BuildingCoordinatorSurveyDetailPage() {
                             {isComplete ? (
                               <span className="inline-flex items-center gap-1 text-[11px] font-bold text-white bg-emerald-600 px-2.5 py-0.5 rounded-full shadow-2xs">
                                 <CheckCircle2 className="w-3.5 h-3.5 stroke-[2.5]" />
-                                <span>3/3 Toko Valid</span>
+                                <span>{validCount} Toko Valid</span>
                               </span>
                             ) : (
                               <span className="text-[11px] font-bold text-white bg-amber-500 px-2.5 py-0.5 rounded-full shadow-2xs">
-                                {validCount}/3 Toko Terisi
+                                {validCount}/{stores.length} Toko Terisi
                               </span>
                             )}
                           </div>
@@ -648,7 +717,7 @@ export default function BuildingCoordinatorSurveyDetailPage() {
                       <div className="flex items-center gap-5 text-right shrink-0">
                         <div>
                           <span className="text-[10px] text-slate-500 font-extrabold uppercase block">
-                            Rata-Rata 3 Toko
+                            Rata-Rata {stores.length} Toko
                           </span>
                           <span className="font-mono font-bold text-[#005BAC] text-sm">
                             {formatRupiah(mat.hargaSurveiRataRata || 0)} / {mat.unit}
@@ -682,6 +751,14 @@ export default function BuildingCoordinatorSurveyDetailPage() {
                           masterTokoList={masterTokoList}
                           onChangeToko={(storeIdx, updated) =>
                             handleChangeTokoForMaterial(idx, storeIdx, updated)
+                          }
+                          onAddStore={
+                            isEditable ? () => handleAddTokoForMaterial(idx) : undefined
+                          }
+                          onRemoveStore={
+                            isEditable
+                              ? (storeIdx) => handleRemoveTokoForMaterial(idx, storeIdx)
+                              : undefined
                           }
                         />
                       </div>

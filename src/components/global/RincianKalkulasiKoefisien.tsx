@@ -158,7 +158,7 @@ function ComboBoxInput({
                   onSelectOption(opt);
                   setIsOpen(false);
                 }}
-                className="w-full text-left px-3 py-2 hover:bg-blue-50 hover:text-[#005BAC] flex items-center justify-between transition-colors cursor-pointer border-b border-slate-100 last:border-0"
+                className="w-full text-left px-3 py-2 hover:bg-slate-100 hover:text-[#005BAC] flex items-center justify-between transition-colors cursor-pointer border-b border-slate-100 last:border-0"
               >
                 <span className="font-bold text-slate-900">{opt.label}</span>
                 <span className="text-[11px] text-slate-500 font-mono">
@@ -604,11 +604,6 @@ export function RincianKalkulasiKoefisien({
                   <td className="py-2.5 font-sans font-bold text-slate-900">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span>{rowItem.namaKomponen}</span>
-                      {!isBmMaterialOnly && rowItem.wajibSurveiToko && (
-                        <span className="text-[10px] bg-amber-600 text-white font-black px-1.5 py-0.5 rounded uppercase">
-                          Survei BC (3 Toko)
-                        </span>
-                      )}
                     </div>
                   </td>
                   <td className="py-2.5 text-slate-700 font-sans font-medium">
@@ -691,7 +686,7 @@ export function RincianKalkulasiKoefisien({
                         type="button"
                         title="Hapus baris"
                         onClick={() => handleHapusBaris(rowItem.id)}
-                        className="p-1 rounded text-rose-600 hover:bg-rose-100 transition-colors cursor-pointer"
+                        className="p-1 rounded text-rose-600 hover:bg-rose-600 hover:text-white transition-colors cursor-pointer"
                       >
                         <Trash2 className="w-4 h-4" />
                       </button>
@@ -732,8 +727,8 @@ export function RincianKalkulasiKoefisien({
 
           <div className="flex items-center gap-3 flex-wrap">
             {canShowMargin && (
-              <div className="flex items-center gap-1.5 bg-amber-50 border-2 border-amber-300 px-2.5 py-1 rounded-lg">
-                <span className="text-[11px] font-bold text-amber-950">
+              <div className="flex items-center gap-1.5 bg-white border-2 border-amber-500 px-2.5 py-1 rounded-lg">
+                <span className="text-[11px] font-bold text-slate-900">
                   Margin {kategori === "UPAH" ? "Upah" : "Bongkaran"}:
                 </span>
                 <div className="relative w-18">
@@ -747,7 +742,7 @@ export function RincianKalkulasiKoefisien({
                     onChange={(e) =>
                       handleMarginInputChange(kategori, e.target.value)
                     }
-                    className="w-full bg-white border border-amber-400 rounded px-1.5 py-0.5 text-xs font-bold text-amber-950 text-center pr-4 focus:outline-none focus:ring-1 focus:ring-amber-500 font-mono disabled:bg-slate-100 disabled:border-slate-300 disabled:text-slate-600"
+                    className="w-full bg-white border-2 border-slate-300 rounded px-1.5 py-0.5 text-xs font-bold text-slate-900 text-center pr-4 focus:outline-none focus:border-amber-600 font-mono disabled:bg-slate-100 disabled:border-slate-300 disabled:text-slate-600"
                   />
                   <span className="absolute right-1.5 top-0.5 text-[10px] text-amber-700 font-bold">
                     %
@@ -822,8 +817,8 @@ export function RincianKalkulasiKoefisien({
         </div>
 
         {!isBmMaterialOnly && canShowMargin && (
-          <div className="flex items-center gap-1.5 bg-amber-50 border-2 border-amber-300 px-2.5 py-1 rounded-lg">
-            <span className="text-[11px] font-bold text-amber-950">
+          <div className="flex items-center gap-1.5 bg-white border-2 border-amber-500 px-2.5 py-1 rounded-lg">
+            <span className="text-[11px] font-bold text-slate-900">
               Margin Material:
             </span>
             <div className="relative w-18">
@@ -837,7 +832,7 @@ export function RincianKalkulasiKoefisien({
                 onChange={(e) =>
                   handleMarginInputChange("MATERIAL", e.target.value)
                 }
-                className="w-full bg-white border border-amber-400 rounded px-1.5 py-0.5 text-xs font-bold text-amber-950 text-center pr-4 focus:outline-none focus:ring-1 focus:ring-amber-500 font-mono disabled:bg-slate-100 disabled:border-slate-300 disabled:text-slate-600"
+                className="w-full bg-white border-2 border-slate-300 rounded px-1.5 py-0.5 text-xs font-bold text-slate-900 text-center pr-4 focus:outline-none focus:border-amber-600 font-mono disabled:bg-slate-100 disabled:border-slate-300 disabled:text-slate-600"
               />
               <span className="absolute right-1.5 top-0.5 text-[10px] text-amber-700 font-bold">
                 %
@@ -849,7 +844,7 @@ export function RincianKalkulasiKoefisien({
 
       {/* Sub-bagian 1: Bahan / Material */}
       <div className="border-b-2 border-slate-300">
-        <div className="px-4 py-2.5 bg-emerald-50 border-b-2 border-emerald-200 flex items-center justify-between gap-2">
+        <div className="px-4 py-2.5 bg-slate-50 border-b-2 border-slate-200 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-black uppercase tracking-wide">
               Bahan
@@ -884,7 +879,7 @@ export function RincianKalkulasiKoefisien({
 
       {/* Sub-bagian 2: Peralatan Kerja */}
       <div>
-        <div className="px-4 py-2.5 bg-blue-50 border-b-2 border-blue-200 flex items-center justify-between gap-2">
+        <div className="px-4 py-2.5 bg-slate-50 border-b-2 border-slate-200 flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <span className="px-2.5 py-0.5 rounded bg-[#005BAC] text-white text-[10px] font-black uppercase tracking-wide">
               Peralatan
@@ -1215,7 +1210,7 @@ export function RincianKalkulasiKoefisien({
                     />
                   </div>
                 ) : (
-                  <div className="p-3 bg-blue-50 border-2 border-blue-200 rounded-lg flex items-start gap-2.5 text-xs text-blue-950 font-medium">
+                  <div className="p-3 bg-slate-50 border-2 border-[#005BAC] rounded-lg flex items-start gap-2.5 text-xs text-slate-800 font-medium">
                     <p>
                       Harga acuan komponen Bahan &amp; Peralatan akan dilengkapi berdasarkan hasil survei pasar 3 toko oleh Building Coordinator.
                     </p>

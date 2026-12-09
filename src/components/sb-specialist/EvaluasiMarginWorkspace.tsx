@@ -130,16 +130,16 @@ export function EvaluasiMarginWorkspace({
   return (
     <div className="space-y-5">
       {(tanpaSurvei.length > 0 || kurangToko.length > 0 || sebaranTinggi.length > 0) && (
-        <div className="bg-[#FFF8DB] border-2 border-[#F3D56B] rounded-xl p-3 text-xs text-[#6E4B00] space-y-1" role="status">
+        <div className="bg-white border-2 border-amber-500 rounded-xl p-3 text-xs text-slate-900 space-y-1" role="status">
           <div className="flex items-center gap-1.5 font-bold">
-            <AlertTriangle className="w-4 h-4" /> Perhatikan kualitas data survei
+            <AlertTriangle className="w-4 h-4 text-amber-600" /> Perhatikan kualitas data survei
           </div>
           <ul className="list-disc pl-6 space-y-0.5">
             {tanpaSurvei.map((k) => (
               <li key={k.id}><span className="font-semibold">{k.namaKomponen}</span>: belum ada data survei, rekomendasi tidak dapat dikirim.</li>
             ))}
             {kurangToko.map((k) => (
-              <li key={k.id}><span className="font-semibold">{k.namaKomponen}</span>: baru {k.jumlahToko} dari 3 toko yang disurvei.</li>
+              <li key={k.id}><span className="font-semibold">{k.namaKomponen}</span>: baru {k.jumlahToko} dari minimal 3 toko yang disurvei.</li>
             ))}
             {sebaranTinggi.map((k) => (
               <li key={k.id}>
@@ -189,9 +189,9 @@ export function EvaluasiMarginWorkspace({
         <div role="radiogroup" aria-label="Keputusan evaluasi" className="grid grid-cols-1 sm:grid-cols-3 gap-2 p-1 bg-slate-100 rounded-xl">
           {(
             [
-              { m: "KIRIM", label: "Kirim ke Regional", icon: CheckCircle2, aktif: "bg-[#E7F6F0] text-[#085438] ring-2 ring-[#0F8A5F]" },
-              { m: "REVISI", label: "Kembalikan revisi", icon: RotateCcw, aktif: "bg-[#FFF8DB] text-[#6E4B00] ring-2 ring-[#D99B00]" },
-              { m: "TOLAK", label: "Tolak pengajuan", icon: XCircle, aktif: "bg-[#FDECEE] text-[#990F14] ring-2 ring-[#D91920]" },
+              { m: "KIRIM", label: "Kirim ke Regional", icon: CheckCircle2, aktif: "bg-[#0F8A5F] text-white ring-2 ring-[#0A6646]" },
+              { m: "REVISI", label: "Kembalikan revisi", icon: RotateCcw, aktif: "bg-amber-600 text-white ring-2 ring-amber-700" },
+              { m: "TOLAK", label: "Tolak pengajuan", icon: XCircle, aktif: "bg-[#ED1C24] text-white ring-2 ring-red-700" },
             ] as const
           ).map((o) => {
             const Icon = o.icon;
@@ -208,7 +208,7 @@ export function EvaluasiMarginWorkspace({
                 }}
                 className={cn(
                   "flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs transition-colors cursor-pointer",
-                  dipilih ? `${o.aktif} font-bold` : "text-slate-600 hover:bg-slate-200/70 font-medium"
+                  dipilih ? `${o.aktif} font-bold` : "text-slate-600 hover:bg-slate-200 font-medium"
                 )}
               >
                 <Icon className="w-4 h-4" />
@@ -245,7 +245,7 @@ export function EvaluasiMarginWorkspace({
 
         <div className="flex flex-wrap items-center justify-end gap-2">
           {berubah && mode === "KIRIM" && (
-            <span className="mr-auto text-[11px] font-semibold text-[#6E4B00] bg-[#FFF8DB] border border-[#F3D56B] rounded px-2 py-0.5">
+            <span className="mr-auto text-[11px] font-bold text-white bg-amber-600 rounded px-2.5 py-0.5">
               Margin berubah dari yang tersimpan
             </span>
           )}
@@ -292,9 +292,9 @@ function Kartu({
   tone?: "netral" | "hijau" | "kuning";
 }) {
   const cls = {
-    netral: "bg-white border-slate-200 text-slate-900",
-    hijau: "bg-[#E7F6F0] border-2 border-[#B2DFCC] text-[#085438]",
-    kuning: "bg-[#FFF8DB] border-[#F3D56B] text-[#6E4B00]",
+    netral: "bg-white border-2 border-slate-200 text-slate-900",
+    hijau: "bg-white border-2 border-[#0F8A5F] text-slate-900",
+    kuning: "bg-white border-2 border-amber-500 text-slate-900",
   }[tone];
   return (
     <div className={cn("rounded-xl border px-3 py-2.5", cls)}>

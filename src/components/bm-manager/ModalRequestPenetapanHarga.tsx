@@ -267,7 +267,7 @@ export function ModalRequestPenetapanHarga({
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-5 space-y-4 text-xs">
           {errorText && (
-            <div className="p-3 rounded-lg bg-red-50 border-2 border-red-300 text-red-800 font-medium flex items-center gap-2">
+            <div className="p-3 rounded-lg bg-white border-2 border-[#ED1C24] text-slate-900 font-medium flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-[#ED1C24] shrink-0" />
               <span>{errorText}</span>
             </div>
@@ -345,15 +345,15 @@ export function ModalRequestPenetapanHarga({
 
           {/* 3. Sub-Wilayah jika cakupan Wilayah */}
           {cakupanHarga === "KHUSUS_WILAYAH" && (
-            <div className="p-3 bg-amber-50 rounded-lg border-2 border-amber-300">
-              <label className="block font-bold text-amber-900 mb-1 flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-amber-700" />
+            <div className="p-3 bg-slate-50 rounded-lg border-2 border-amber-500">
+              <label className="block font-bold text-slate-900 mb-1 flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-amber-600" />
                 <span>Pilih 1 Wilayah Spesifik di Bawah Cabang Anda:</span>
               </label>
               <select
                 value={wilayahCabangId}
                 onChange={(e) => setWilayahCabangId(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border-2 border-amber-300 bg-white text-slate-800 font-semibold focus:border-[#005BAC] focus:outline-hidden"
+                className="w-full px-3 py-2 rounded-lg border-2 border-slate-300 bg-white text-slate-800 font-semibold focus:border-[#005BAC] focus:outline-hidden"
               >
                 <option value="">-- Pilih Wilayah --</option>
                 {wilayahList.map((w) => (
@@ -362,7 +362,7 @@ export function ModalRequestPenetapanHarga({
                   </option>
                 ))}
               </select>
-              <p className="text-[11px] text-amber-800 mt-1">
+              <p className="text-[11px] text-slate-600 mt-1">
                 *1 pengajuan berlaku untuk 1 wilayah saja. Ajukan terpisah untuk wilayah lain.
               </p>
             </div>
@@ -394,27 +394,40 @@ export function ModalRequestPenetapanHarga({
                     Tidak ada item ditemukan.
                   </div>
                 ) : (
-                  masterItemList.map((item) => (
-                    <div
-                      key={item.id}
-                      onClick={() => handleSelectExistingItem(item)}
-                      className={`p-2.5 flex items-center justify-between cursor-pointer transition-colors ${
-                        selectedMasterItemId === item.id
-                          ? "bg-blue-50 text-[#005BAC] font-bold"
-                          : "hover:bg-slate-50 text-slate-700"
-                      }`}
-                    >
-                      <div>
-                        <span className="font-mono text-[10px] px-1 py-0.5 rounded bg-slate-100 border border-slate-300 mr-1.5">
-                          {item.kodeItem}
+                  masterItemList.map((item) => {
+                    const isSelected = selectedMasterItemId === item.id;
+                    return (
+                      <div
+                        key={item.id}
+                        onClick={() => handleSelectExistingItem(item)}
+                        className={`p-2.5 flex items-center justify-between cursor-pointer transition-colors ${
+                          isSelected
+                            ? "bg-[#005BAC] text-white font-bold"
+                            : "hover:bg-slate-50 text-slate-700"
+                        }`}
+                      >
+                        <div>
+                          <span
+                            className={`font-mono text-[10px] px-1.5 py-0.5 rounded mr-1.5 ${
+                              isSelected
+                                ? "bg-white text-[#005BAC] font-black"
+                                : "bg-slate-100 border border-slate-300 text-slate-700"
+                            }`}
+                          >
+                            {item.kodeItem}
+                          </span>
+                          <span>{item.namaItem}</span>
+                        </div>
+                        <span
+                          className={`text-[11px] ${
+                            isSelected ? "text-slate-200" : "text-slate-400"
+                          }`}
+                        >
+                          {item.satuan} &bull; {item.merk}
                         </span>
-                        <span>{item.namaItem}</span>
                       </div>
-                      <span className="text-[11px] text-slate-400">
-                        {item.satuan} &bull; {item.merk}
-                      </span>
-                    </div>
-                  ))
+                    );
+                  })
                 )}
               </div>
             </div>

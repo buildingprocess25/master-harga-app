@@ -6,13 +6,13 @@ import {
   AlertCircle,
   Clock,
   CheckCircle2,
-  Search,
-  RotateCcw,
-  Building2,
 } from "lucide-react";
 import { AppLayoutShell } from "@/components/global/AppLayoutShell";
+import {
+  WorkspacePageHeader,
+  WorkspaceToolbar,
+} from "@/components/global/WorkspaceToolbar";
 import { PengajuanHargaTable } from "@/components/global/table/PengajuanHargaTable";
-import { BuildingCoordHero } from "@/components/building-coordinator/BuildingCoordHero";
 import { ModalCatatanApprover } from "@/components/building-coordinator/ModalCatatanApprover";
 import { PengajuanHargaItem, UserSessionProfile } from "@/types";
 import { getStoredPengajuan } from "@/lib/pengajuanStorage";
@@ -224,140 +224,63 @@ export default function BuildingCoordinatorDashboardPage() {
         { label: "Survei Pasar" },
       ]}
     >
-      <div className="space-y-6">
-        {/* Hero Section */}
-        <BuildingCoordHero
-          countSiapSurvei={itemsSiapSurveiRaw.length}
-          countRevisi={itemsRevisiRaw.length}
-          countDiproses={itemsDiprosesRaw.length}
-          countSelesai={itemsSelesaiRaw.length}
-          userCabang={userCabang}
+      <div className="space-y-4">
+        <WorkspacePageHeader
+          title="Survei Pasar"
+          subtitle="Input dan perbarui hasil survei harga material di cabang."
         />
 
-        {/* Tab Selector & Search Toolbar (Solid Standard) */}
-        <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 shadow-2xs space-y-4">
-          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
-            {/* 4 Solid Tab Buttons */}
-            <div className="flex items-center gap-2 flex-wrap">
-              <button
-                type="button"
-                onClick={() => setActiveTab("siap_survei")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-black transition-all border-2 cursor-pointer ${
-                  activeTab === "siap_survei"
-                    ? "bg-white border-[#005BAC] text-[#005BAC] shadow-xs"
-                    : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"
-                }`}
-              >
-                <ClipboardList className="w-4 h-4 text-amber-600" />
-                <span>Siap Survei</span>
-                <span
-                  className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
-                    activeTab === "siap_survei"
-                      ? "bg-amber-500 text-white"
-                      : "bg-slate-300 text-slate-800"
-                  }`}
-                >
-                  {itemsSiapSurveiRaw.length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab("revisi")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-black transition-all border-2 cursor-pointer ${
-                  activeTab === "revisi"
-                    ? "bg-white border-[#005BAC] text-[#005BAC] shadow-xs"
-                    : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"
-                }`}
-              >
-                <AlertCircle className="w-4 h-4 text-rose-600" />
-                <span>Perlu Revisi</span>
-                <span
-                  className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
-                    activeTab === "revisi"
-                      ? "bg-rose-600 text-white"
-                      : "bg-slate-300 text-slate-800"
-                  }`}
-                >
-                  {itemsRevisiRaw.length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab("diproses")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-black transition-all border-2 cursor-pointer ${
-                  activeTab === "diproses"
-                    ? "bg-white border-[#005BAC] text-[#005BAC] shadow-xs"
-                    : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"
-                }`}
-              >
-                <Clock className="w-4 h-4 text-blue-600" />
-                <span>Sedang Diproses</span>
-                <span
-                  className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
-                    activeTab === "diproses"
-                      ? "bg-blue-600 text-white"
-                      : "bg-slate-300 text-slate-800"
-                  }`}
-                >
-                  {itemsDiprosesRaw.length}
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => setActiveTab("selesai")}
-                className={`flex items-center gap-2 px-3.5 py-2 rounded-xl text-xs font-black transition-all border-2 cursor-pointer ${
-                  activeTab === "selesai"
-                    ? "bg-white border-[#005BAC] text-[#005BAC] shadow-xs"
-                    : "bg-slate-100 border-slate-200 text-slate-700 hover:bg-slate-200"
-                }`}
-              >
-                <CheckCircle2 className="w-4 h-4 text-emerald-600" />
-                <span>Selesai &amp; Rilis</span>
-                <span
-                  className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
-                    activeTab === "selesai"
-                      ? "bg-emerald-600 text-white"
-                      : "bg-slate-300 text-slate-800"
-                  }`}
-                >
-                  {itemsSelesaiRaw.length}
-                </span>
-              </button>
-            </div>
-
-            {/* Locked Branch Indicator Badge (Per User Rule: No Free Branch Dropdown) */}
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-bold text-slate-500">Wilayah Tugas:</span>
-              <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-[#005BAC] text-white font-extrabold text-xs rounded-xl shadow-2xs">
-                <Building2 className="w-3.5 h-3.5" />
-                <span>Cabang {userCabang}</span>
-              </span>
-            </div>
-          </div>
-
-          {/* Search & Secondary Filters Toolbar */}
-          <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3 pt-3 border-t-2 border-slate-200">
-            {/* Search Box */}
-            <div className="relative flex-1 max-w-md">
-              <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
-              <input
-                type="text"
-                placeholder="Cari kode tiket, nama material, merk..."
-                value={search}
-                onChange={(e) => setSearch(e.target.value)}
-                className="w-full pl-9 pr-3 py-2 text-xs font-semibold rounded-xl bg-white border-2 border-slate-300 text-slate-900 focus:border-[#005BAC] outline-none"
-              />
-            </div>
-
-            {/* Filter Dropdowns */}
-            <div className="flex items-center gap-2 flex-wrap">
+        <WorkspaceToolbar
+          tabs={[
+            {
+              key: "siap_survei",
+              label: "Siap Survei",
+              count: itemsSiapSurveiRaw.length,
+              icon: <ClipboardList className="w-4 h-4" />,
+              tone: "amber",
+            },
+            {
+              key: "revisi",
+              label: "Perlu Revisi",
+              count: itemsRevisiRaw.length,
+              icon: <AlertCircle className="w-4 h-4" />,
+              tone: "red",
+              alertBadge: true,
+            },
+            {
+              key: "diproses",
+              label: "Diproses",
+              count: itemsDiprosesRaw.length,
+              icon: <Clock className="w-4 h-4" />,
+              tone: "blue",
+            },
+            {
+              key: "selesai",
+              label: "Selesai",
+              count: itemsSelesaiRaw.length,
+              icon: <CheckCircle2 className="w-4 h-4" />,
+              tone: "emerald",
+            },
+          ]}
+          activeTab={activeTab}
+          onTabChange={(key) =>
+            setActiveTab(
+              key as "siap_survei" | "revisi" | "diproses" | "selesai"
+            )
+          }
+          searchValue={search}
+          onSearchChange={setSearch}
+          searchPlaceholder="Cari kode tiket, nama material, merk..."
+          hasActiveFilters={Boolean(
+            search || kategoriFilter !== "all" || merkFilter !== "all"
+          )}
+          onResetFilters={handleResetFilters}
+          filters={
+            <>
               <select
                 value={kategoriFilter}
                 onChange={(e) => setKategoriFilter(e.target.value)}
-                className="h-9 px-3 text-xs font-bold rounded-xl bg-white border-2 border-slate-300 text-slate-700 focus:border-[#005BAC] outline-none cursor-pointer"
+                className="h-9 px-3 text-xs font-bold rounded-lg bg-white border-2 border-slate-300 text-slate-800 focus:border-[#005BAC] outline-none cursor-pointer"
               >
                 <option value="all">Semua Kategori</option>
                 {kategoriOptions.map((kat) => (
@@ -370,7 +293,7 @@ export default function BuildingCoordinatorDashboardPage() {
               <select
                 value={merkFilter}
                 onChange={(e) => setMerkFilter(e.target.value)}
-                className="h-9 px-3 text-xs font-bold rounded-xl bg-white border-2 border-slate-300 text-slate-700 focus:border-[#005BAC] outline-none cursor-pointer"
+                className="h-9 px-3 text-xs font-bold rounded-lg bg-white border-2 border-slate-300 text-slate-800 focus:border-[#005BAC] outline-none cursor-pointer"
               >
                 <option value="all">Semua Merk</option>
                 {merkOptions.map((m) => (
@@ -379,21 +302,9 @@ export default function BuildingCoordinatorDashboardPage() {
                   </option>
                 ))}
               </select>
-
-              {(search || kategoriFilter !== "all" || merkFilter !== "all") && (
-                <button
-                  type="button"
-                  onClick={handleResetFilters}
-                  className="inline-flex items-center gap-1 px-3 py-2 text-xs font-bold text-slate-700 bg-white border-2 border-slate-300 hover:bg-slate-100 rounded-xl transition-colors cursor-pointer"
-                  title="Reset Filter"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Reset</span>
-                </button>
-              )}
-            </div>
-          </div>
-        </div>
+            </>
+          }
+        />
 
         {/* Tabel Data Sesuai Tab Aktif */}
         {activeTab === "siap_survei" && (

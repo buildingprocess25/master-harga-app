@@ -323,9 +323,9 @@ export default function SBSpecialistDetailPage() {
           setLiveMarginMaterial(d.liveMarginMaterial ?? 8);
           setLiveMarginBongkaran(d.liveMarginBongkaran ?? 8);
 
-          // 3. Fetch Pustaka Koefisien (berdasarkan divisi tiket)
+          // 3. Fetch Pustaka Koefisien (berdasarkan divisi & cabang tiket)
           const pRes = await fetch(
-            `/api/master-koefisien?divisiId=${d.divisiId || ""}`
+            `/api/master-koefisien?divisiId=${d.divisiId || ""}&cabangId=${d.cabangId || ""}`
           );
           if (pRes.ok) {
             const pJson = await pRes.json();

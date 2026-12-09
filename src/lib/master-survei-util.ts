@@ -1,53 +1,62 @@
 /**
- * Mengevaluasi harga acuan efektif dan deteksi variasi/konflik harga antar survei
- * untuk sebuah komponen pada Master Survei.
- *
- * Aturan:
- * - Jika baru ada 1 variasi harga survei dan acuan DB masih kosong (`null`),
- *   otomatis menggunakan rata-rata survei tersebut tanpa perlu aksi manual.
- * - Jika ada >= 2 variasi harga rata-rata berbeda, atau survei baru berbeda
- *   dengan acuan DB tersimpan, acuan nasional tidak ditimpa otomatis dan
- *   `adaKonflikAcuan` bernilai `true` agar S&B dapat memilih acuan secara eksplisit.
+ * Utilitas murni (tanpa koneksi DB) untuk penentuan harga acuan rilis
+ * komponen survei per cabang dan ringkasan rentang harga lintas cabang.
  */
-export function evaluasiAcuanSurveiKomponen<T extends { rataRataHarga: number }>(
-  entriSurvei: T[],
-  hargaAcuanTersimpan: number | null
-): {
-  variasiHargaList: T[];
-  jumlahVariasiHarga: number;
-  hargaAcuanEfektif: number | null;
-  adaKonflikAcuan: boolean;
-} {
-  const validEntri = entriSurvei.filter((e) => e.rataRataHarga > 0);
-  const variasiMap = new Map<number, T>();
-  for (const e of validEntri) {
-    const rounded = Math.round(e.rataRataHarga);
-    if (!variasiMap.has(rounded)) {
-      variasiMap.set(rounded, e);
-    }
+
+function round2(n: number): number {
+  return Math.round(n * 100) / 100;
+}
+
+/**
+ * Menentukan harga acuan final komponen pada saat tiket RELEASED:
+ * memprioritaskan `hargaAcuanSatuan` pada Rincian AHSP (mengakomodasi
+ * penyesuaian S&B / negosiasi), dan fallback ke rata-rata survei toko bila <= 0.
+ */
+export function pilihHargaAcuanRilisKomponen(
+  hargaAcuanSatuan: number,
+  surveiHargaList: number[]
+): number {
+  const finalRounded = round2(hargaAcuanSatuan);
+  if (Number.isFinite(finalRounded) && finalRounded > 0) {
+    return finalRounded;
   }
 
-  const variasiHargaList = Array.from(variasiMap.values());
-  const jumlahVariasiHarga = variasiHargaList.length;
+  const validSurvei = surveiHargaList.filter((v) => Number.isFinite(v) && v > 0);
+  if (validSurvei.length === 0) return 0;
 
-  const hargaAcuanEfektif =
-    hargaAcuanTersimpan !== null
-      ? hargaAcuanTersimpan
-      : jumlahVariasiHarga === 1
-        ? variasiHargaList[0].rataRataHarga
-        : null;
+  const avg = validSurvei.reduce((acc, v) => acc + v, 0) / validSurvei.length;
+  return round2(avg);
+}
 
-  const adaKonflikAcuan =
-    jumlahVariasiHarga > 1 ||
-    (hargaAcuanTersimpan !== null &&
-      variasiHargaList.some(
-        (v) => Math.round(hargaAcuanTersimpan) !== Math.round(v.rataRataHarga)
-      ));
+/**
+ * Meringkas daftar harga acuan per cabang untuk satu komponen di Master Survei:
+ * jumlah cabang rilis beserta harga minimum dan maksimum lintas cabang.
+ */
+export function ringkasHargaKomponenPerCabang(
+  entries: Array<{ cabangId: string; hargaAcuan: number }>
+): {
+  jumlahCabang: number;
+  minHarga: number | null;
+  maxHarga: number | null;
+} {
+  const cabangSet = new Set<string>();
+  let minHarga = Number.POSITIVE_INFINITY;
+  let maxHarga = Number.NEGATIVE_INFINITY;
+
+  for (const entry of entries) {
+    if (!Number.isFinite(entry.hargaAcuan) || entry.hargaAcuan <= 0) continue;
+    cabangSet.add(entry.cabangId);
+    if (entry.hargaAcuan < minHarga) minHarga = entry.hargaAcuan;
+    if (entry.hargaAcuan > maxHarga) maxHarga = entry.hargaAcuan;
+  }
+
+  if (cabangSet.size === 0) {
+    return { jumlahCabang: 0, minHarga: null, maxHarga: null };
+  }
 
   return {
-    variasiHargaList,
-    jumlahVariasiHarga,
-    hargaAcuanEfektif,
-    adaKonflikAcuan,
+    jumlahCabang: cabangSet.size,
+    minHarga: Number.isFinite(minHarga) ? minHarga : null,
+    maxHarga: Number.isFinite(maxHarga) ? maxHarga : null,
   };
 }
