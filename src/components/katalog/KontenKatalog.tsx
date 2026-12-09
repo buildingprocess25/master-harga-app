@@ -60,9 +60,9 @@ export async function KontenKatalog({
       <div className={cn("flex flex-wrap items-end gap-3", tampilJudul ? "justify-between" : "justify-end")}>
         {tampilJudul && (
           <div>
-            <h1 className="text-lg md:text-xl font-black text-slate-900 tracking-tight">Katalog Harga Satuan Resmi</h1>
+            <h1 className="text-lg md:text-xl font-black text-slate-900 tracking-tight">Master Harga Satuan</h1>
             <p className="text-xs text-slate-600 font-medium mt-0.5 max-w-2xl">
-              Harga satuan yang telah disetujui kuorum rekanan dan berlaku aktif.
+              Harga satuan yang telah disetujui dan berlaku aktif.
               Harga wilayah ditampilkan di bawah harga induk cabang.
             </p>
           </div>
