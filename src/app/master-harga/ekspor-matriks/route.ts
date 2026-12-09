@@ -67,9 +67,12 @@ export async function GET(request: NextRequest) {
     hanyaOverride: sp.get("override") === "1",
   });
 
+  const tampilkanWilayah = sp.get("wilayah") !== "0";
+
   const csv = bangunCsvMatriks({
     columns,
     rows,
+    tampilkanWilayah,
     terpotong,
     batasEkspor: BATAS_EKSPOR_MATRIKS,
   });

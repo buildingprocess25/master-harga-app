@@ -604,11 +604,6 @@ export function RincianKalkulasiKoefisien({
                   <td className="py-2.5 font-sans font-bold text-slate-900">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span>{rowItem.namaKomponen}</span>
-                      {!isBmMaterialOnly && rowItem.wajibSurveiToko && (
-                        <span className="text-[10px] bg-amber-600 text-white font-black px-1.5 py-0.5 rounded uppercase">
-                          Survei BC (3 Toko)
-                        </span>
-                      )}
                     </div>
                   </td>
                   <td className="py-2.5 text-slate-700 font-sans font-medium">

@@ -14,6 +14,7 @@ import {
   type CabangKolom,
   type BarisMatriksItem,
   type SelMatriksCabang,
+  type WilayahKolom,
 } from "@/lib/matriks-cabang";
 import {
   getRingkasanRiwayatByHargaCabangIds,
@@ -1333,9 +1334,32 @@ export async function getMatriksHargaPerCabang(
   const jumlahHalaman = Math.max(1, Math.ceil(totalItems / safePageSize));
   const halaman = Math.min(jumlahHalaman, Math.max(1, Math.floor(page) || 1));
 
-  const items =
+  const [wilayahAktifRows, items] = await Promise.all([
+    prisma.wilayahCabang.findMany({
+      where: {
+        cabangId: { in: columnIds },
+        masterHargaWilayah: {
+          some: {
+            statusHarga: "AKTIF",
+            masterHargaCabang: {
+              statusHarga: "AKTIF",
+              divisiId: activeDivisi.id,
+              cabangId: { in: columnIds },
+            },
+          },
+        },
+      },
+      select: {
+        id: true,
+        cabangId: true,
+        kodeWilayah: true,
+        namaWilayah: true,
+        cabang: { select: { namaCabang: true } },
+      },
+      orderBy: { namaWilayah: "asc" },
+    }),
     totalItems > 0
-      ? await prisma.masterItem.findMany({
+      ? prisma.masterItem.findMany({
           where: itemWhere,
           orderBy: [{ kategori: "asc" }, { namaItem: "asc" }],
           skip: (halaman - 1) * safePageSize,
@@ -1355,7 +1379,30 @@ export async function getMatriksHargaPerCabang(
             warna: true,
           },
         })
-      : [];
+      : Promise.resolve([]),
+  ]);
+
+  const wilayahByCabangId = new Map<string, WilayahKolom[]>();
+  for (const w of wilayahAktifRows) {
+    const entry: WilayahKolom = {
+      wilayahCabangId: w.id,
+      kodeWilayah: w.kodeWilayah,
+      namaWilayah: w.namaWilayah,
+      cabangId: w.cabangId,
+      namaCabang: w.cabang.namaCabang,
+    };
+    const bucket = wilayahByCabangId.get(w.cabangId);
+    if (bucket) {
+      bucket.push(entry);
+    } else {
+      wilayahByCabangId.set(w.cabangId, [entry]);
+    }
+  }
+
+  const columnsWithWilayah: CabangKolom[] = columns.map((c) => ({
+    ...c,
+    wilayahList: wilayahByCabangId.get(c.id) ?? [],
+  }));
 
   const slotsDb =
     items.length > 0
@@ -1379,7 +1426,7 @@ export async function getMatriksHargaPerCabang(
 
   const matriks = bangunMatriksPerbandingan({
     items,
-    columns,
+    columns: columnsWithWilayah,
     slots: slotsDb.map((s) => ({
       hargaCabangId: s.id,
       masterItemId: s.masterItemId,
@@ -1390,6 +1437,7 @@ export async function getMatriksHargaPerCabang(
       nomorTiket: s.pengajuanTerakhir?.nomorTiket ?? null,
       wilayahList: s.masterHargaWilayah.map((w) => ({
         id: w.id,
+        wilayahCabangId: w.wilayahCabangId,
         namaWilayah: w.wilayahCabang.namaWilayah,
         kodeWilayah: w.wilayahCabang.kodeWilayah,
         harga: w.hargaFinalWilayah.toNumber(),

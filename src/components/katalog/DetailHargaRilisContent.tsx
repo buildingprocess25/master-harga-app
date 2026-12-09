@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { AlertCircle, Eye, Loader2, MapPin } from "lucide-react";
+import { AlertCircle, Eye, Loader2 } from "lucide-react";
 import type { DetailHargaRilis } from "@/lib/services/master-harga-service";
 import { DetailSpesifikasi } from "@/components/global/DetailSpesifikasi";
 import { RincianKalkulasiKoefisien } from "@/components/global/RincianKalkulasiKoefisien";
@@ -60,10 +60,14 @@ export function DetailHargaRilisContent({
         <div className="bg-white border-2 border-amber-500 rounded-xl p-4 space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-600 text-white text-[10px] font-black uppercase mb-1.5">
-                <MapPin className="w-3 h-3" />
-                Wilayah: {detail.namaWilayah}
-              </span>
+              {detail.namaWilayah && (
+                <div
+                  style={{ color: "#EA580C" }}
+                  className="text-xs font-black mb-1"
+                >
+                  {detail.namaWilayah.replace(/^Wilayah\s+/i, "")}
+                </div>
+              )}
               <span className="text-[11px] font-bold uppercase text-slate-500 block">
                 {detail.item.namaCabang} &bull; {detail.item.namaDivisi}
               </span>
@@ -89,13 +93,6 @@ export function DetailHargaRilisContent({
                 <div className="text-xs">
                   Selisih:{" "}
                   <SelisihText rp={detail.selisihRp} persen={detail.selisihPersen} />
-                </div>
-              )}
-              {detail.nomorTiket && (
-                <div className="pt-1">
-                  <span className="inline-block px-2.5 py-1 rounded-lg bg-[#005BAC] text-white text-[11px] font-mono font-bold">
-                    {detail.nomorTiket}
-                  </span>
                 </div>
               )}
             </div>
@@ -127,11 +124,6 @@ export function DetailHargaRilisContent({
               {showMargin ? ` (Margin ${detail.marginTotalPersen}%)` : ""}
             </span>
           </div>
-          {detail.nomorTiket && (
-            <span className="px-3 py-1.5 rounded-lg bg-[#005BAC] text-white text-xs font-mono font-bold">
-              Tiket Rilis: {detail.nomorTiket}
-            </span>
-          )}
         </div>
       )}
 

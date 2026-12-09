@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import Select from "react-select";
 import {
@@ -8,8 +8,10 @@ import {
   ChevronLeft,
   ChevronRight,
   FileSpreadsheet,
+  History,
   Loader2,
   MapPin,
+  Power,
   RotateCcw,
   Search,
   SlidersHorizontal,
@@ -22,7 +24,14 @@ import type {
   DetailHargaRilis,
   MatriksHargaCabangResult,
 } from "@/lib/services/master-harga-service";
+import { setStatusHargaCabangAction } from "@/app/sb-specialist/actions";
 import { DetailHargaRilisContent } from "@/components/katalog/DetailHargaRilisContent";
+import { ModalRiwayatHarga } from "@/components/global/ModalRiwayatHarga";
+import {
+  bangunKolomTampilanMatriks,
+  cariHargaWilayahDiSel,
+} from "@/lib/matriks-cabang";
+import type { EntitasRiwayatHargaKey } from "@/lib/riwayat-harga-util";
 import {
   solidMultiFilterSelectStyles,
   type SimpleSelectOption,
@@ -52,6 +61,7 @@ export function TabelMatriksCabang({
   const [qInput, setQInput] = useState<string>("");
   const [debouncedQ, setDebouncedQ] = useState<string>("");
   const [hanyaOverride, setHanyaOverride] = useState<boolean>(false);
+  const [tampilkanWilayah, setTampilkanWilayah] = useState<boolean>(true);
   const [page, setPage] = useState<number>(initialData.halaman || 1);
   const [sorotDisparitas, setSorotDisparitas] = useState<boolean>(false);
 
@@ -60,11 +70,17 @@ export function TabelMatriksCabang({
   const [refreshTick, setRefreshTick] = useState<number>(0);
   const isFirstRender = useRef<boolean>(true);
 
-  // State Modal Drill-Down Rincian Sel
+  // State Modal Drill-Down Rincian Sel, Nonaktifkan & Riwayat Harga
   const [detail, setDetail] = useState<DetailHargaRilis | null>(null);
   const [selectedIndukId, setSelectedIndukId] = useState<string | null>(null);
   const [detailLoadingId, setDetailLoadingId] = useState<string | null>(null);
   const [loadingWilayahId, setLoadingWilayahId] = useState<string | null>(null);
+  const [riwayatModal, setRiwayatModal] = useState<{
+    entitas: EntitasRiwayatHargaKey;
+    targetId: string;
+    judul: string;
+  } | null>(null);
+  const [pendingToggle, startToggleTransition] = useTransition();
   const modalBodyRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
@@ -109,6 +125,7 @@ export function TabelMatriksCabang({
     if (kategori) p.set("kategori", kategori);
     if (debouncedQ) p.set("q", debouncedQ);
     if (hanyaOverride) p.set("override", "1");
+    if (!tampilkanWilayah) p.set("wilayah", "0");
     const qs = p.toString();
     return `/master-harga/ekspor-matriks${qs ? `?${qs}` : ""}`;
   }, [
@@ -119,6 +136,7 @@ export function TabelMatriksCabang({
     kategori,
     debouncedQ,
     hanyaOverride,
+    tampilkanWilayah,
   ]);
 
   useEffect(() => {
@@ -267,6 +285,48 @@ export function TabelMatriksCabang({
     }
   };
 
+  const toggleNonaktifkanHarga = async (d: DetailHargaRilis) => {
+    const confirm = await Swal.fire({
+      title: `Nonaktifkan "${d.item.namaItem}"?`,
+      text: `Harga resmi pada ${d.item.namaCabang} (${d.item.namaDivisi}) akan dinonaktifkan.`,
+      icon: "warning",
+      showCancelButton: true,
+      confirmButtonColor: "#ED1C24",
+      cancelButtonColor: "#64748b",
+      confirmButtonText: "Ya, Nonaktifkan",
+      cancelButtonText: "Batal",
+    });
+    if (!confirm.isConfirmed) return;
+
+    startToggleTransition(async () => {
+      const hasil = await setStatusHargaCabangAction({ id: d.id, aktif: false });
+      await Swal.fire({
+        icon: hasil.success ? "success" : "error",
+        title: hasil.success ? "Berhasil" : "Gagal",
+        text: hasil.message,
+        confirmButtonColor: "#005BAC",
+      });
+      if (hasil.success) {
+        tutupModalDetail();
+        setRefreshTick((n) => n + 1);
+      }
+    });
+  };
+
+  const displayColumns = useMemo(
+    () => bangunKolomTampilanMatriks(data.columns, tampilkanWilayah),
+    [data.columns, tampilkanWilayah]
+  );
+
+  const totalWilayahKolom = useMemo(
+    () =>
+      data.columns.reduce(
+        (acc, c) => acc + (c.wilayahList ? c.wilayahList.length : 0),
+        0
+      ),
+    [data.columns]
+  );
+
   const nomorAwal = (data.halaman - 1) * data.pageSize + 1;
 
   return (
@@ -391,7 +451,7 @@ export function TabelMatriksCabang({
                   setSelectedCabangIds(opts ? opts.map((o) => o.value) : []);
                   setPage(1);
                 }}
-                placeholder="Semua Cabang (Pilih pembanding...)"
+                placeholder="Semua Cabang"
                 noOptionsMessage={() => "Cabang tidak ditemukan"}
                 menuPortalTarget={
                   typeof document !== "undefined" ? document.body : undefined
@@ -433,6 +493,16 @@ export function TabelMatriksCabang({
             <label className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border-2 border-slate-300 bg-white text-xs font-bold text-slate-700 cursor-pointer select-none hover:border-slate-400">
               <input
                 type="checkbox"
+                checked={tampilkanWilayah}
+                onChange={(e) => setTampilkanWilayah(e.target.checked)}
+                className="accent-amber-600 w-3.5 h-3.5"
+              />
+              <span>Tampilkan Kolom Wilayah</span>
+            </label>
+
+            <label className="inline-flex items-center gap-1.5 h-9 px-3 rounded-lg border-2 border-slate-300 bg-white text-xs font-bold text-slate-700 cursor-pointer select-none hover:border-slate-400">
+              <input
+                type="checkbox"
                 checked={hanyaOverride}
                 onChange={(e) => {
                   setHanyaOverride(e.target.checked);
@@ -440,7 +510,7 @@ export function TabelMatriksCabang({
                 }}
                 className="accent-[#005BAC] w-3.5 h-3.5"
               />
-              <span>Hanya harga wilayah</span>
+              <span>Hanya yang punya wilayah</span>
             </label>
 
             {adaFilterAktif && (
@@ -466,6 +536,7 @@ export function TabelMatriksCabang({
             <span>
               {data.totalItems.toLocaleString("id-ID")} Item Pekerjaan &middot;{" "}
               {data.columns.length} Cabang
+              {totalWilayahKolom > 0 ? ` · ${totalWilayahKolom} Wilayah` : ""}
               {data.activeDivisi ? ` · ${data.activeDivisi.namaDivisi}` : ""}
             </span>
           </div>
@@ -519,19 +590,52 @@ export function TabelMatriksCabang({
                   <th className="sticky top-0 left-0 z-30 bg-slate-100 border-b-2 border-r-2 border-slate-300 px-4 py-3 min-w-[290px] text-[11px] font-black uppercase tracking-wider text-slate-700">
                     Item Pekerjaan
                   </th>
-                  {data.columns.map((col) => (
-                    <th
-                      key={col.id}
-                      className="sticky top-0 z-20 bg-slate-100 border-b-2 border-slate-300 px-3.5 py-2.5 text-right whitespace-nowrap min-w-[145px]"
-                    >
-                      <div className="font-black text-slate-900 text-xs">
-                        {col.namaCabang.replace(/^Cabang\s+/i, "")}
-                      </div>
-                      <div className="text-[10px] font-mono font-bold text-slate-500 mt-0.5">
-                        {col.kodeCabang}
-                      </div>
-                    </th>
-                  ))}
+                  {displayColumns.map((col) => {
+                    const namaCabangRingkas = col.cabang.namaCabang.replace(
+                      /^Cabang\s+/i,
+                      ""
+                    );
+                    if (col.tipe === "INDUK") {
+                      const wilCount = col.cabang.wilayahList?.length ?? 0;
+                      return (
+                        <th
+                          key={col.key}
+                          className="sticky top-0 z-20 bg-slate-100 border-b-2 border-slate-300 px-3.5 py-2.5 text-right whitespace-nowrap min-w-36.25"
+                        >
+                          <div className="flex items-center justify-end gap-1.5">
+                            <span className="font-black text-slate-900 text-xs">
+                              {namaCabangRingkas}
+                            </span>
+                            {!tampilkanWilayah && wilCount > 0 && (
+                              <span className="px-1.5 py-0.5 rounded bg-amber-600 text-white text-[9px] font-black">
+                                +{wilCount}
+                              </span>
+                            )}
+                          </div>
+                          <div className="text-[10px] font-mono font-bold text-slate-500 mt-0.5">
+                            {col.cabang.kodeCabang}
+                          </div>
+                        </th>
+                      );
+                    }
+
+                    return (
+                      <th
+                        key={col.key}
+                        className="sticky top-0 z-20 bg-slate-50 border-b-2 border-slate-300 px-3.5 py-2.5 text-right whitespace-nowrap min-w-[145px]"
+                      >
+                        <div
+                          style={{ color: "#EA580C" }}
+                          className="font-black text-[#EA580C] text-xs"
+                        >
+                          {col.wilayah.namaWilayah.replace(/^Wilayah\s+/i, "")}
+                        </div>
+                        <div className="text-[10px] font-semibold text-slate-500 mt-0.5">
+                          {namaCabangRingkas}
+                        </div>
+                      </th>
+                    );
+                  })}
                 </tr>
               </thead>
               <tbody>
@@ -576,13 +680,72 @@ export function TabelMatriksCabang({
                         </div>
                       </td>
 
-                      {/* Sel Harga per Cabang */}
-                      {data.columns.map((col) => {
-                        const sel = row.selByCabang[col.id];
+                      {/* Sel Harga per Cabang & Wilayah Bersebelahan */}
+                      {displayColumns.map((col) => {
+                        const sel = row.selByCabang[col.cabang.id];
+
+                        if (col.tipe === "WILAYAH") {
+                          const wil = cariHargaWilayahDiSel(sel, col.wilayah);
+                          if (!sel || !wil) {
+                            return (
+                              <td
+                                key={col.key}
+                                className="border-b border-slate-200 bg-slate-50 group-hover:bg-slate-100 px-3.5 py-3 text-right align-top whitespace-nowrap transition-colors"
+                              >
+                                <span className="text-slate-300 font-bold">—</span>
+                              </td>
+                            );
+                          }
+
+                          const persenSign =
+                            wil.selisihPersen > 0
+                              ? "+"
+                              : wil.selisihPersen < 0
+                                ? "-"
+                                : "";
+                          const persenText = `${persenSign}${Math.abs(wil.selisihPersen).toLocaleString("id-ID", { maximumFractionDigits: 1 })}%`;
+
+                          return (
+                            <td
+                              key={col.key}
+                              className="border-b border-slate-200 bg-slate-50 group-hover:bg-slate-100 px-3.5 py-3 text-right align-top whitespace-nowrap transition-colors"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  setSelectedIndukId(sel.hargaCabangId);
+                                  bukaRincianWilayah(wil.id);
+                                }}
+                                disabled={loadingWilayahId === wil.id}
+                                className="w-full text-right cursor-pointer group/cell disabled:opacity-60"
+                                title={`Klik untuk rincian ${col.wilayah.namaWilayah}`}
+                              >
+                                <div className="font-mono tabular-nums font-black text-slate-900 group-hover/cell:text-amber-700 text-xs">
+                                  {loadingWilayahId === wil.id
+                                    ? "Memuat..."
+                                    : formatRupiah(wil.harga)}
+                                </div>
+                                <div
+                                  className={cn(
+                                    "mt-0.5 text-[10px] font-mono font-bold",
+                                    wil.selisihPersen > 0
+                                      ? "text-[#990F14]"
+                                      : wil.selisihPersen < 0
+                                        ? "text-emerald-700"
+                                        : "text-slate-500"
+                                  )}
+                                >
+                                  {persenText}
+                                </div>
+                              </button>
+                            </td>
+                          );
+                        }
+
                         if (!sel) {
                           return (
                             <td
-                              key={col.id}
+                              key={col.key}
                               className="border-b border-slate-200 bg-white group-hover:bg-slate-50 px-3.5 py-3 text-right align-top whitespace-nowrap transition-colors"
                             >
                               <span className="text-slate-300 font-bold">—</span>
@@ -597,7 +760,7 @@ export function TabelMatriksCabang({
 
                         return (
                           <td
-                            key={col.id}
+                            key={col.key}
                             className={cn(
                               "border-b border-slate-200 bg-white group-hover:bg-slate-50 px-3.5 py-3 text-right align-top whitespace-nowrap transition-colors",
                               isMin && "border-l-4 border-l-emerald-600",
@@ -629,7 +792,7 @@ export function TabelMatriksCabang({
                                 </span>
                               </div>
 
-                              {sel.jumlahWilayah > 0 && (
+                              {!tampilkanWilayah && sel.jumlahWilayah > 0 && (
                                 <span
                                   role="button"
                                   tabIndex={0}
@@ -772,7 +935,40 @@ export function TabelMatriksCabang({
                 />
               </div>
 
-              <div className="px-5 py-3 bg-white border-t-2 border-slate-200 flex items-center justify-end">
+              <div className="px-5 py-3 bg-white border-t-2 border-slate-200 flex flex-wrap items-center justify-between gap-2">
+                <div className="flex items-center gap-2 flex-wrap">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      setRiwayatModal({
+                        entitas:
+                          detail.cakupanHarga === "KHUSUS_WILAYAH"
+                            ? "HARGA_WILAYAH"
+                            : "HARGA_CABANG",
+                        targetId: detail.id,
+                        judul:
+                          detail.cakupanHarga === "KHUSUS_WILAYAH"
+                            ? `${detail.item.namaItem} · Wilayah ${detail.namaWilayah ?? ""}`
+                            : `${detail.item.namaItem} · ${detail.item.namaCabang}`,
+                      })
+                    }
+                    className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border-2 border-slate-700 bg-white text-slate-800 hover:bg-slate-800 hover:text-white text-xs font-bold transition-colors cursor-pointer"
+                  >
+                    <History className="w-3.5 h-3.5" />
+                    <span>Riwayat Harga</span>
+                  </button>
+                  {!readonly && detail.cakupanHarga === "INDUK_CABANG" && (
+                    <button
+                      type="button"
+                      disabled={pendingToggle}
+                      onClick={() => toggleNonaktifkanHarga(detail)}
+                      className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border-2 border-[#ED1C24] bg-white text-[#ED1C24] hover:bg-[#ED1C24] hover:text-white text-xs font-bold transition-colors cursor-pointer disabled:opacity-50"
+                    >
+                      <Power className="w-3.5 h-3.5" />
+                      <span>Nonaktifkan Harga</span>
+                    </button>
+                  )}
+                </div>
                 <button
                   type="button"
                   onClick={tutupModalDetail}
@@ -785,6 +981,14 @@ export function TabelMatriksCabang({
           </div>,
           document.body
         )}
+
+      <ModalRiwayatHarga
+        open={Boolean(riwayatModal)}
+        entitas={riwayatModal?.entitas ?? "HARGA_CABANG"}
+        targetId={riwayatModal?.targetId ?? null}
+        judulFallback={riwayatModal?.judul}
+        onClose={() => setRiwayatModal(null)}
+      />
     </div>
   );
 }

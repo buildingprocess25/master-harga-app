@@ -1,18 +1,33 @@
 /**
  * Helper murni (tanpa koneksi database) untuk menyusun Tabel Matriks
- * Perbandingan Harga Lintas Cabang (baris = Item Pekerjaan, kolom = Cabang)
+ * Perbandingan Harga Lintas Cabang & Wilayah (baris = Item Pekerjaan,
+ * kolom = Induk Cabang berdampingan dengan Wilayahnya dalam 1 baris header)
  * beserta ekspor CSV siap buka di Microsoft Excel.
  */
+
+export interface WilayahKolom {
+  wilayahCabangId: string;
+  kodeWilayah: string;
+  namaWilayah: string;
+  cabangId: string;
+  namaCabang: string;
+}
 
 export interface CabangKolom {
   id: string;
   kodeCabang: string;
   namaCabang: string;
   regional: string;
+  wilayahList?: WilayahKolom[];
 }
+
+export type KolomTampilanMatriks =
+  | { tipe: "INDUK"; key: string; cabang: CabangKolom }
+  | { tipe: "WILAYAH"; key: string; cabang: CabangKolom; wilayah: WilayahKolom };
 
 export interface WilayahRingkasSel {
   id: string;
+  wilayahCabangId?: string;
   namaWilayah: string;
   kodeWilayah: string;
   harga: number;
@@ -80,8 +95,41 @@ export interface MatriksPerbandinganData {
 }
 
 /**
+ * Menyusun urutan kolom matriks 1-baris: setiap Induk Cabang langsung diikuti
+ * oleh kolom-kolom Wilayah aktif miliknya secara bersebelahan.
+ */
+export function bangunKolomTampilanMatriks(
+  columns: CabangKolom[],
+  tampilkanWilayah = true
+): KolomTampilanMatriks[] {
+  const result: KolomTampilanMatriks[] = [];
+  for (const cabang of columns) {
+    result.push({
+      tipe: "INDUK",
+      key: `induk:${cabang.id}`,
+      cabang,
+    });
+    if (tampilkanWilayah && cabang.wilayahList && cabang.wilayahList.length > 0) {
+      const sortedWil = [...cabang.wilayahList].sort((a, b) =>
+        a.namaWilayah.localeCompare(b.namaWilayah, "id-ID")
+      );
+      for (const wilayah of sortedWil) {
+        result.push({
+          tipe: "WILAYAH",
+          key: `wilayah:${wilayah.wilayahCabangId || wilayah.kodeWilayah}`,
+          cabang,
+          wilayah,
+        });
+      }
+    }
+  }
+  return result;
+}
+
+/**
  * Mengubah daftar item master + daftar cabang + slot harga aktif per cabang
- * menjadi matriks pivot 2 dimensi lengkap dengan ringkasan disparitas min/maks.
+ * menjadi matriks pivot 2 dimensi lengkap dengan ringkasan disparitas min/maks
+ * dan daftar wilayah aktif per cabang.
  */
 export function bangunMatriksPerbandingan({
   items,
@@ -94,10 +142,14 @@ export function bangunMatriksPerbandingan({
   slots: InputSlotMatriks[];
   includeMargin?: boolean;
 }): MatriksPerbandinganData {
-  const sortedColumns = [...columns].sort((a, b) =>
+  const sortedBaseColumns = [...columns].sort((a, b) =>
     a.namaCabang.localeCompare(b.namaCabang, "id-ID")
   );
-  const validCabangIds = new Set(sortedColumns.map((c) => c.id));
+  const validCabangIds = new Set(sortedBaseColumns.map((c) => c.id));
+
+  // Kumpulkan wilayah dari slots sebagai fallback bila caller tidak mengisi col.wilayahList
+  const wilayahByCabangFromSlots = new Map<string, Map<string, WilayahKolom>>();
+  const cabangNameMap = new Map(sortedBaseColumns.map((c) => [c.id, c.namaCabang]));
 
   const slotsByItem = new Map<string, InputSlotMatriks[]>();
   for (const s of slots) {
@@ -108,7 +160,39 @@ export function bangunMatriksPerbandingan({
     } else {
       slotsByItem.set(s.masterItemId, [s]);
     }
+
+    if (s.wilayahList.length > 0) {
+      let mapCab = wilayahByCabangFromSlots.get(s.cabangId);
+      if (!mapCab) {
+        mapCab = new Map();
+        wilayahByCabangFromSlots.set(s.cabangId, mapCab);
+      }
+      for (const w of s.wilayahList) {
+        const wKey = w.wilayahCabangId || w.kodeWilayah;
+        if (!mapCab.has(wKey)) {
+          mapCab.set(wKey, {
+            wilayahCabangId: wKey,
+            kodeWilayah: w.kodeWilayah,
+            namaWilayah: w.namaWilayah,
+            cabangId: s.cabangId,
+            namaCabang: cabangNameMap.get(s.cabangId) ?? "",
+          });
+        }
+      }
+    }
   }
+
+  const sortedColumns: CabangKolom[] = sortedBaseColumns.map((col) => {
+    const rawWilayah =
+      col.wilayahList ?? Array.from(wilayahByCabangFromSlots.get(col.id)?.values() ?? []);
+    const sortedWilayah = [...rawWilayah].sort((a, b) =>
+      a.namaWilayah.localeCompare(b.namaWilayah, "id-ID")
+    );
+    return {
+      ...col,
+      wilayahList: sortedWilayah,
+    };
+  });
 
   const rows: BarisMatriksItem[] = items.map((item) => {
     const itemSlots = slotsByItem.get(item.id) ?? [];
@@ -199,21 +283,38 @@ function escapeCsvSel(v: string | number | null | undefined): string {
   return /[";\r\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s;
 }
 
+/** Mencocokkan entri wilayah pada sebuah sel berdasarkan ID atau kode wilayah. */
+export function cariHargaWilayahDiSel(
+  sel: SelMatriksCabang | undefined,
+  wilayah: WilayahKolom
+): WilayahRingkasSel | undefined {
+  if (!sel) return undefined;
+  return sel.wilayahList.find(
+    (w) =>
+      (w.wilayahCabangId && w.wilayahCabangId === wilayah.wilayahCabangId) ||
+      w.kodeWilayah === wilayah.kodeWilayah
+  );
+}
+
 /**
  * Menyusun berkas CSV UTF-8 BOM berpemisah titik koma (`;`) untuk format
- * matriks pivot lintas cabang tanpa mengekspor kolom margin.
+ * matriks pivot lintas cabang & wilayah tanpa mengekspor kolom margin.
  */
 export function bangunCsvMatriks({
   columns,
   rows,
+  tampilkanWilayah = true,
   terpotong = false,
   batasEkspor = 2000,
 }: {
   columns: CabangKolom[];
   rows: BarisMatriksItem[];
+  tampilkanWilayah?: boolean;
   terpotong?: boolean;
   batasEkspor?: number;
 }): string {
+  const displayCols = bangunKolomTampilanMatriks(columns, tampilkanWilayah);
+
   const header = [
     "No",
     "Kode Item",
@@ -221,7 +322,11 @@ export function bangunCsvMatriks({
     "Spesifikasi",
     "Kategori",
     "Satuan",
-    ...columns.map((c) => c.namaCabang),
+    ...displayCols.map((col) =>
+      col.tipe === "INDUK"
+        ? col.cabang.namaCabang
+        : `${col.cabang.namaCabang} - ${col.wilayah.namaWilayah}`
+    ),
     "Terendah (Rp)",
     "Tertinggi (Rp)",
     "Selisih (%)",
@@ -234,9 +339,13 @@ export function bangunCsvMatriks({
     row.spesifikasi,
     row.kategori,
     row.satuan,
-    ...columns.map((col) => {
-      const sel = row.selByCabang[col.id];
-      return sel ? sel.harga : "";
+    ...displayCols.map((col) => {
+      const sel = row.selByCabang[col.cabang.id];
+      if (col.tipe === "INDUK") {
+        return sel ? sel.harga : "";
+      }
+      const wil = cariHargaWilayahDiSel(sel, col.wilayah);
+      return wil ? wil.harga : "";
     }),
     row.minHarga ?? "",
     row.maksHarga ?? "",

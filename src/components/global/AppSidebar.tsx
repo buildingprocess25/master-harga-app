@@ -146,11 +146,6 @@ export function AppSidebar({
                 icon: Tag,
               },
               {
-                label: "Matriks Harga Cabang",
-                href: "/sb-specialist/master-harga/matriks",
-                icon: Table2,
-              },
-              {
                 label: "Master Koefisien",
                 href: "/sb-specialist/master-koefisien",
                 icon: BookOpen,
@@ -185,14 +180,9 @@ export function AppSidebar({
                 icon: Ban,
               },
               {
-                label: "Katalog Master Harga",
+                label: "Master Harga",
                 href: "/regional-manager/katalog-harga",
                 icon: Tag,
-              },
-              {
-                label: "Matriks Harga Cabang",
-                href: "/regional-manager/katalog-harga/matriks",
-                icon: Table2,
               },
             ],
           },
