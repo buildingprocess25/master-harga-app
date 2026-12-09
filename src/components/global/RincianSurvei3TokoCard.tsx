@@ -220,6 +220,7 @@ export function RincianSurvei3TokoCard({
     newUploadedItems: UploadedLampiranItem[]
   ) => {
     if (!onChangeToko || newUploadedItems.length === 0) return;
+
     const normalizedItems: LampiranItemInput[] = newUploadedItems.map((item) => ({
       id: item.id,
       tipe: item.tipe || "NOTA_PEMBELIAN",
