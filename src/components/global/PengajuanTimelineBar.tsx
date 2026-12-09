@@ -81,7 +81,7 @@ export function PengajuanTimelineBar({
       {
         id: "step-2",
         label: "Review",
-        role: "S&B Controller Spesialist",
+        role: "S&B Controller Specialist",
         state: isDone
           ? "completed"
           : [
@@ -144,7 +144,7 @@ export function PengajuanTimelineBar({
       {
         id: "step-5",
         label: "Review",
-        role: "S&B Controller Spesialist",
+        role: "S&B Controller Specialist",
         state: isDone
           ? "completed"
           : [
@@ -267,7 +267,7 @@ export function PengajuanTimelineBar({
       {/* 1. Header Bar Timeline */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b-2 border-slate-100 pb-3">
         <div className="flex items-center gap-3">
-          <div className="w-8 h-8 rounded-xl bg-blue-50 border-2 border-blue-200 flex items-center justify-center shrink-0">
+          <div className="w-8 h-8 rounded-xl bg-slate-100 border-2 border-slate-300 flex items-center justify-center shrink-0">
             {flowIcon}
           </div>
           <div>
@@ -290,25 +290,14 @@ export function PengajuanTimelineBar({
           ) : activeStep ? (
             <span
               className={cn(
-                "inline-flex items-center gap-2 text-xs font-bold px-3 py-1 rounded-full border-2 shadow-xs",
+                "inline-flex items-center gap-2 text-xs font-bold px-3 py-1 rounded-full border-2 shadow-xs text-white",
                 activeStep.state === "revision"
-                  ? "text-amber-900 bg-amber-50 border-amber-300"
-                  : "text-[#005BAC] bg-blue-50 border-blue-200"
+                  ? "bg-amber-600 border-amber-700"
+                  : "bg-[#005BAC] border-[#004585]"
               )}
             >
               <span className="relative flex h-2 w-2">
-                <span
-                  className={cn(
-                    "hidden",
-                    activeStep.state === "revision" ? "bg-amber-500" : "bg-[#005BAC]"
-                  )}
-                />
-                <span
-                  className={cn(
-                    "relative inline-flex rounded-full h-2 w-2",
-                    activeStep.state === "revision" ? "bg-amber-600" : "bg-[#005BAC]"
-                  )}
-                />
+                <span className="relative inline-flex rounded-full h-2 w-2 bg-white" />
               </span>
               <span>
                 {activeStep.state === "revision" ? "Perlu Revisi: " : "Saat ini: "}
@@ -426,12 +415,12 @@ export function PengajuanTimelineBar({
       {(isRevisiBC || isReject || item.catatanReviewTerakhir) && (
         <div
           className={cn(
-            "p-3 rounded-lg border-2 text-xs flex items-start gap-2.5 font-medium leading-relaxed",
+            "p-3 rounded-lg border-2 text-xs flex items-start gap-2.5 font-medium leading-relaxed bg-white text-slate-900",
             isRevisiBC
-              ? "bg-amber-50 border-amber-300 text-amber-900"
+              ? "border-amber-500"
               : isReject
-              ? "bg-red-50 border-red-300 text-red-900"
-              : "bg-slate-50 border-slate-300 text-slate-800"
+              ? "border-[#ED1C24]"
+              : "border-slate-300"
           )}
         >
           <AlertTriangle

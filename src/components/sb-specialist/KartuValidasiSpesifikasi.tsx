@@ -10,9 +10,9 @@ import { cn } from "@/lib/utils";
 type Mode = "VALID" | "REVISI" | "TOLAK";
 
 const OPSI: { mode: Mode; label: string; icon: typeof CheckCircle2; aktif: string }[] = [
-  { mode: "VALID", label: "Spesifikasi valid", icon: CheckCircle2, aktif: "bg-[#E7F6F0] text-[#085438] ring-2 ring-[#0F8A5F]" },
-  { mode: "REVISI", label: "Kembalikan ke BM", icon: RotateCcw, aktif: "bg-[#FFF8DB] text-[#6E4B00] ring-2 ring-[#D99B00]" },
-  { mode: "TOLAK", label: "Tolak pengajuan", icon: XCircle, aktif: "bg-[#FDECEE] text-[#990F14] ring-2 ring-[#D91920]" },
+  { mode: "VALID", label: "Spesifikasi valid", icon: CheckCircle2, aktif: "bg-[#0F8A5F] text-white ring-2 ring-[#0A6646]" },
+  { mode: "REVISI", label: "Kembalikan ke BM", icon: RotateCcw, aktif: "bg-amber-600 text-white ring-2 ring-amber-700" },
+  { mode: "TOLAK", label: "Tolak pengajuan", icon: XCircle, aktif: "bg-[#ED1C24] text-white ring-2 ring-red-700" },
 ];
 
 /**
@@ -101,7 +101,7 @@ export function KartuValidasiSpesifikasi({
               }}
               className={cn(
                 "flex items-center justify-center gap-2 py-2.5 px-3 rounded-lg text-xs transition-colors cursor-pointer",
-                dipilih ? `${o.aktif} font-bold` : "text-slate-600 hover:bg-slate-200/70 font-medium"
+                dipilih ? `${o.aktif} font-bold` : "text-slate-600 hover:bg-slate-200 font-medium"
               )}
             >
               <Icon className="w-4 h-4" />
@@ -112,7 +112,7 @@ export function KartuValidasiSpesifikasi({
       </div>
 
       {mode === "VALID" ? (
-        <p className="text-xs text-[#085438] bg-[#E7F6F0] border border-[#B2DFCC] rounded-lg px-3 py-2">
+        <p className="text-xs text-slate-900 bg-white border-2 border-emerald-600 rounded-lg px-3 py-2 font-medium">
           {valid
             ? "Spesifikasi sudah dinyatakan valid. Lanjutkan penyusunan resep AHSP di bawah."
             : "Lanjutkan ke penyusunan resep AHSP. Status tiket berubah saat resep diterbitkan ke survei."}

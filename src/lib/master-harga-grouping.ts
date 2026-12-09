@@ -1,3 +1,5 @@
+import type { RingkasanRiwayatHarga } from "@/lib/riwayat-harga-util";
+
 /**
  * Helper murni (tanpa koneksi DB) untuk agregasi ringkasan item dan pengelompokan
  * harga cabang/divisi/wilayah pada katalog S&B Specialist skala nasional.
@@ -26,6 +28,7 @@ export interface WilayahHargaItem {
   selisihPersen: number;
   berlakuSejak: string;
   nomorTiket: string | null;
+  riwayatHarga?: RingkasanRiwayatHarga | null;
 }
 
 export interface SlotHargaCabangSnb {
@@ -41,6 +44,7 @@ export interface SlotHargaCabangSnb {
   marginPersen: number;
   berlakuSejak: string;
   nomorTiket: string | null;
+  riwayatHarga?: RingkasanRiwayatHarga | null;
   wilayahList: WilayahHargaItem[];
 }
 

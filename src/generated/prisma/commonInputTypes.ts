@@ -348,6 +348,23 @@ export type EnumStatusVoteKontraktorWithAggregatesFilter<$PrismaModel = never> =
   _max?: Prisma.NestedEnumStatusVoteKontraktorFilter<$PrismaModel>
 }
 
+export type EnumEntitasRiwayatHargaFilter<$PrismaModel = never> = {
+  equals?: $Enums.EntitasRiwayatHarga | Prisma.EnumEntitasRiwayatHargaFieldRefInput<$PrismaModel>
+  in?: $Enums.EntitasRiwayatHarga[] | Prisma.ListEnumEntitasRiwayatHargaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EntitasRiwayatHarga[] | Prisma.ListEnumEntitasRiwayatHargaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEntitasRiwayatHargaFilter<$PrismaModel> | $Enums.EntitasRiwayatHarga
+}
+
+export type EnumEntitasRiwayatHargaWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EntitasRiwayatHarga | Prisma.EnumEntitasRiwayatHargaFieldRefInput<$PrismaModel>
+  in?: $Enums.EntitasRiwayatHarga[] | Prisma.ListEnumEntitasRiwayatHargaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EntitasRiwayatHarga[] | Prisma.ListEnumEntitasRiwayatHargaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEntitasRiwayatHargaWithAggregatesFilter<$PrismaModel> | $Enums.EntitasRiwayatHarga
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEntitasRiwayatHargaFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEntitasRiwayatHargaFilter<$PrismaModel>
+}
+
 export type NestedStringFilter<$PrismaModel = never> = {
   equals?: string | Prisma.StringFieldRefInput<$PrismaModel>
   in?: string[] | Prisma.ListStringFieldRefInput<$PrismaModel>
@@ -693,6 +710,23 @@ export type NestedEnumStatusVoteKontraktorWithAggregatesFilter<$PrismaModel = ne
   _count?: Prisma.NestedIntFilter<$PrismaModel>
   _min?: Prisma.NestedEnumStatusVoteKontraktorFilter<$PrismaModel>
   _max?: Prisma.NestedEnumStatusVoteKontraktorFilter<$PrismaModel>
+}
+
+export type NestedEnumEntitasRiwayatHargaFilter<$PrismaModel = never> = {
+  equals?: $Enums.EntitasRiwayatHarga | Prisma.EnumEntitasRiwayatHargaFieldRefInput<$PrismaModel>
+  in?: $Enums.EntitasRiwayatHarga[] | Prisma.ListEnumEntitasRiwayatHargaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EntitasRiwayatHarga[] | Prisma.ListEnumEntitasRiwayatHargaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEntitasRiwayatHargaFilter<$PrismaModel> | $Enums.EntitasRiwayatHarga
+}
+
+export type NestedEnumEntitasRiwayatHargaWithAggregatesFilter<$PrismaModel = never> = {
+  equals?: $Enums.EntitasRiwayatHarga | Prisma.EnumEntitasRiwayatHargaFieldRefInput<$PrismaModel>
+  in?: $Enums.EntitasRiwayatHarga[] | Prisma.ListEnumEntitasRiwayatHargaFieldRefInput<$PrismaModel>
+  notIn?: $Enums.EntitasRiwayatHarga[] | Prisma.ListEnumEntitasRiwayatHargaFieldRefInput<$PrismaModel>
+  not?: Prisma.NestedEnumEntitasRiwayatHargaWithAggregatesFilter<$PrismaModel> | $Enums.EntitasRiwayatHarga
+  _count?: Prisma.NestedIntFilter<$PrismaModel>
+  _min?: Prisma.NestedEnumEntitasRiwayatHargaFilter<$PrismaModel>
+  _max?: Prisma.NestedEnumEntitasRiwayatHargaFilter<$PrismaModel>
 }
 
 

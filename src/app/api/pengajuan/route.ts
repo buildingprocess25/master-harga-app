@@ -774,6 +774,16 @@ export async function POST(request: NextRequest) {
               if (seenKoef.has(targetKoef.id)) continue;
               seenKoef.add(targetKoef.id);
 
+              const hargaAcuanCabang = await tx.masterHargaKoefisienCabang.findUnique({
+                where: {
+                  masterKoefisienId_cabangId: {
+                    masterKoefisienId: targetKoef.id,
+                    cabangId: resolvedCabangId,
+                  },
+                },
+                select: { hargaAcuan: true },
+              });
+
               await tx.rincianAhspPengajuan.create({
                 data: {
                   pengajuanHargaId: pengajuan.id,
@@ -782,7 +792,8 @@ export async function POST(request: NextRequest) {
                   kategoriKomponen: compKat,
                   satuan: compSatuan || targetKoef.satuan,
                   nilaiKoefisien: 0,
-                  hargaAcuanSatuan: targetKoef.hargaAcuanDefault ?? 0,
+                  hargaAcuanSatuan:
+                    hargaAcuanCabang?.hargaAcuan ?? targetKoef.hargaAcuanDefault ?? 0,
                   marginPersen: 8.0,
                   subtotal: 0,
                 },

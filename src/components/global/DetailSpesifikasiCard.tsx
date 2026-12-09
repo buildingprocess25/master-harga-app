@@ -24,22 +24,22 @@ export function DetailSpesifikasiCard({
   className = "",
   showPricingSummary = false,
 }: DetailSpesifikasiCardProps) {
-  // Mapping Warna Badge Divisi
+  // Mapping Warna Badge Divisi (100% Solid Bold)
   const getDivisiBadgeClass = (divisi?: string) => {
     const d = divisi?.toLowerCase() || "";
     if (d.includes("bld") || d.includes("building") || d.includes("sipil")) {
-      return "bg-blue-50 text-[#005BAC] border-blue-200";
+      return "bg-[#005BAC] text-white border-[#004585]";
     }
     if (d.includes("eng") || d.includes("engineering")) {
-      return "bg-orange-50 text-orange-700 border-orange-200";
+      return "bg-amber-600 text-white border-amber-700";
     }
     if (d.includes("mnt") || d.includes("maintenance")) {
-      return "bg-emerald-50 text-emerald-700 border-emerald-200";
+      return "bg-emerald-600 text-white border-emerald-700";
     }
     if (d.includes("dc") || d.includes("distribution")) {
-      return "bg-purple-50 text-purple-700 border-purple-200";
+      return "bg-purple-700 text-white border-purple-800";
     }
-    return "bg-slate-100 text-slate-700 border-slate-200";
+    return "bg-slate-700 text-white border-slate-800";
   };
 
   const isKhususWilayah = item.cakupanHarga === "KHUSUS_WILAYAH";

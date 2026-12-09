@@ -3,6 +3,11 @@ import prisma from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth/session";
 import { advanceTicketStatus } from "@/lib/services/state-machine";
 import { TX_OPTIONS } from "@/lib/services/transisi-tiket";
+import {
+  MAX_TOKO_SURVEI,
+  MIN_TOKO_SURVEI,
+  hitungRataRataTokoSurvei,
+} from "@/lib/wilayah-ahsp";
 
 interface StoreSurveyInput {
   noToko: number;
@@ -156,17 +161,33 @@ export async function POST(
       );
     }
 
-    // Validasi setiap komponen material harus memiliki minimal 3 toko dengan harga > 0
+    // Validasi setiap komponen material harus memiliki minimal 3 toko dan maksimal 10 toko dengan harga > 0
     for (const mat of processedMaterials) {
       const stores = mat.surveyToko || [];
-      const validStores = stores.filter(
-        (s) => s.namaToko?.trim() && Number(s.hargaSatuan) > 0
-      );
-      if (validStores.length < 3) {
+      if (stores.length > MAX_TOKO_SURVEI) {
         return NextResponse.json(
           {
             success: false,
-            message: `Komponen "${mat.label || mat.namaKomponen || "Material"}" harus memiliki 3 data survei toko fisik yang valid dan berharga > 0.`,
+            message: `Komponen "${mat.label || mat.namaKomponen || "Material"}" maksimal ${MAX_TOKO_SURVEI} toko survei per komponen.`,
+          },
+          { status: 400 }
+        );
+      }
+      const { validStores } = hitungRataRataTokoSurvei(stores);
+      if (validStores.length < MIN_TOKO_SURVEI) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: `Komponen "${mat.label || mat.namaKomponen || "Material"}" wajib memiliki minimal ${MIN_TOKO_SURVEI} data survei toko fisik yang valid dan berharga > 0.`,
+          },
+          { status: 400 }
+        );
+      }
+      if (validStores.length > MAX_TOKO_SURVEI) {
+        return NextResponse.json(
+          {
+            success: false,
+            message: `Komponen "${mat.label || mat.namaKomponen || "Material"}" maksimal ${MAX_TOKO_SURVEI} toko survei per komponen.`,
           },
           { status: 400 }
         );
@@ -178,16 +199,20 @@ export async function POST(
     // Simpan data survei ke dalam database secara transaksional
     const result = await prisma.$transaction(async (tx) => {
       let totalSurveiAvgSum = 0;
+      let firstMatAvg = 0;
+      let firstMatStoreCount = MIN_TOKO_SURVEI;
 
-      for (const mat of processedMaterials) {
+      for (let matIdx = 0; matIdx < processedMaterials.length; matIdx++) {
+        const mat = processedMaterials[matIdx];
         const stores = mat.surveyToko || [];
-        const h1 = Number(stores[0]?.hargaSatuan) || 0;
-        const h2 = Number(stores[1]?.hargaSatuan) || 0;
-        const h3 = Number(stores[2]?.hargaSatuan) || 0;
-        const avg = Math.round((h1 + h2 + h3) / 3);
+        const { validStores, rataRata: avg } = hitungRataRataTokoSurvei(stores);
         const koefVal = Number(mat.value || mat.koefisien) || 1.0;
         const subtotal = Math.round(avg * koefVal);
 
+        if (matIdx === 0) {
+          firstMatAvg = avg;
+          firstMatStoreCount = validStores.length;
+        }
         totalSurveiAvgSum += avg;
 
         let rincianId = mat.rincianAhspId || mat.id;
@@ -211,19 +236,6 @@ export async function POST(
                 subtotal,
               },
             });
-
-            // Isi hargaAcuanDefault otomatis hanya jika masih kosong agar survei cabang lain tidak menimpa acuan nasional
-            if (
-              existing.cakupanHarga !== "KHUSUS_WILAYAH" &&
-              rincianExists.masterKoefisien &&
-              rincianExists.masterKoefisien.hargaAcuanDefault === null &&
-              avg > 0
-            ) {
-              await tx.masterKoefisien.update({
-                where: { id: rincianExists.masterKoefisien.id },
-                data: { hargaAcuanDefault: avg },
-              });
-            }
           } else {
             rincianId = undefined;
           }
@@ -255,9 +267,9 @@ export async function POST(
           where: { rincianAhspId: rincianId },
         });
 
-        // Simpan 3 toko survei
-        for (let i = 0; i < 3; i++) {
-          const s = stores[i];
+        // Simpan seluruh toko survei valid (3 s.d. 10 toko)
+        for (let i = 0; i < validStores.length; i++) {
+          const s = validStores[i];
           if (!s) continue;
 
           const createdStore = await tx.surveiTokoItem.create({
@@ -305,21 +317,15 @@ export async function POST(
         }
       }
 
-      // Hitung rata-rata material keseluruhan untuk tiket
-      const firstMatAvg = Math.round(
-        (Number(processedMaterials[0]?.surveyToko?.[0]?.hargaSatuan || 0) +
-          Number(processedMaterials[0]?.surveyToko?.[1]?.hargaSatuan || 0) +
-          Number(processedMaterials[0]?.surveyToko?.[2]?.hargaSatuan || 0)) /
-          3
-      );
-
       // Update tiket status ke PENDING_BM_MGR
       const updatedTiket = await tx.pengajuanHarga.update({
         where: { id: existing.id },
         data: {
           status: "PENDING_BM_MGR",
           rataRataSurveiMaterial: firstMatAvg > 0 ? firstMatAvg : null,
-          catatanReview: catatan || `Hasil survei 3 toko fisik diajukan oleh ${user.fullName}`,
+          catatanReview:
+            catatan ||
+            `Hasil survei ${firstMatStoreCount} toko fisik diajukan oleh ${user.fullName}`,
         },
         include: {
           masterItem: true,
@@ -337,17 +343,17 @@ export async function POST(
           action: isRevisi ? "REVISE_SURVEI" : "SUBMIT_SURVEI",
           catatan:
             catatan ||
-            `Survei 3 toko selesai diinput untuk ${processedMaterials.length} komponen. Tiket diteruskan ke B&M Manager.`,
+            `Survei pasar (${firstMatStoreCount} toko) selesai diinput untuk ${processedMaterials.length} komponen. Tiket diteruskan ke B&M Manager.`,
         },
       });
 
-      return updatedTiket;
+      return { updatedTiket, storeCount: firstMatStoreCount };
     }, TX_OPTIONS);
 
     return NextResponse.json({
       success: true,
-      message: `Survei 3 toko fisik tiket #${result.nomorTiket} berhasil diajukan ke B&M Manager.`,
-      data: result,
+      message: `Survei ${result.storeCount} toko fisik tiket #${result.updatedTiket.nomorTiket} berhasil diajukan ke B&M Manager.`,
+      data: result.updatedTiket,
     });
   } catch (error: any) {
     console.error("POST Submit Survey Error:", error);

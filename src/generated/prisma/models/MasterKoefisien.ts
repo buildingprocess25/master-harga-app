@@ -270,6 +270,8 @@ export type MasterKoefisienWhereInput = {
   updatedAt?: Prisma.DateTimeFilter<"MasterKoefisien"> | Date | string
   divisi?: Prisma.XOR<Prisma.DivisiScalarRelationFilter, Prisma.DivisiWhereInput>
   rincianAHSP?: Prisma.RincianAhspPengajuanListRelationFilter
+  hargaPerCabang?: Prisma.MasterHargaKoefisienCabangListRelationFilter
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaListRelationFilter
 }
 
 export type MasterKoefisienOrderByWithRelationInput = {
@@ -286,6 +288,8 @@ export type MasterKoefisienOrderByWithRelationInput = {
   updatedAt?: Prisma.SortOrder
   divisi?: Prisma.DivisiOrderByWithRelationInput
   rincianAHSP?: Prisma.RincianAhspPengajuanOrderByRelationAggregateInput
+  hargaPerCabang?: Prisma.MasterHargaKoefisienCabangOrderByRelationAggregateInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaOrderByRelationAggregateInput
 }
 
 export type MasterKoefisienWhereUniqueInput = Prisma.AtLeast<{
@@ -305,6 +309,8 @@ export type MasterKoefisienWhereUniqueInput = Prisma.AtLeast<{
   updatedAt?: Prisma.DateTimeFilter<"MasterKoefisien"> | Date | string
   divisi?: Prisma.XOR<Prisma.DivisiScalarRelationFilter, Prisma.DivisiWhereInput>
   rincianAHSP?: Prisma.RincianAhspPengajuanListRelationFilter
+  hargaPerCabang?: Prisma.MasterHargaKoefisienCabangListRelationFilter
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaListRelationFilter
 }, "id">
 
 export type MasterKoefisienOrderByWithAggregationInput = {
@@ -356,6 +362,8 @@ export type MasterKoefisienCreateInput = {
   updatedAt?: Date | string
   divisi: Prisma.DivisiCreateNestedOneWithoutMasterKoefisiensInput
   rincianAHSP?: Prisma.RincianAhspPengajuanCreateNestedManyWithoutMasterKoefisienInput
+  hargaPerCabang?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutMasterKoefisienInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutMasterKoefisienInput
 }
 
 export type MasterKoefisienUncheckedCreateInput = {
@@ -371,6 +379,8 @@ export type MasterKoefisienUncheckedCreateInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   rincianAHSP?: Prisma.RincianAhspPengajuanUncheckedCreateNestedManyWithoutMasterKoefisienInput
+  hargaPerCabang?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutMasterKoefisienInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutMasterKoefisienInput
 }
 
 export type MasterKoefisienUpdateInput = {
@@ -386,6 +396,8 @@ export type MasterKoefisienUpdateInput = {
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   divisi?: Prisma.DivisiUpdateOneRequiredWithoutMasterKoefisiensNestedInput
   rincianAHSP?: Prisma.RincianAhspPengajuanUpdateManyWithoutMasterKoefisienNestedInput
+  hargaPerCabang?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutMasterKoefisienNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutMasterKoefisienNestedInput
 }
 
 export type MasterKoefisienUncheckedUpdateInput = {
@@ -401,6 +413,8 @@ export type MasterKoefisienUncheckedUpdateInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rincianAHSP?: Prisma.RincianAhspPengajuanUncheckedUpdateManyWithoutMasterKoefisienNestedInput
+  hargaPerCabang?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutMasterKoefisienNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutMasterKoefisienNestedInput
 }
 
 export type MasterKoefisienCreateManyInput = {
@@ -511,6 +525,11 @@ export type MasterKoefisienScalarRelationFilter = {
   isNot?: Prisma.MasterKoefisienWhereInput
 }
 
+export type MasterKoefisienNullableScalarRelationFilter = {
+  is?: Prisma.MasterKoefisienWhereInput | null
+  isNot?: Prisma.MasterKoefisienWhereInput | null
+}
+
 export type MasterKoefisienCreateNestedManyWithoutDivisiInput = {
   create?: Prisma.XOR<Prisma.MasterKoefisienCreateWithoutDivisiInput, Prisma.MasterKoefisienUncheckedCreateWithoutDivisiInput> | Prisma.MasterKoefisienCreateWithoutDivisiInput[] | Prisma.MasterKoefisienUncheckedCreateWithoutDivisiInput[]
   connectOrCreate?: Prisma.MasterKoefisienCreateOrConnectWithoutDivisiInput | Prisma.MasterKoefisienCreateOrConnectWithoutDivisiInput[]
@@ -583,6 +602,36 @@ export type MasterKoefisienUpdateOneRequiredWithoutRincianAHSPNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.MasterKoefisienUpdateToOneWithWhereWithoutRincianAHSPInput, Prisma.MasterKoefisienUpdateWithoutRincianAHSPInput>, Prisma.MasterKoefisienUncheckedUpdateWithoutRincianAHSPInput>
 }
 
+export type MasterKoefisienCreateNestedOneWithoutHargaPerCabangInput = {
+  create?: Prisma.XOR<Prisma.MasterKoefisienCreateWithoutHargaPerCabangInput, Prisma.MasterKoefisienUncheckedCreateWithoutHargaPerCabangInput>
+  connectOrCreate?: Prisma.MasterKoefisienCreateOrConnectWithoutHargaPerCabangInput
+  connect?: Prisma.MasterKoefisienWhereUniqueInput
+}
+
+export type MasterKoefisienUpdateOneRequiredWithoutHargaPerCabangNestedInput = {
+  create?: Prisma.XOR<Prisma.MasterKoefisienCreateWithoutHargaPerCabangInput, Prisma.MasterKoefisienUncheckedCreateWithoutHargaPerCabangInput>
+  connectOrCreate?: Prisma.MasterKoefisienCreateOrConnectWithoutHargaPerCabangInput
+  upsert?: Prisma.MasterKoefisienUpsertWithoutHargaPerCabangInput
+  connect?: Prisma.MasterKoefisienWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MasterKoefisienUpdateToOneWithWhereWithoutHargaPerCabangInput, Prisma.MasterKoefisienUpdateWithoutHargaPerCabangInput>, Prisma.MasterKoefisienUncheckedUpdateWithoutHargaPerCabangInput>
+}
+
+export type MasterKoefisienCreateNestedOneWithoutRiwayatHargaInput = {
+  create?: Prisma.XOR<Prisma.MasterKoefisienCreateWithoutRiwayatHargaInput, Prisma.MasterKoefisienUncheckedCreateWithoutRiwayatHargaInput>
+  connectOrCreate?: Prisma.MasterKoefisienCreateOrConnectWithoutRiwayatHargaInput
+  connect?: Prisma.MasterKoefisienWhereUniqueInput
+}
+
+export type MasterKoefisienUpdateOneWithoutRiwayatHargaNestedInput = {
+  create?: Prisma.XOR<Prisma.MasterKoefisienCreateWithoutRiwayatHargaInput, Prisma.MasterKoefisienUncheckedCreateWithoutRiwayatHargaInput>
+  connectOrCreate?: Prisma.MasterKoefisienCreateOrConnectWithoutRiwayatHargaInput
+  upsert?: Prisma.MasterKoefisienUpsertWithoutRiwayatHargaInput
+  disconnect?: Prisma.MasterKoefisienWhereInput | boolean
+  delete?: Prisma.MasterKoefisienWhereInput | boolean
+  connect?: Prisma.MasterKoefisienWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.MasterKoefisienUpdateToOneWithWhereWithoutRiwayatHargaInput, Prisma.MasterKoefisienUpdateWithoutRiwayatHargaInput>, Prisma.MasterKoefisienUncheckedUpdateWithoutRiwayatHargaInput>
+}
+
 export type MasterKoefisienCreateWithoutDivisiInput = {
   id?: string
   kategoriKomponen: string
@@ -595,6 +644,8 @@ export type MasterKoefisienCreateWithoutDivisiInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   rincianAHSP?: Prisma.RincianAhspPengajuanCreateNestedManyWithoutMasterKoefisienInput
+  hargaPerCabang?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutMasterKoefisienInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutMasterKoefisienInput
 }
 
 export type MasterKoefisienUncheckedCreateWithoutDivisiInput = {
@@ -609,6 +660,8 @@ export type MasterKoefisienUncheckedCreateWithoutDivisiInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   rincianAHSP?: Prisma.RincianAhspPengajuanUncheckedCreateNestedManyWithoutMasterKoefisienInput
+  hargaPerCabang?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutMasterKoefisienInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutMasterKoefisienInput
 }
 
 export type MasterKoefisienCreateOrConnectWithoutDivisiInput = {
@@ -666,6 +719,8 @@ export type MasterKoefisienCreateWithoutRincianAHSPInput = {
   createdAt?: Date | string
   updatedAt?: Date | string
   divisi: Prisma.DivisiCreateNestedOneWithoutMasterKoefisiensInput
+  hargaPerCabang?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutMasterKoefisienInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutMasterKoefisienInput
 }
 
 export type MasterKoefisienUncheckedCreateWithoutRincianAHSPInput = {
@@ -680,6 +735,8 @@ export type MasterKoefisienUncheckedCreateWithoutRincianAHSPInput = {
   isActive?: boolean
   createdAt?: Date | string
   updatedAt?: Date | string
+  hargaPerCabang?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutMasterKoefisienInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutMasterKoefisienInput
 }
 
 export type MasterKoefisienCreateOrConnectWithoutRincianAHSPInput = {
@@ -710,6 +767,8 @@ export type MasterKoefisienUpdateWithoutRincianAHSPInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   divisi?: Prisma.DivisiUpdateOneRequiredWithoutMasterKoefisiensNestedInput
+  hargaPerCabang?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutMasterKoefisienNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutMasterKoefisienNestedInput
 }
 
 export type MasterKoefisienUncheckedUpdateWithoutRincianAHSPInput = {
@@ -724,6 +783,168 @@ export type MasterKoefisienUncheckedUpdateWithoutRincianAHSPInput = {
   isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  hargaPerCabang?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutMasterKoefisienNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutMasterKoefisienNestedInput
+}
+
+export type MasterKoefisienCreateWithoutHargaPerCabangInput = {
+  id?: string
+  kategoriKomponen: string
+  namaKomponen: string
+  satuan: string
+  nilaiKoefisienDefault: runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaAcuanDefault?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  wajibSurveiToko?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  divisi: Prisma.DivisiCreateNestedOneWithoutMasterKoefisiensInput
+  rincianAHSP?: Prisma.RincianAhspPengajuanCreateNestedManyWithoutMasterKoefisienInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaCreateNestedManyWithoutMasterKoefisienInput
+}
+
+export type MasterKoefisienUncheckedCreateWithoutHargaPerCabangInput = {
+  id?: string
+  divisiId: string
+  kategoriKomponen: string
+  namaKomponen: string
+  satuan: string
+  nilaiKoefisienDefault: runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaAcuanDefault?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  wajibSurveiToko?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  rincianAHSP?: Prisma.RincianAhspPengajuanUncheckedCreateNestedManyWithoutMasterKoefisienInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedCreateNestedManyWithoutMasterKoefisienInput
+}
+
+export type MasterKoefisienCreateOrConnectWithoutHargaPerCabangInput = {
+  where: Prisma.MasterKoefisienWhereUniqueInput
+  create: Prisma.XOR<Prisma.MasterKoefisienCreateWithoutHargaPerCabangInput, Prisma.MasterKoefisienUncheckedCreateWithoutHargaPerCabangInput>
+}
+
+export type MasterKoefisienUpsertWithoutHargaPerCabangInput = {
+  update: Prisma.XOR<Prisma.MasterKoefisienUpdateWithoutHargaPerCabangInput, Prisma.MasterKoefisienUncheckedUpdateWithoutHargaPerCabangInput>
+  create: Prisma.XOR<Prisma.MasterKoefisienCreateWithoutHargaPerCabangInput, Prisma.MasterKoefisienUncheckedCreateWithoutHargaPerCabangInput>
+  where?: Prisma.MasterKoefisienWhereInput
+}
+
+export type MasterKoefisienUpdateToOneWithWhereWithoutHargaPerCabangInput = {
+  where?: Prisma.MasterKoefisienWhereInput
+  data: Prisma.XOR<Prisma.MasterKoefisienUpdateWithoutHargaPerCabangInput, Prisma.MasterKoefisienUncheckedUpdateWithoutHargaPerCabangInput>
+}
+
+export type MasterKoefisienUpdateWithoutHargaPerCabangInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kategoriKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  namaKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  satuan?: Prisma.StringFieldUpdateOperationsInput | string
+  nilaiKoefisienDefault?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaAcuanDefault?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  wajibSurveiToko?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisi?: Prisma.DivisiUpdateOneRequiredWithoutMasterKoefisiensNestedInput
+  rincianAHSP?: Prisma.RincianAhspPengajuanUpdateManyWithoutMasterKoefisienNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutMasterKoefisienNestedInput
+}
+
+export type MasterKoefisienUncheckedUpdateWithoutHargaPerCabangInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  divisiId?: Prisma.StringFieldUpdateOperationsInput | string
+  kategoriKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  namaKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  satuan?: Prisma.StringFieldUpdateOperationsInput | string
+  nilaiKoefisienDefault?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaAcuanDefault?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  wajibSurveiToko?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rincianAHSP?: Prisma.RincianAhspPengajuanUncheckedUpdateManyWithoutMasterKoefisienNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutMasterKoefisienNestedInput
+}
+
+export type MasterKoefisienCreateWithoutRiwayatHargaInput = {
+  id?: string
+  kategoriKomponen: string
+  namaKomponen: string
+  satuan: string
+  nilaiKoefisienDefault: runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaAcuanDefault?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  wajibSurveiToko?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  divisi: Prisma.DivisiCreateNestedOneWithoutMasterKoefisiensInput
+  rincianAHSP?: Prisma.RincianAhspPengajuanCreateNestedManyWithoutMasterKoefisienInput
+  hargaPerCabang?: Prisma.MasterHargaKoefisienCabangCreateNestedManyWithoutMasterKoefisienInput
+}
+
+export type MasterKoefisienUncheckedCreateWithoutRiwayatHargaInput = {
+  id?: string
+  divisiId: string
+  kategoriKomponen: string
+  namaKomponen: string
+  satuan: string
+  nilaiKoefisienDefault: runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaAcuanDefault?: runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  wajibSurveiToko?: boolean
+  isActive?: boolean
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  rincianAHSP?: Prisma.RincianAhspPengajuanUncheckedCreateNestedManyWithoutMasterKoefisienInput
+  hargaPerCabang?: Prisma.MasterHargaKoefisienCabangUncheckedCreateNestedManyWithoutMasterKoefisienInput
+}
+
+export type MasterKoefisienCreateOrConnectWithoutRiwayatHargaInput = {
+  where: Prisma.MasterKoefisienWhereUniqueInput
+  create: Prisma.XOR<Prisma.MasterKoefisienCreateWithoutRiwayatHargaInput, Prisma.MasterKoefisienUncheckedCreateWithoutRiwayatHargaInput>
+}
+
+export type MasterKoefisienUpsertWithoutRiwayatHargaInput = {
+  update: Prisma.XOR<Prisma.MasterKoefisienUpdateWithoutRiwayatHargaInput, Prisma.MasterKoefisienUncheckedUpdateWithoutRiwayatHargaInput>
+  create: Prisma.XOR<Prisma.MasterKoefisienCreateWithoutRiwayatHargaInput, Prisma.MasterKoefisienUncheckedCreateWithoutRiwayatHargaInput>
+  where?: Prisma.MasterKoefisienWhereInput
+}
+
+export type MasterKoefisienUpdateToOneWithWhereWithoutRiwayatHargaInput = {
+  where?: Prisma.MasterKoefisienWhereInput
+  data: Prisma.XOR<Prisma.MasterKoefisienUpdateWithoutRiwayatHargaInput, Prisma.MasterKoefisienUncheckedUpdateWithoutRiwayatHargaInput>
+}
+
+export type MasterKoefisienUpdateWithoutRiwayatHargaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  kategoriKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  namaKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  satuan?: Prisma.StringFieldUpdateOperationsInput | string
+  nilaiKoefisienDefault?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaAcuanDefault?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  wajibSurveiToko?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  divisi?: Prisma.DivisiUpdateOneRequiredWithoutMasterKoefisiensNestedInput
+  rincianAHSP?: Prisma.RincianAhspPengajuanUpdateManyWithoutMasterKoefisienNestedInput
+  hargaPerCabang?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutMasterKoefisienNestedInput
+}
+
+export type MasterKoefisienUncheckedUpdateWithoutRiwayatHargaInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  divisiId?: Prisma.StringFieldUpdateOperationsInput | string
+  kategoriKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  namaKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  satuan?: Prisma.StringFieldUpdateOperationsInput | string
+  nilaiKoefisienDefault?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
+  hargaAcuanDefault?: Prisma.NullableDecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string | null
+  wajibSurveiToko?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  isActive?: Prisma.BoolFieldUpdateOperationsInput | boolean
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  rincianAHSP?: Prisma.RincianAhspPengajuanUncheckedUpdateManyWithoutMasterKoefisienNestedInput
+  hargaPerCabang?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutMasterKoefisienNestedInput
 }
 
 export type MasterKoefisienCreateManyDivisiInput = {
@@ -751,6 +972,8 @@ export type MasterKoefisienUpdateWithoutDivisiInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rincianAHSP?: Prisma.RincianAhspPengajuanUpdateManyWithoutMasterKoefisienNestedInput
+  hargaPerCabang?: Prisma.MasterHargaKoefisienCabangUpdateManyWithoutMasterKoefisienNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUpdateManyWithoutMasterKoefisienNestedInput
 }
 
 export type MasterKoefisienUncheckedUpdateWithoutDivisiInput = {
@@ -765,6 +988,8 @@ export type MasterKoefisienUncheckedUpdateWithoutDivisiInput = {
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   rincianAHSP?: Prisma.RincianAhspPengajuanUncheckedUpdateManyWithoutMasterKoefisienNestedInput
+  hargaPerCabang?: Prisma.MasterHargaKoefisienCabangUncheckedUpdateManyWithoutMasterKoefisienNestedInput
+  riwayatHarga?: Prisma.RiwayatPerubahanHargaUncheckedUpdateManyWithoutMasterKoefisienNestedInput
 }
 
 export type MasterKoefisienUncheckedUpdateManyWithoutDivisiInput = {
@@ -787,10 +1012,14 @@ export type MasterKoefisienUncheckedUpdateManyWithoutDivisiInput = {
 
 export type MasterKoefisienCountOutputType = {
   rincianAHSP: number
+  hargaPerCabang: number
+  riwayatHarga: number
 }
 
 export type MasterKoefisienCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   rincianAHSP?: boolean | MasterKoefisienCountOutputTypeCountRincianAHSPArgs
+  hargaPerCabang?: boolean | MasterKoefisienCountOutputTypeCountHargaPerCabangArgs
+  riwayatHarga?: boolean | MasterKoefisienCountOutputTypeCountRiwayatHargaArgs
 }
 
 /**
@@ -810,6 +1039,20 @@ export type MasterKoefisienCountOutputTypeCountRincianAHSPArgs<ExtArgs extends r
   where?: Prisma.RincianAhspPengajuanWhereInput
 }
 
+/**
+ * MasterKoefisienCountOutputType without action
+ */
+export type MasterKoefisienCountOutputTypeCountHargaPerCabangArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.MasterHargaKoefisienCabangWhereInput
+}
+
+/**
+ * MasterKoefisienCountOutputType without action
+ */
+export type MasterKoefisienCountOutputTypeCountRiwayatHargaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RiwayatPerubahanHargaWhereInput
+}
+
 
 export type MasterKoefisienSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -825,6 +1068,8 @@ export type MasterKoefisienSelect<ExtArgs extends runtime.Types.Extensions.Inter
   updatedAt?: boolean
   divisi?: boolean | Prisma.DivisiDefaultArgs<ExtArgs>
   rincianAHSP?: boolean | Prisma.MasterKoefisien$rincianAHSPArgs<ExtArgs>
+  hargaPerCabang?: boolean | Prisma.MasterKoefisien$hargaPerCabangArgs<ExtArgs>
+  riwayatHarga?: boolean | Prisma.MasterKoefisien$riwayatHargaArgs<ExtArgs>
   _count?: boolean | Prisma.MasterKoefisienCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["masterKoefisien"]>
 
@@ -876,6 +1121,8 @@ export type MasterKoefisienOmit<ExtArgs extends runtime.Types.Extensions.Interna
 export type MasterKoefisienInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   divisi?: boolean | Prisma.DivisiDefaultArgs<ExtArgs>
   rincianAHSP?: boolean | Prisma.MasterKoefisien$rincianAHSPArgs<ExtArgs>
+  hargaPerCabang?: boolean | Prisma.MasterKoefisien$hargaPerCabangArgs<ExtArgs>
+  riwayatHarga?: boolean | Prisma.MasterKoefisien$riwayatHargaArgs<ExtArgs>
   _count?: boolean | Prisma.MasterKoefisienCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type MasterKoefisienIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -890,6 +1137,8 @@ export type $MasterKoefisienPayload<ExtArgs extends runtime.Types.Extensions.Int
   objects: {
     divisi: Prisma.$DivisiPayload<ExtArgs>
     rincianAHSP: Prisma.$RincianAhspPengajuanPayload<ExtArgs>[]
+    hargaPerCabang: Prisma.$MasterHargaKoefisienCabangPayload<ExtArgs>[]
+    riwayatHarga: Prisma.$RiwayatPerubahanHargaPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1299,6 +1548,8 @@ export interface Prisma__MasterKoefisienClient<T, Null = never, ExtArgs extends 
   readonly [Symbol.toStringTag]: "PrismaPromise"
   divisi<T extends Prisma.DivisiDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.DivisiDefaultArgs<ExtArgs>>): Prisma.Prisma__DivisiClient<runtime.Types.Result.GetResult<Prisma.$DivisiPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   rincianAHSP<T extends Prisma.MasterKoefisien$rincianAHSPArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MasterKoefisien$rincianAHSPArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RincianAhspPengajuanPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  hargaPerCabang<T extends Prisma.MasterKoefisien$hargaPerCabangArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MasterKoefisien$hargaPerCabangArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$MasterHargaKoefisienCabangPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  riwayatHarga<T extends Prisma.MasterKoefisien$riwayatHargaArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.MasterKoefisien$riwayatHargaArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RiwayatPerubahanHargaPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1761,6 +2012,54 @@ export type MasterKoefisien$rincianAHSPArgs<ExtArgs extends runtime.Types.Extens
   take?: number
   skip?: number
   distinct?: Prisma.RincianAhspPengajuanScalarFieldEnum | Prisma.RincianAhspPengajuanScalarFieldEnum[]
+}
+
+/**
+ * MasterKoefisien.hargaPerCabang
+ */
+export type MasterKoefisien$hargaPerCabangArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MasterHargaKoefisienCabang
+   */
+  select?: Prisma.MasterHargaKoefisienCabangSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MasterHargaKoefisienCabang
+   */
+  omit?: Prisma.MasterHargaKoefisienCabangOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MasterHargaKoefisienCabangInclude<ExtArgs> | null
+  where?: Prisma.MasterHargaKoefisienCabangWhereInput
+  orderBy?: Prisma.MasterHargaKoefisienCabangOrderByWithRelationInput | Prisma.MasterHargaKoefisienCabangOrderByWithRelationInput[]
+  cursor?: Prisma.MasterHargaKoefisienCabangWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.MasterHargaKoefisienCabangScalarFieldEnum | Prisma.MasterHargaKoefisienCabangScalarFieldEnum[]
+}
+
+/**
+ * MasterKoefisien.riwayatHarga
+ */
+export type MasterKoefisien$riwayatHargaArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the RiwayatPerubahanHarga
+   */
+  select?: Prisma.RiwayatPerubahanHargaSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the RiwayatPerubahanHarga
+   */
+  omit?: Prisma.RiwayatPerubahanHargaOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RiwayatPerubahanHargaInclude<ExtArgs> | null
+  where?: Prisma.RiwayatPerubahanHargaWhereInput
+  orderBy?: Prisma.RiwayatPerubahanHargaOrderByWithRelationInput | Prisma.RiwayatPerubahanHargaOrderByWithRelationInput[]
+  cursor?: Prisma.RiwayatPerubahanHargaWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RiwayatPerubahanHargaScalarFieldEnum | Prisma.RiwayatPerubahanHargaScalarFieldEnum[]
 }
 
 /**

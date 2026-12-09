@@ -24,6 +24,7 @@ import { PengajuanTimelineBar } from "@/components/global/PengajuanTimelineBar";
 import { DetailSpesifikasi } from "@/components/global/DetailSpesifikasi";
 import { RincianSurvei3TokoCard } from "@/components/global/RincianSurvei3TokoCard";
 import { RingkasanBiayaMaterial } from "@/components/global/RingkasanBiayaMaterial";
+import { StatusBadge } from "@/components/global/table/atoms/StatusBadge";
 import { TambahPengajuanModal } from "@/components/bm-manager/TambahPengajuanModal";
 import { ModalPengajuanHargaWilayah } from "@/components/bm-manager/ModalPengajuanHargaWilayah";
 import {
@@ -36,6 +37,11 @@ import {
   getStoredPengajuan,
   saveStoredPengajuan,
 } from "@/lib/pengajuanStorage";
+import {
+  MIN_TOKO_SURVEI,
+  hitungRataRataTokoSurvei,
+  makeThreeStores,
+} from "@/lib/wilayah-ahsp";
 import { formatRupiah } from "@/lib/utils";
 
 export default function BMManagerReviewDetailPage({
@@ -59,39 +65,12 @@ export default function BMManagerReviewDetailPage({
   // State Edit Modal
   const [isEditModalOpen, setIsEditModalOpen] = useState(false);
 
-  // Helper slot 3 toko
+  // Helper slot dinamis minimal 3 toko hingga 10 toko (Phase R2)
   const makeInitialStores = (existing?: any[]): any[] => {
-    const today = new Date().toISOString().slice(0, 10);
-    const ex = existing || [];
-    return [
-      ex[0]
-        ? { ...ex[0], volumeAcuan: 1 }
-        : {
-            namaToko: "",
-            alamatToko: "",
-            volumeAcuan: 1,
-            hargaSatuan: 0,
-            tanggalSurvei: today,
-          },
-      ex[1]
-        ? { ...ex[1], volumeAcuan: 1 }
-        : {
-            namaToko: "",
-            alamatToko: "",
-            volumeAcuan: 1,
-            hargaSatuan: 0,
-            tanggalSurvei: today,
-          },
-      ex[2]
-        ? { ...ex[2], volumeAcuan: 1 }
-        : {
-            namaToko: "",
-            alamatToko: "",
-            volumeAcuan: 1,
-            hargaSatuan: 0,
-            tanggalSurvei: today,
-          },
-    ];
+    return makeThreeStores(existing).map((store) => ({
+      ...store,
+      volumeAcuan: 1,
+    }));
   };
 
   // Load Data on Mount (dari API Route Handler GET /api/pengajuan/[id] dengan fallback localStorage)
@@ -208,13 +187,7 @@ export default function BMManagerReviewDetailPage({
         } else {
           rawMaterials = rawMaterials.map((m: any) => {
             const stores = makeInitialStores(m.surveyToko);
-            const h1 = Number(stores[0]?.hargaSatuan || stores[0]?.harga) || 0;
-            const h2 = Number(stores[1]?.hargaSatuan || stores[1]?.harga) || 0;
-            const h3 = Number(stores[2]?.hargaSatuan || stores[2]?.harga) || 0;
-            const avg =
-              h1 > 0 && h2 > 0 && h3 > 0
-                ? Math.round((h1 + h2 + h3) / 3)
-                : 0;
+            const { rataRata: avg } = hitungRataRataTokoSurvei(stores);
             const subtotal = avg > 0 ? Math.round(Number(m.value) * avg) : 0;
 
             return {
@@ -487,9 +460,9 @@ export default function BMManagerReviewDetailPage({
         { label: "Detail Pengajuan Spesifikasi & Harga" },
       ]}
     >
-      <div className="max-w-5xl mx-auto space-y-5 pb-8">
+      <div className="max-w-7xl mx-auto space-y-4 pb-10">
         {/* Top Header Navigation */}
-        <div className="flex items-center justify-between pb-2 border-b border-slate-200">
+        <div className="flex items-center justify-between pb-2 border-b-2 border-slate-200">
           <Link href="/bm-manager">
             <button className="px-3.5 py-1.5 border-2 border-slate-300 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 flex items-center gap-1.5 cursor-pointer bg-white shadow-2xs">
               <ArrowLeft className="w-3.5 h-3.5" />
@@ -513,349 +486,380 @@ export default function BMManagerReviewDetailPage({
           )}
         </div>
 
-        {/* 1. Alur Tahapan & Progress Tracker (Wajib di Setiap Halaman Detail) */}
+        {/* 1. Alur Tahapan & Progress Tracker */}
         <PengajuanTimelineBar item={item} />
 
-        {/* 2. Rincian Spesifikasi Material (12 Parameter Standar) */}
-        <DetailSpesifikasi item={item} showDeskripsi={true} />
+        {/* 2. Konten Utama & Sticky Rail Keputusan */}
+        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_360px] gap-5 items-start">
+          {/* Kolom Kiri: Spesifikasi & Survei */}
+          <div className="space-y-4 min-w-0">
+            <DetailSpesifikasi item={item} showDeskripsi={true} />
 
-        {/* 3. Penyesuaian Berdasarkan Status Tahapan Tiket */}
-        {/* KONDISI A: Status DIAJUKAN / DRAFT (Tahap 1/2: Menunggu Verifikasi S&B) */}
-        {(item.status === "DIAJUKAN" || item.status === "DRAFT") && (
-          <div className="bg-blue-50 border-2 border-blue-200 rounded-2xl p-5 space-y-2">
-            <div className="flex items-center gap-2">
-              <Clock className="w-5 h-5 text-blue-700 shrink-0" />
-              <h4 className="text-xs font-bold uppercase tracking-wider text-blue-900">
-                Tahap 2: Menunggu Verifikasi Spesifikasi oleh S&amp;B Controller Specialist
-              </h4>
-            </div>
-            <p className="text-xs leading-relaxed text-slate-700">
-              Spesifikasi material fisik ini telah Anda ajukan. Saat ini tiket berada dalam antrean peninjauan oleh tim S&amp;B Controller Specialist HO.
-              Setelah spesifikasi disetujui, tiket akan otomatis diteruskan ke <strong>Building Coordinator (BC)</strong> untuk dilakukan survei harga pasar 3 toko lokal.
-            </p>
-          </div>
-        )}
-
-        {/* KONDISI B: Status SIAP_SURVEI (Tahap 3: Sedang Disurvei BC) */}
-        {item.status === "SIAP_SURVEI" && (
-          <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 space-y-2">
-            <div className="flex items-center gap-2">
-              <Clock className="w-5 h-5 text-amber-700 shrink-0" />
-              <h4 className="text-xs font-bold uppercase tracking-wider text-amber-900">
-                Tahap 3: Sedang Dilakukan Survei Harga oleh Building Coordinator
-              </h4>
-            </div>
-            <p className="text-xs leading-relaxed text-slate-700">
-              Spesifikasi fisik material telah disetujui oleh S&amp;B Controller. Saat ini <strong>Building Coordinator</strong> cabang sedang mengumpulkan bukti survei harga pada 3 toko material lokal terdekat.
-            </p>
-          </div>
-        )}
-
-        {/* KONDISI C: Status RETURNED_TO_BC (Survei Sedang Diperbaiki BC) */}
-        {item.status === "RETURNED_TO_BC" && (
-          <div className="bg-amber-50 border-2 border-amber-300 rounded-2xl p-5 space-y-3">
-            <div className="flex items-center gap-2">
-              <RotateCcw className="w-5 h-5 text-amber-700 shrink-0" />
-              <h4 className="text-xs font-bold uppercase tracking-wider text-amber-900">
-                Survei Harga Sedang Direvisi oleh Building Coordinator
-              </h4>
-            </div>
-            <p className="text-xs leading-relaxed text-slate-700">
-              Survei harga material telah Anda kembalikan ke Building Coordinator untuk perbaikan dengan catatan evaluasi:
-            </p>
-            <div className="bg-white border-2 border-amber-200 rounded-xl p-3 text-xs font-medium text-slate-800 whitespace-pre-wrap">
-              {item.catatanReviewTerakhir || item.catatanReview || "Perlu penyesuaian data survei toko."}
-            </div>
-          </div>
-        )}
-
-        {/* KONDISI C2: Status PERLU_REVISI khusus pengajuan harga wilayah */}
-        {item.status === "PERLU_REVISI" && isDirectWilayah && (
-          <div className="bg-white border-2 border-amber-500 rounded-2xl p-5 space-y-3">
-            <div className="flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-2">
-                <RotateCcw className="w-5 h-5 text-amber-700 shrink-0" />
-                <h4 className="text-xs font-black uppercase tracking-wider text-amber-900">
-                  Perlu Revisi Harga Wilayah
-                </h4>
-              </div>
-              <button
-                type="button"
-                onClick={() => setIsEditModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#005BAC] hover:bg-[#004585] text-white text-xs font-bold cursor-pointer"
-              >
-                <Pencil className="w-3.5 h-3.5" />
-                <span>Revisi Harga Wilayah</span>
-              </button>
-            </div>
-            {(item.catatanReviewTerakhir || item.catatanReview) && (
-              <div className="bg-slate-50 border-2 border-slate-200 rounded-xl p-3 text-xs font-medium text-slate-800 whitespace-pre-wrap">
-                {item.catatanReviewTerakhir || item.catatanReview}
-              </div>
-            )}
-          </div>
-        )}
-
-        {/* KONDISI D: Status PENDING_BM_MGR (Tahap 4: Review B&M Manager) ATAU Sudah Melewati Tahap 4 */}
-        {(isPendingBmApproval ||
-          item.status === "PENDING_SB_SPECIALIST" ||
-          item.status === "PENDING_REGIONAL_MGR" ||
-          item.status === "PENDING_KONTRAKTOR" ||
-          item.status === "RELEASED") && (
-          <>
-            {isDirectWilayah && (
-              <div className="bg-white border-2 border-slate-300 rounded-2xl p-5 space-y-3 shadow-2xs">
-                <div className="flex items-center justify-between gap-2 flex-wrap pb-3 border-b-2 border-slate-200">
-                  <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                    <MapPin className="w-4 h-4 text-amber-600" />
-                    <span>Pengajuan Harga Wilayah ({item.namaWilayah || "Wilayah"})</span>
-                  </h3>
-                  {item.hargaIndukCabang !== undefined && (
-                    <span className="text-xs font-bold text-slate-600">
-                      Induk: <span className="font-mono text-slate-900">{formatRupiah(item.hargaIndukCabang)}</span>
-                    </span>
-                  )}
-                </div>
-                <div className="flex flex-wrap items-center justify-between gap-3">
-                  <div>
-                    <span className="text-[11px] font-bold uppercase text-slate-500 block">
-                      Harga Usulan Wilayah
-                    </span>
-                    <span className="text-xl font-black font-mono text-[#005BAC]">
-                      {formatRupiah(item.totalHargaSatuan || 0)}
-                    </span>
-                    {item.satuan && (
-                      <span className="text-xs text-slate-600 font-semibold ml-1">
-                        / {item.satuan}
-                      </span>
-                    )}
+            {/* KONDISI C2: Status PERLU_REVISI khusus pengajuan harga wilayah */}
+            {item.status === "PERLU_REVISI" && isDirectWilayah && (
+              <div className="bg-white border-2 border-amber-500 rounded-2xl p-5 space-y-3">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="flex items-center gap-2">
+                    <RotateCcw className="w-5 h-5 text-amber-700 shrink-0" />
+                    <h4 className="text-xs font-black uppercase tracking-wider text-amber-900">
+                      Perlu Revisi Harga Wilayah
+                    </h4>
                   </div>
-                  {item.alasanPengajuan && (
-                    <p className="text-xs text-slate-700 font-medium max-w-md">
-                      {item.alasanPengajuan}
-                    </p>
-                  )}
+                  <button
+                    type="button"
+                    onClick={() => setIsEditModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-xl bg-[#005BAC] hover:bg-[#004585] text-white text-xs font-bold cursor-pointer"
+                  >
+                    <Pencil className="w-3.5 h-3.5" />
+                    <span>Revisi Harga Wilayah</span>
+                  </button>
                 </div>
+                {(item.catatanReviewTerakhir || item.catatanReview) && (
+                  <div className="bg-slate-50 border-2 border-slate-200 rounded-xl p-3 text-xs font-medium text-slate-800 whitespace-pre-wrap">
+                    {item.catatanReviewTerakhir || item.catatanReview}
+                  </div>
+                )}
               </div>
             )}
 
-            {(!isDirectWilayah || (item.surveiTokoList?.length ?? 0) > 0) && (
+            {/* KONDISI D: Status PENDING_BM_MGR ATAU Sudah Melewati Tahap 4 */}
+            {(isPendingBmApproval ||
+              item.status === "PENDING_SB_SPECIALIST" ||
+              item.status === "PENDING_REGIONAL_MGR" ||
+              item.status === "PENDING_KONTRAKTOR" ||
+              item.status === "RELEASED") && (
               <>
-                {/* Hasil Survei Komponen Material (Accordion) */}
-            <div className="space-y-3">
-              <div className="flex items-center justify-between">
-                <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
-                  <Package className="w-4 h-4 text-slate-600" />
-                  <span>Hasil Survei Komponen Material (3 Toko)</span>
-                </h3>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      setOpenAccordions(
-                        materialItems.map((m, idx) => m.id || `mat-${idx}`)
-                      )
-                    }
-                    className="text-xs text-blue-700 hover:underline font-bold cursor-pointer"
-                  >
-                    Buka Semua
-                  </button>
-                  <span className="text-slate-300">|</span>
-                  <button
-                    type="button"
-                    onClick={() => setOpenAccordions([])}
-                    className="text-xs text-slate-600 hover:underline font-semibold cursor-pointer"
-                  >
-                    Tutup Semua
-                  </button>
-                </div>
-              </div>
-
-              {/* Accordion Items */}
-              <div className="space-y-3">
-                {materialItems.map((mat, idx) => {
-                  const itemKey = mat.id || `mat-${idx}`;
-                  const isOpen = openAccordions.includes(itemKey);
-                  const stores = mat.surveyToko || [];
-                  const validCount = stores.filter(
-                    (s: any) =>
-                      (s.namaToko?.trim() || s.namaToko) &&
-                      Number(s.hargaSatuan || s.harga) > 0
-                  ).length;
-                  const isComplete = validCount === 3;
-
-                  return (
-                    <div
-                      key={itemKey}
-                      className="border-2 border-slate-300 rounded-2xl bg-white overflow-hidden shadow-2xs transition-all"
-                    >
-                      <button
-                        type="button"
-                        onClick={() => handleToggleAccordion(itemKey)}
-                        className="w-full px-4 py-3.5 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left transition-colors cursor-pointer border-b border-slate-200"
-                      >
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full pr-3 text-left gap-2 sm:gap-4">
-                          <div className="flex items-center gap-2.5">
-                            <span className="w-6 h-6 rounded-lg bg-blue-700 text-white text-xs flex items-center justify-center font-bold shrink-0">
-                              {idx + 1}
-                            </span>
-                            <div>
-                              <div className="font-bold text-slate-900 text-sm flex items-center gap-2 flex-wrap">
-                                <span>{mat.label}</span>
-                                {isComplete ? (
-                                  <span className="text-[10px] text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full font-bold border border-emerald-300 flex items-center gap-1">
-                                    <CheckCircle2 className="w-3 h-3 text-emerald-700" />
-                                    <span>3/3 Toko</span>
-                                  </span>
-                                ) : (
-                                  <span className="text-[10px] text-amber-800 bg-amber-100 px-2 py-0.5 rounded-full font-bold border border-amber-300">
-                                    {validCount}/3 Toko
-                                  </span>
-                                )}
-                              </div>
-                              <div className="text-[11px] text-slate-500 font-mono mt-0.5">
-                                Koefisien:{" "}
-                                <span className="font-bold text-slate-800">
-                                  {mat.value} {mat.unit}
-                                </span>
-                              </div>
-                            </div>
-                          </div>
-
-                          <div className="flex items-center gap-4 text-right shrink-0">
-                            <div>
-                              <span className="text-[10px] text-slate-500 block font-medium">
-                                Rata-Rata
-                              </span>
-                              <span className="font-mono font-bold text-blue-700 text-xs sm:text-sm">
-                                {formatRupiah(mat.hargaSurveiRataRata || 0)} / {mat.unit}
-                              </span>
-                            </div>
-                            <div className="border-l-2 border-slate-200 pl-3">
-                              <span className="text-[10px] text-slate-500 block font-medium">
-                                Subtotal
-                              </span>
-                              <span className="font-mono font-bold text-emerald-700 text-xs sm:text-sm">
-                                {formatRupiah(mat.subtotal || 0)}
-                              </span>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="pl-2">
-                          {isOpen ? (
-                            <ChevronUp className="w-4 h-4 text-slate-500" />
-                          ) : (
-                            <ChevronDown className="w-4 h-4 text-slate-500" />
-                          )}
-                        </div>
-                      </button>
-
-                      {isOpen && (
-                        <div className="p-4 bg-white border-t border-slate-100">
-                          <RincianSurvei3TokoCard
-                            mode="readonly"
-                            hideHeader={true}
-                            surveyToko={mat.surveyToko || []}
-                            satuan={mat.unit}
-                            materialName={mat.label}
-                          />
-                        </div>
+                {isDirectWilayah && (
+                  <div className="bg-white border-2 border-slate-300 rounded-2xl p-5 space-y-3 shadow-2xs">
+                    <div className="flex items-center justify-between gap-2 flex-wrap pb-3 border-b-2 border-slate-200">
+                      <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                        <MapPin className="w-4 h-4 text-amber-600" />
+                        <span>Pengajuan Harga Wilayah ({item.namaWilayah || "Wilayah"})</span>
+                      </h3>
+                      {item.hargaIndukCabang !== undefined && (
+                        <span className="text-xs font-bold text-slate-600">
+                          Induk:{" "}
+                          <span className="font-mono text-slate-900">
+                            {formatRupiah(item.hargaIndukCabang)}
+                          </span>
+                        </span>
                       )}
                     </div>
-                  );
-                })}
-              </div>
-            </div>
+                    <div className="flex flex-wrap items-center justify-between gap-3">
+                      <div>
+                        <span className="text-[11px] font-bold uppercase text-slate-500 block">
+                          Harga Usulan Wilayah
+                        </span>
+                        <span className="text-xl font-black font-mono text-[#005BAC]">
+                          {formatRupiah(item.totalHargaSatuan || 0)}
+                        </span>
+                        {item.satuan && (
+                          <span className="text-xs text-slate-600 font-semibold ml-1">
+                            / {item.satuan}
+                          </span>
+                        )}
+                      </div>
+                      {item.alasanPengajuan && (
+                        <p className="text-xs text-slate-700 font-medium max-w-md">
+                          {item.alasanPengajuan}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                )}
 
-            {/* Rekapitulasi Biaya Material */}
-            <RingkasanBiayaMaterial
-              materialItems={materialItems}
-              totalBiayaMaterial={totalBiayaMaterial}
-            />
+                {(!isDirectWilayah || (item.surveiTokoList?.length ?? 0) > 0) && (
+                  <>
+                    {/* Hasil Survei Komponen Material (Accordion) */}
+                    <div className="space-y-3">
+                      <div className="flex items-center justify-between">
+                        <h3 className="text-xs font-bold text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
+                          <Package className="w-4 h-4 text-slate-600" />
+                          <span>Hasil Survei Komponen Material (Min. 3 Toko)</span>
+                        </h3>
+                        <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setOpenAccordions(
+                                materialItems.map((m, idx) => m.id || `mat-${idx}`)
+                              )
+                            }
+                            className="text-xs text-[#005BAC] hover:underline font-bold cursor-pointer"
+                          >
+                            Buka Semua
+                          </button>
+                          <span className="text-slate-300">|</span>
+                          <button
+                            type="button"
+                            onClick={() => setOpenAccordions([])}
+                            className="text-xs text-slate-600 hover:underline font-semibold cursor-pointer"
+                          >
+                            Tutup Semua
+                          </button>
+                        </div>
+                      </div>
+
+                      {/* Accordion Items */}
+                      <div className="space-y-3">
+                        {materialItems.map((mat, idx) => {
+                          const itemKey = mat.id || `mat-${idx}`;
+                          const isOpen = openAccordions.includes(itemKey);
+                          const stores = mat.surveyToko || [];
+                          const validCount = stores.filter(
+                            (s: any) =>
+                              (s.namaToko?.trim() || s.namaToko) &&
+                              Number(s.hargaSatuan || s.harga) > 0
+                          ).length;
+                          const isComplete = validCount >= MIN_TOKO_SURVEI;
+
+                          return (
+                            <div
+                              key={itemKey}
+                              className="border-2 border-slate-300 rounded-2xl bg-white overflow-hidden shadow-2xs transition-all"
+                            >
+                              <button
+                                type="button"
+                                onClick={() => handleToggleAccordion(itemKey)}
+                                className="w-full px-4 py-3.5 bg-slate-50 hover:bg-slate-100 flex items-center justify-between text-left transition-colors cursor-pointer border-b border-slate-200"
+                              >
+                                <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full pr-3 text-left gap-2 sm:gap-4">
+                                  <div className="flex items-center gap-2.5">
+                                    <span className="w-6 h-6 rounded-lg bg-[#005BAC] text-white text-xs flex items-center justify-center font-bold shrink-0">
+                                      {idx + 1}
+                                    </span>
+                                    <div>
+                                      <div className="font-bold text-slate-900 text-sm flex items-center gap-2 flex-wrap">
+                                        <span>{mat.label}</span>
+                                        <span
+                                          className={`text-[10px] text-white px-2 py-0.5 rounded-full font-bold flex items-center gap-1 ${
+                                            isComplete ? "bg-emerald-600" : "bg-amber-600"
+                                          }`}
+                                        >
+                                          {isComplete && <CheckCircle2 className="w-3 h-3" />}
+                                          <span>
+                                            {validCount}/{stores.length} Toko
+                                          </span>
+                                        </span>
+                                      </div>
+                                      <div className="text-[11px] text-slate-500 font-mono mt-0.5">
+                                        Koefisien:{" "}
+                                        <span className="font-bold text-slate-800">
+                                          {mat.value} {mat.unit}
+                                        </span>
+                                      </div>
+                                    </div>
+                                  </div>
+
+                                  <div className="flex items-center gap-4 text-right shrink-0">
+                                    <div>
+                                      <span className="text-[10px] text-slate-500 block font-medium">
+                                        Rata-Rata
+                                      </span>
+                                      <span className="font-mono font-bold text-[#005BAC] text-xs sm:text-sm">
+                                        {formatRupiah(mat.hargaSurveiRataRata || 0)} / {mat.unit}
+                                      </span>
+                                    </div>
+                                    <div className="border-l-2 border-slate-200 pl-3">
+                                      <span className="text-[10px] text-slate-500 block font-medium">
+                                        Subtotal
+                                      </span>
+                                      <span className="font-mono font-bold text-emerald-700 text-xs sm:text-sm">
+                                        {formatRupiah(mat.subtotal || 0)}
+                                      </span>
+                                    </div>
+                                  </div>
+                                </div>
+
+                                <div className="pl-2">
+                                  {isOpen ? (
+                                    <ChevronUp className="w-4 h-4 text-slate-500" />
+                                  ) : (
+                                    <ChevronDown className="w-4 h-4 text-slate-500" />
+                                  )}
+                                </div>
+                              </button>
+
+                              {isOpen && (
+                                <div className="p-4 bg-white border-t border-slate-100">
+                                  <RincianSurvei3TokoCard
+                                    mode="readonly"
+                                    hideHeader={true}
+                                    surveyToko={mat.surveyToko || []}
+                                    satuan={mat.unit}
+                                    materialName={mat.label}
+                                  />
+                                </div>
+                              )}
+                            </div>
+                          );
+                        })}
+                      </div>
+                    </div>
+
+                    {/* Rekapitulasi Biaya Material */}
+                    <RingkasanBiayaMaterial
+                      materialItems={materialItems}
+                      totalBiayaMaterial={totalBiayaMaterial}
+                    />
+                  </>
+                )}
               </>
             )}
-          </>
-        )}
+          </div>
 
-        {/* 4. Panel Keputusan B&M Manager: HANYA TAMPIL SAAT STATUS "PENDING_BM_MGR" */}
-        {isPendingBmApproval ? (
-          <div className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-2xs space-y-4">
-            <div>
-              <label className="text-xs font-bold text-slate-800 flex items-center gap-1.5 mb-1.5">
-                <FileText className="w-4 h-4 text-slate-600" />
-                <span>Catatan Keputusan B&amp;M Manager</span>
-              </label>
-              <textarea
-                value={catatan}
-                onChange={(e) => {
-                  setCatatan(e.target.value);
-                  if (catatanError) setCatatanError("");
-                }}
-                placeholder="Tuliskan catatan persetujuan atau alasan revisi survei ke Building Coordinator..."
-                rows={3}
-                className="w-full text-xs p-3 rounded-xl border-2 border-slate-300 text-slate-800 bg-white font-medium focus:border-red-600 focus:outline-none"
-              />
-              {catatanError && (
-                <p className="text-xs text-red-600 mt-1 font-bold">{catatanError}</p>
-              )}
-            </div>
+          {/* Kolom Kanan Sticky: Ringkasan Status & Panel Keputusan */}
+          <aside className="xl:sticky xl:top-20 space-y-4">
+            {/* Ringkasan Tiket (Tanpa Margin) */}
+            <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 shadow-2xs space-y-3">
+              <div className="flex items-center justify-between gap-2 pb-2.5 border-b-2 border-slate-200">
+                <span className="font-mono text-xs font-black text-slate-900">
+                  #{item.noTiket || item.kode || "-"}
+                </span>
+                <StatusBadge status={item.status} isTrial={item.isTrial} />
+              </div>
 
-            <div className="flex flex-col sm:flex-row items-center justify-between gap-3 pt-3 border-t-2 border-slate-100">
-              <Link href="/bm-manager" className="w-full sm:w-auto">
-                <button
-                  type="button"
-                  disabled={isSubmitting}
-                  className="w-full sm:w-auto px-4 py-2 border-2 border-slate-300 rounded-xl text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
-                >
-                  Kembali
-                </button>
-              </Link>
-
-              <div className="flex items-center gap-2.5 w-full sm:w-auto justify-end">
-                <button
-                  type="button"
-                  onClick={handleRevisi}
-                  disabled={isSubmitting}
-                  className="w-full sm:w-auto bg-amber-600 hover:bg-amber-700 text-white rounded-xl text-xs h-9 px-5 font-bold shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <RotateCcw className="w-3.5 h-3.5" />
-                  <span>Revisi ke BC</span>
-                </button>
-
-                <button
-                  type="button"
-                  onClick={handleSetujui}
-                  disabled={isSubmitting}
-                  className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs h-9 px-5 font-bold shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer"
-                >
-                  <CheckCircle2 className="w-3.5 h-3.5" />
-                  <span>Setujui Survei</span>
-                </button>
+              <div className="grid grid-cols-2 gap-3 text-xs">
+                <div>
+                  <span className="text-[11px] font-bold text-slate-500 block">
+                    Cabang
+                  </span>
+                  <span className="font-bold text-slate-900 flex items-center gap-1 mt-0.5">
+                    <Building2 className="w-3.5 h-3.5 text-[#005BAC] shrink-0" />
+                    <span className="truncate">
+                      {item.namaCabang || item.cabang || "Cabang"}
+                    </span>
+                  </span>
+                </div>
+                {totalBiayaMaterial > 0 && (
+                  <div className="text-right">
+                    <span className="text-[11px] font-bold text-slate-500 block">
+                      Total Material
+                    </span>
+                    <span className="font-mono font-black text-slate-900 block mt-0.5 tabular-nums">
+                      {formatRupiah(totalBiayaMaterial)}
+                    </span>
+                  </div>
+                )}
               </div>
             </div>
-          </div>
-        ) : item.status === "PENDING_SB_SPECIALIST" || item.status === "RELEASED" ? (
-          /* Status badge informasi untuk tahapan lanjutan */
-          <div className="flex items-center justify-end pt-2">
-            {item.status === "PENDING_SB_SPECIALIST" && (
-              <span className="text-xs text-white font-bold bg-[#005BAC] px-3 py-1.5 rounded-xl flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-white" />
-                <span>
-                  {isDirectWilayah
-                    ? "Menunggu Approval S&B Specialist"
-                    : "Survei disetujui B&M Manager • Sedang ditinjau S&B"}
-                </span>
-              </span>
+
+            {/* Info Tahap Berjalan (Solid, Non-Pastel) */}
+            {(item.status === "DIAJUKAN" || item.status === "DRAFT") && (
+              <div className="bg-white border-2 border-[#005BAC] rounded-2xl p-4 space-y-2 shadow-2xs">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-[#005BAC] shrink-0" />
+                  <h4 className="text-xs font-black uppercase tracking-wider text-slate-900">
+                    Menunggu Verifikasi S&amp;B
+                  </h4>
+                </div>
+                <p className="text-xs leading-relaxed text-slate-700">
+                  Spesifikasi sedang ditinjau tim S&amp;B Specialist sebelum diteruskan ke Building Coordinator untuk survei toko.
+                </p>
+              </div>
             )}
-            {item.status === "RELEASED" && (
-              <span className="text-xs text-white font-bold bg-emerald-600 px-3 py-1.5 rounded-xl flex items-center gap-1.5">
-                <CheckCircle2 className="w-4 h-4 text-white" />
-                <span>Master Harga Resmi Aktif</span>
-              </span>
+
+            {item.status === "SIAP_SURVEI" && (
+              <div className="bg-white border-2 border-amber-500 rounded-2xl p-4 space-y-2 shadow-2xs">
+                <div className="flex items-center gap-2">
+                  <Clock className="w-4 h-4 text-amber-600 shrink-0" />
+                  <h4 className="text-xs font-black uppercase tracking-wider text-slate-900">
+                    Sedang Disurvei BC
+                  </h4>
+                </div>
+                <p className="text-xs leading-relaxed text-slate-700">
+                  Building Coordinator cabang sedang mengumpulkan survei harga pasar toko material.
+                </p>
+              </div>
             )}
-          </div>
-        ) : null}
+
+            {item.status === "RETURNED_TO_BC" && (
+              <div className="bg-white border-2 border-amber-500 rounded-2xl p-4 space-y-2.5 shadow-2xs">
+                <div className="flex items-center gap-2">
+                  <RotateCcw className="w-4 h-4 text-amber-600 shrink-0" />
+                  <h4 className="text-xs font-black uppercase tracking-wider text-slate-900">
+                    Perbaikan Survei di BC
+                  </h4>
+                </div>
+                <div className="bg-slate-50 border-2 border-slate-200 rounded-xl p-3 text-xs font-medium text-slate-800 whitespace-pre-wrap">
+                  {item.catatanReviewTerakhir || item.catatanReview || "Perlu penyesuaian data survei toko."}
+                </div>
+              </div>
+            )}
+
+            {/* Panel Keputusan B&M Manager (HANYA saat PENDING_BM_MGR) */}
+            {isPendingBmApproval ? (
+              <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 shadow-2xs space-y-3.5">
+                <div className="pb-2.5 border-b-2 border-slate-200">
+                  <h3 className="text-xs font-black text-slate-900 flex items-center gap-1.5 uppercase tracking-wider">
+                    <FileText className="w-4 h-4 text-[#005BAC]" />
+                    <span>Keputusan B&amp;M Manager</span>
+                  </h3>
+                </div>
+
+                <div>
+                  <label className="text-[11px] font-bold text-slate-600 block mb-1.5">
+                    Catatan Review
+                  </label>
+                  <textarea
+                    value={catatan}
+                    onChange={(e) => {
+                      setCatatan(e.target.value);
+                      if (catatanError) setCatatanError("");
+                    }}
+                    placeholder="Tulis catatan persetujuan atau alasan revisi ke BC..."
+                    rows={3}
+                    className="w-full text-xs p-3 rounded-xl border-2 border-slate-300 text-slate-800 bg-white font-medium focus:border-[#005BAC] focus:outline-none"
+                  />
+                  {catatanError && (
+                    <p className="text-xs text-red-600 mt-1 font-bold">{catatanError}</p>
+                  )}
+                </div>
+
+                <div className="flex flex-col gap-2 pt-1">
+                  <button
+                    type="button"
+                    onClick={handleSetujui}
+                    disabled={isSubmitting}
+                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs h-10 px-4 font-black shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
+                  >
+                    <CheckCircle2 className="w-4 h-4" />
+                    <span>Setujui Survei</span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={handleRevisi}
+                    disabled={isSubmitting}
+                    className="w-full bg-white border-2 border-amber-600 text-amber-700 hover:bg-amber-600 hover:text-white rounded-xl text-xs h-9 px-4 font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
+                  >
+                    <RotateCcw className="w-3.5 h-3.5" />
+                    <span>Revisi ke BC</span>
+                  </button>
+                </div>
+              </div>
+            ) : item.status === "PENDING_SB_SPECIALIST" || item.status === "RELEASED" ? (
+              <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 shadow-2xs">
+                {item.status === "PENDING_SB_SPECIALIST" && (
+                  <div className="text-xs text-white font-bold bg-[#005BAC] px-3 py-2 rounded-xl flex items-center gap-2">
+                    <ShieldCheck className="w-4 h-4 text-white shrink-0" />
+                    <span>
+                      {isDirectWilayah
+                        ? "Menunggu Approval S&B Specialist"
+                        : "Disetujui B&M • Ditinjau S&B"}
+                    </span>
+                  </div>
+                )}
+                {item.status === "RELEASED" && (
+                  <div className="text-xs text-white font-bold bg-emerald-600 px-3 py-2 rounded-xl flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-white shrink-0" />
+                    <span>Master Harga Resmi Aktif</span>
+                  </div>
+                )}
+              </div>
+            ) : null}
+          </aside>
+        </div>
       </div>
 
       {/* Edit Spesifikasi / Revisi Harga Wilayah Modal */}

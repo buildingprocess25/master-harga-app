@@ -3,6 +3,7 @@
 import React, { useMemo } from "react";
 import { Calculator, CheckCircle2, Info } from "lucide-react";
 import { SurveyTokoItem } from "@/types";
+import { MIN_TOKO_SURVEI } from "@/lib/wilayah-ahsp";
 import { cn, formatRupiah } from "@/lib/utils";
 
 export interface RingkasanBiayaMaterialProps {
@@ -71,7 +72,9 @@ export function RingkasanBiayaMaterial({
                     s.namaToko?.trim() &&
                     Number(s.hargaSatuan || s.harga) > 0
                 ).length;
-                const isComplete = validCount === 3;
+                const targetCount = Math.max(MIN_TOKO_SURVEI, stores.length);
+                const isComplete =
+                  validCount >= MIN_TOKO_SURVEI && validCount === targetCount;
                 const avg = mat.hargaSurveiRataRata || mat.hargaAcuan || 0;
                 const subtotal = mat.subtotal !== undefined ? mat.subtotal : Math.round((Number(mat.value || mat.koefisien) || 0) * avg);
 
@@ -96,11 +99,11 @@ export function RingkasanBiayaMaterial({
                       {isComplete ? (
                         <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-emerald-600 px-2 py-0.5 rounded-full shadow-2xs">
                           <CheckCircle2 className="w-3 h-3 stroke-[2.5]" />
-                          <span>3/3 Toko</span>
+                          <span>{validCount} Toko</span>
                         </span>
                       ) : (
                         <span className="text-[10px] font-bold text-white bg-amber-600 px-2 py-0.5 rounded-full shadow-2xs">
-                          {validCount}/3 Toko
+                          {validCount}/{targetCount} Toko
                         </span>
                       )}
                     </td>
@@ -125,10 +128,18 @@ export function RingkasanBiayaMaterial({
     );
   }
 
-  // JIKA DIPANGGIL DENGAN SURVEILIST 3 TOKO TUNGGAL:
-  const validPrices = surveiList
+  // JIKA DIPANGGIL DENGAN SURVEILIST TOKO TUNGGAL (DINAMIS >= 3 TOKO):
+  const orderedStores =
+    surveiList.length > 0
+      ? [...surveiList].sort((a, b) => (a.noToko ?? 0) - (b.noToko ?? 0))
+      : Array.from({ length: MIN_TOKO_SURVEI }, (_, i) => ({
+          noToko: i + 1,
+          harga: 0,
+        }));
+
+  const validPrices = orderedStores
     .map((s) => s.harga)
-    .filter((p) => p !== undefined && p !== null && !isNaN(p) && p > 0);
+    .filter((p): p is number => p !== undefined && p !== null && !isNaN(p) && p > 0);
 
   const count = validPrices.length;
   const lowest = count > 0 ? Math.min(...validPrices) : 0;
@@ -159,34 +170,32 @@ export function RingkasanBiayaMaterial({
           <table className="w-full text-xs text-left">
             <thead>
               <tr className="border-b-2 border-slate-200 text-slate-500 font-bold">
-                <th className="pb-2">Toko 1</th>
-                <th className="pb-2">Toko 2</th>
-                <th className="pb-2">Toko 3</th>
-                <th className="pb-2 text-right">Harga Terendah</th>
-                <th className="pb-2 text-right">Harga Tertinggi</th>
-                <th className="pb-2 text-right font-extrabold text-[#005BAC]">
+                {orderedStores.map((s, idx) => (
+                  <th key={idx} className="pb-2 pr-3 whitespace-nowrap">
+                    Toko {s.noToko || idx + 1}
+                  </th>
+                ))}
+                <th className="pb-2 pr-3 text-right whitespace-nowrap">Harga Terendah</th>
+                <th className="pb-2 pr-3 text-right whitespace-nowrap">Harga Tertinggi</th>
+                <th className="pb-2 text-right font-extrabold text-[#005BAC] whitespace-nowrap">
                   Rata-Rata Acuan
                 </th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 font-mono text-slate-800 tabular-nums">
               <tr>
-                <td className="py-2.5">
-                  {formatRupiah(surveiList.find((s) => s.noToko === 1)?.harga)}
-                </td>
-                <td className="py-2.5">
-                  {formatRupiah(surveiList.find((s) => s.noToko === 2)?.harga)}
-                </td>
-                <td className="py-2.5">
-                  {formatRupiah(surveiList.find((s) => s.noToko === 3)?.harga)}
-                </td>
-                <td className="py-2.5 text-right font-bold text-emerald-700">
+                {orderedStores.map((s, idx) => (
+                  <td key={idx} className="py-2.5 pr-3 whitespace-nowrap">
+                    {formatRupiah(s.harga)}
+                  </td>
+                ))}
+                <td className="py-2.5 pr-3 text-right font-bold text-emerald-700 whitespace-nowrap">
                   {formatRupiah(lowest)}
                 </td>
-                <td className="py-2.5 text-right font-bold text-amber-700">
+                <td className="py-2.5 pr-3 text-right font-bold text-amber-700 whitespace-nowrap">
                   {formatRupiah(highest)}
                 </td>
-                <td className="py-2.5 text-right font-black text-base text-white bg-[#005BAC] px-2.5 rounded shadow-2xs">
+                <td className="py-2.5 text-right font-black text-base text-white bg-[#005BAC] px-2.5 rounded shadow-2xs whitespace-nowrap">
                   {formatRupiah(average)}
                 </td>
               </tr>
@@ -199,7 +208,7 @@ export function RingkasanBiayaMaterial({
           <Info className="w-3.5 h-3.5 text-[#005BAC] shrink-0" />
           <span>
             Nilai <strong>Rata-Rata Acuan Pasar ({formatRupiah(average)})</strong>{" "}
-            dihitung otomatis dari 3 toko material survei fisik.
+            dihitung otomatis dari {count || orderedStores.length} toko survei fisik.
           </span>
         </div>
       </div>

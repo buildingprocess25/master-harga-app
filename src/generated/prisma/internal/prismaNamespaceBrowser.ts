@@ -69,7 +69,9 @@ export const ModelName = {
   LampiranSurvei: 'LampiranSurvei',
   VotingKontraktor: 'VotingKontraktor',
   LampiranBanding: 'LampiranBanding',
-  ApprovalAuditLog: 'ApprovalAuditLog'
+  ApprovalAuditLog: 'ApprovalAuditLog',
+  MasterHargaKoefisienCabang: 'MasterHargaKoefisienCabang',
+  RiwayatPerubahanHarga: 'RiwayatPerubahanHarga'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -395,6 +397,40 @@ export const ApprovalAuditLogScalarFieldEnum = {
 } as const
 
 export type ApprovalAuditLogScalarFieldEnum = (typeof ApprovalAuditLogScalarFieldEnum)[keyof typeof ApprovalAuditLogScalarFieldEnum]
+
+
+export const MasterHargaKoefisienCabangScalarFieldEnum = {
+  id: 'id',
+  masterKoefisienId: 'masterKoefisienId',
+  cabangId: 'cabangId',
+  pengajuanTerakhirId: 'pengajuanTerakhirId',
+  hargaAcuan: 'hargaAcuan',
+  berlakuSejak: 'berlakuSejak',
+  updatedAt: 'updatedAt'
+} as const
+
+export type MasterHargaKoefisienCabangScalarFieldEnum = (typeof MasterHargaKoefisienCabangScalarFieldEnum)[keyof typeof MasterHargaKoefisienCabangScalarFieldEnum]
+
+
+export const RiwayatPerubahanHargaScalarFieldEnum = {
+  id: 'id',
+  entitas: 'entitas',
+  masterKoefisienId: 'masterKoefisienId',
+  masterHargaKoefisienCabangId: 'masterHargaKoefisienCabangId',
+  masterHargaCabangId: 'masterHargaCabangId',
+  masterHargaWilayahId: 'masterHargaWilayahId',
+  hargaSebelum: 'hargaSebelum',
+  hargaSesudah: 'hargaSesudah',
+  selisihNominal: 'selisihNominal',
+  selisihPersen: 'selisihPersen',
+  sumberPerubahan: 'sumberPerubahan',
+  catatan: 'catatan',
+  pengajuanHargaId: 'pengajuanHargaId',
+  diubahOlehId: 'diubahOlehId',
+  createdAt: 'createdAt'
+} as const
+
+export type RiwayatPerubahanHargaScalarFieldEnum = (typeof RiwayatPerubahanHargaScalarFieldEnum)[keyof typeof RiwayatPerubahanHargaScalarFieldEnum]
 
 
 export const SortOrder = {

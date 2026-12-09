@@ -14,7 +14,7 @@ const OPSI = [
     m: "REVISI_MARGIN",
     label: "Revisi harga",
     icon: SlidersHorizontal,
-    aktif: "bg-[#EAF3FB] text-[#003A70] ring-2 ring-[#005BAC]",
+    aktif: "bg-[#005BAC] text-white ring-2 ring-[#004585]",
     tombol: "bg-[#005BAC] hover:bg-[#004687]",
     info: "Usulan masuk akal. Tiket kembali ke evaluasi live margin agar harga baru disusun dari rincian AHSP, lalu dikirim ulang ke Regional.",
   },
@@ -22,7 +22,7 @@ const OPSI = [
     m: "PERTAHANKAN",
     label: "Pertahankan harga",
     icon: Lock,
-    aktif: "bg-[#FFF8DB] text-[#6E4B00] ring-2 ring-[#D99B00]",
+    aktif: "bg-amber-600 text-white ring-2 ring-amber-700",
     tombol: "bg-[#D99B00] hover:bg-[#B88300]",
     info: "Usulan tidak cukup beralasan. Harga tetap dan diteruskan ke Regional untuk membuka putaran berikutnya; rekanan yang sudah banding hanya dapat setuju atau tolak (tolak lagi berarti Parked).",
   },
@@ -30,7 +30,7 @@ const OPSI = [
     m: "TUTUP",
     label: "Tutup pengajuan",
     icon: XCircle,
-    aktif: "bg-[#FDECEE] text-[#990F14] ring-2 ring-[#D91920]",
+    aktif: "bg-[#ED1C24] text-white ring-2 ring-red-700",
     tombol: "bg-[#ED1C24] hover:bg-red-700",
     info: "Negosiasi tidak disepakati. Tiket ditutup permanen (DITOLAK).",
   },
@@ -116,7 +116,7 @@ export function KeputusanBanding({
         )}
       </div>
       {disabled && (
-        <div className="text-xs font-medium text-amber-950 bg-amber-100 border-2 border-amber-400 rounded-lg px-3 py-2.5">
+        <div className="text-xs font-medium text-slate-900 bg-white border-2 border-amber-500 rounded-lg px-3 py-2.5">
           {alasanTerkunci ||
             "Kuorum rekanan kontraktor masih menunggu respon yang tersisa. Keputusan Evaluasi Banding baru aktif setelah kuorum mencapai keputusan valid (Setuju atau Ditolak/Gagal Kuorum)."}
         </div>

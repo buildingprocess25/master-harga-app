@@ -14,8 +14,12 @@ import {
   X,
   ExternalLink,
   Info,
+  Plus,
+  Trash2,
 } from "lucide-react";
+import Swal from "sweetalert2";
 import { isPdfLampiran } from "@/lib/drive-url";
+import { MAX_TOKO_SURVEI, MIN_TOKO_SURVEI } from "@/lib/wilayah-ahsp";
 import { cn, formatRupiah, formatTanggal } from "@/lib/utils";
 import {
   LampiranPreviewDialog,
@@ -62,8 +66,11 @@ export interface RincianSurvei3TokoCardProps {
   materialCode?: string;
   materialName?: string;
   masterTokoList?: Array<{ id: string; namaToko: string; alamat: string }>;
+  maxStores?: number;
   onEditStore?: (noToko: number) => void;
   onChangeToko?: (index: number, updated: any) => void;
+  onAddStore?: () => void;
+  onRemoveStore?: (index: number) => void;
 }
 
 export function RincianSurvei3TokoCard({
@@ -77,8 +84,11 @@ export function RincianSurvei3TokoCard({
   satuan = "m2",
   materialName,
   masterTokoList = [],
+  maxStores = MAX_TOKO_SURVEI,
   onEditStore,
   onChangeToko,
+  onAddStore,
+  onRemoveStore,
 }: RincianSurvei3TokoCardProps) {
   // Modal Preview Image Zoom State
   const [previewModal, setPreviewModal] = useState<{
@@ -107,8 +117,14 @@ export function RincianSurvei3TokoCard({
     return clean ? parseInt(clean, 10) : 0;
   };
 
-  // Pastikan selalu ada representasi 3 slot toko lengkap dengan multi-lampiran
-  const stores = [1, 2, 3].map((num, idx) => {
+  // Pertahankan minimal 3 slot toko, dukung ekspansi dinamis s.d. maxStores
+  const slotCount =
+    mode === "edit"
+      ? Math.max(MIN_TOKO_SURVEI, Math.min(rawList.length, maxStores))
+      : Math.max(MIN_TOKO_SURVEI, rawList.length);
+
+  const stores = Array.from({ length: slotCount }, (_, idx) => {
+    const num = idx + 1;
     const raw = rawList[idx] || rawList.find((s: any) => s.noToko === num);
     const harga = Number(raw?.hargaSatuan ?? raw?.harga) || 0;
     const namaToko = raw?.namaToko || (mode === "readonly" ? `Toko Survei ${num}` : "");
@@ -165,12 +181,38 @@ export function RincianSurvei3TokoCard({
     };
   });
 
-  // Kalkulasi rata-rata harga
-  const h1 = stores[0].hargaSatuan;
-  const h2 = stores[1].hargaSatuan;
-  const h3 = stores[2].hargaSatuan;
-  const validCount = [h1, h2, h3].filter((h) => h > 0).length;
-  const hargaRataRata = validCount === 3 ? Math.round((h1 + h2 + h3) / 3) : 0;
+  // Kalkulasi rata-rata harga dinamis sesuai jumlah toko terisi (>= 3 toko)
+  const validPrices = stores.map((s) => s.hargaSatuan).filter((h) => h > 0);
+  const hargaRataRata =
+    validPrices.length >= MIN_TOKO_SURVEI
+      ? Math.round(validPrices.reduce((a, b) => a + b, 0) / validPrices.length)
+      : 0;
+
+  const handleConfirmRemoveStore = async (idx: number) => {
+    if (!onRemoveStore || idx < MIN_TOKO_SURVEI) return;
+    const target = stores[idx];
+    const hasContent =
+      Boolean(target?.namaToko?.trim()) ||
+      Boolean(target?.alamatToko?.trim()) ||
+      (target?.hargaSatuan ?? 0) > 0 ||
+      (target?.lampiranList?.length ?? 0) > 0;
+
+    if (hasContent) {
+      const confirm = await Swal.fire({
+        title: "Hapus Toko Survei?",
+        text: `Hapus Toko ${idx + 1}${target?.namaToko ? ` (${target.namaToko})` : ""} dari daftar survei?`,
+        icon: "warning",
+        showCancelButton: true,
+        confirmButtonColor: "#ED1C24",
+        cancelButtonColor: "#64748B",
+        confirmButtonText: "Ya, Hapus",
+        cancelButtonText: "Batal",
+      });
+      if (!confirm.isConfirmed) return;
+    }
+
+    onRemoveStore(idx);
+  };
 
   // Handler setelah LampiranUploader sukses mengunggah berkas ke Google Drive / storage
   const handleUploadedLampiran = (
@@ -237,14 +279,14 @@ export function RincianSurvei3TokoCard({
             <div className="flex items-center gap-2">
               <Store className="w-4 h-4 text-[#005BAC]" />
               <h3 className="text-xs font-bold text-slate-800 tracking-wide uppercase">
-                {materialName ? `Survei Pasar: ${materialName}` : "Rincian Survei 3 Toko Lokal"}
+                {materialName ? `Survei Pasar: ${materialName}` : "Rincian Survei Toko Lokal"}
                 <span className="text-slate-500 font-semibold ml-1.5 lowercase">
                   (satuan acuan: {satuan})
                 </span>
               </h3>
             </div>
             <div className="text-xs text-slate-600 font-medium flex items-center gap-2">
-              <span>Rata-Rata 3 Toko:</span>
+              <span>Rata-Rata ({stores.length} Toko):</span>
               <span className="font-bold text-slate-900 font-mono text-sm bg-white border-2 border-slate-300 px-2.5 py-1 rounded-lg">
                 {formatRupiah(hargaRataRata)} / {satuan}
               </span>
@@ -252,14 +294,14 @@ export function RincianSurvei3TokoCard({
           </div>
         )}
 
-        {/* Tabel Form Survei 3 Toko */}
+        {/* Tabel Form Survei Toko */}
         <div className="overflow-x-auto">
           <table className="w-full text-xs text-left border-collapse">
             <thead>
-              <tr className="bg-slate-100 text-slate-700 font-bold border-b-2 border-slate-300 uppercase tracking-wider text-[11px]">
+              <tr className="bg-slate-100 text-slate-700 font-bold border-b-2 border-slate-200 uppercase tracking-wider text-[11px]">
                 <th
                   className={cn(
-                    "py-3 text-center border-r-2 border-slate-300",
+                    "py-3 text-center",
                     compact ? "px-2 w-10" : "px-3 w-12"
                   )}
                 >
@@ -267,7 +309,7 @@ export function RincianSurvei3TokoCard({
                 </th>
                 <th
                   className={cn(
-                    "py-3 border-r-2 border-slate-300",
+                    "py-3",
                     compact ? "px-2.5 min-w-[155px]" : "px-3.5 min-w-[200px]"
                   )}
                 >
@@ -275,7 +317,7 @@ export function RincianSurvei3TokoCard({
                 </th>
                 <th
                   className={cn(
-                    "py-3 border-r-2 border-slate-300",
+                    "py-3",
                     compact ? "px-2.5 min-w-[165px]" : "px-3.5 min-w-[220px]"
                   )}
                 >
@@ -283,7 +325,7 @@ export function RincianSurvei3TokoCard({
                 </th>
                 <th
                   className={cn(
-                    "py-3 text-center border-r-2 border-slate-300",
+                    "py-3 text-center",
                     compact ? "px-2 w-20" : "px-3 w-24"
                   )}
                 >
@@ -291,7 +333,7 @@ export function RincianSurvei3TokoCard({
                 </th>
                 <th
                   className={cn(
-                    "py-3 text-right border-r-2 border-slate-300",
+                    "py-3 text-right",
                     compact ? "px-2.5 min-w-[210px] w-52" : "px-3.5 w-44"
                   )}
                 >
@@ -305,9 +347,12 @@ export function RincianSurvei3TokoCard({
                 >
                   Lampiran
                 </th>
+                {onRemoveStore && (
+                  <th className="py-3 px-2 text-center w-14">Aksi</th>
+                )}
               </tr>
             </thead>
-            <tbody className="divide-y-2 divide-slate-200 text-slate-800 font-medium">
+            <tbody className="divide-y divide-slate-200 text-slate-800 font-medium">
               {stores.map((store, idx) => {
                 const storeNum = idx + 1;
                 const lampiranCount = store.lampiranList?.length || 0;
@@ -317,7 +362,7 @@ export function RincianSurvei3TokoCard({
                     {/* No */}
                     <td
                       className={cn(
-                        "py-3 text-center font-bold text-slate-500 border-r-2 border-slate-200",
+                        "py-3 text-center font-bold text-slate-500",
                         compact ? "px-2" : "px-3"
                       )}
                     >
@@ -329,7 +374,7 @@ export function RincianSurvei3TokoCard({
                     {/* Nama Toko */}
                     <td
                       className={cn(
-                        "py-3 border-r-2 border-slate-200",
+                        "py-3",
                         compact ? "px-2.5" : "px-3.5"
                       )}
                     >
@@ -367,7 +412,7 @@ export function RincianSurvei3TokoCard({
                     {/* Alamat Toko */}
                     <td
                       className={cn(
-                        "py-3 border-r-2 border-slate-200",
+                        "py-3",
                         compact ? "px-2.5" : "px-3.5"
                       )}
                     >
@@ -394,7 +439,7 @@ export function RincianSurvei3TokoCard({
                     {/* Volume Acuan */}
                     <td
                       className={cn(
-                        "py-3 text-center border-r-2 border-slate-200",
+                        "py-3 text-center",
                         compact ? "px-2" : "px-3"
                       )}
                     >
@@ -406,7 +451,7 @@ export function RincianSurvei3TokoCard({
                     {/* Harga Survei (Rp) */}
                     <td
                       className={cn(
-                        "py-3 border-r-2 border-slate-200",
+                        "py-3",
                         compact ? "px-2.5" : "px-3.5"
                       )}
                     >
@@ -437,7 +482,12 @@ export function RincianSurvei3TokoCard({
                     </td>
 
                     {/* Multi-Upload Lampiran Bukti Survei */}
-                    <td className={cn("py-3", compact ? "px-2.5" : "px-3.5")}>
+                    <td
+                      className={cn(
+                        "py-3",
+                        compact ? "px-2.5" : "px-3.5"
+                      )}
+                    >
                       <div
                         className={cn(
                           "space-y-1.5 mx-auto",
@@ -447,9 +497,9 @@ export function RincianSurvei3TokoCard({
                         {/* Status Count Badge jika sudah ada berkas */}
                         {lampiranCount > 0 && !compact && (
                           <div className="flex items-center justify-between pb-1 border-b border-slate-200">
-                            <span className="inline-flex items-center gap-1 text-[10px] font-extrabold text-blue-800 bg-blue-100 px-2 py-0.5 rounded-full border border-blue-300">
-                              <Paperclip className="w-3 h-3 text-[#005BAC]" />
-                              <span>{lampiranCount} Berkas Terlampir</span>
+                            <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-[#005BAC] px-2 py-0.5 rounded-full">
+                              <Paperclip className="w-3 h-3" />
+                              <span>{lampiranCount} Berkas</span>
                             </span>
                             <span className="text-[10px] text-slate-400 font-semibold">
                               Nota / Tampak / Fisik
@@ -561,12 +611,54 @@ export function RincianSurvei3TokoCard({
                         />
                       </div>
                     </td>
+
+                    {onRemoveStore && (
+                      <td className="py-3 px-2 text-center align-middle">
+                        {idx >= MIN_TOKO_SURVEI ? (
+                          <button
+                            type="button"
+                            onClick={() => handleConfirmRemoveStore(idx)}
+                            title={`Hapus Toko ${storeNum}`}
+                            className="inline-flex items-center justify-center w-8 h-8 rounded-lg bg-white border-2 border-[#ED1C24] text-[#ED1C24] hover:bg-[#ED1C24] hover:text-white transition-colors cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5 stroke-[2.2]" />
+                          </button>
+                        ) : (
+                          <span className="text-[10px] font-bold text-slate-400 select-none">
+                            Wajib
+                          </span>
+                        )}
+                      </td>
+                    )}
                   </tr>
                 );
               })}
             </tbody>
           </table>
         </div>
+
+        {/* Footer Tambah Toko (+) */}
+        {onAddStore && (
+          <div className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 bg-white border-t-2 border-slate-200">
+            <span className="text-xs font-semibold text-slate-600">
+              Minimal {MIN_TOKO_SURVEI} toko · {stores.length}/{maxStores} toko
+            </span>
+            <button
+              type="button"
+              onClick={onAddStore}
+              disabled={stores.length >= maxStores}
+              className={cn(
+                "inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl text-xs font-black transition-colors",
+                stores.length >= maxStores
+                  ? "bg-slate-200 text-slate-500 cursor-not-allowed"
+                  : "bg-[#005BAC] hover:bg-[#00488A] text-white cursor-pointer"
+              )}
+            >
+              <Plus className="w-3.5 h-3.5 stroke-[2.5]" />
+              <span>Tambah Toko</span>
+            </button>
+          </div>
+        )}
 
         {/* Info Strip */}
         <div className="flex items-start gap-2 p-3 text-xs text-slate-800 bg-slate-100 border-t-2 border-slate-200">
@@ -605,11 +697,11 @@ export function RincianSurvei3TokoCard({
           <div className="flex items-center gap-2">
             <Store className="w-4 h-4 text-[#005BAC]" />
             <h3 className="text-xs font-bold text-slate-800 tracking-wide uppercase">
-              Hasil Survei 3 Toko Pasar Lokal {materialName ? `• ${materialName}` : ""}
+              Hasil Survei {stores.length} Toko Pasar Lokal {materialName ? `• ${materialName}` : ""}
             </h3>
           </div>
           <span className="text-xs text-slate-500 font-medium">
-            Wajib 3 toko valid berjarak radius wajar
+            Minimal {MIN_TOKO_SURVEI} toko valid berjarak radius wajar
           </span>
         </div>
       )}
@@ -643,12 +735,12 @@ export function RincianSurvei3TokoCard({
                   </span>
 
                   {isFilled ? (
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-emerald-800 bg-emerald-100 px-2 py-0.5 rounded-full border border-emerald-300">
-                      <CheckCircle2 className="w-3 h-3 text-emerald-700" />
+                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-emerald-600 px-2 py-0.5 rounded-full">
+                      <CheckCircle2 className="w-3 h-3" />
                       Valid
                     </span>
                   ) : (
-                    <span className="text-[10px] font-bold text-slate-500 bg-slate-200 px-2 py-0.5 rounded-full">
+                    <span className="text-[10px] font-bold text-white bg-slate-500 px-2 py-0.5 rounded-full">
                       Kosong
                     </span>
                   )}
@@ -774,9 +866,9 @@ export function RincianSurvei3TokoCard({
                       className="flex items-center justify-between p-3 rounded-xl border-2 border-slate-200 bg-slate-50 hover:bg-slate-100 transition-colors"
                     >
                       <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-700 flex items-center justify-center shrink-0">
+                        <div className="w-8 h-8 rounded-lg bg-white border-2 border-slate-300 flex items-center justify-center shrink-0">
                           {isPdf ? (
-                            <FileText className="w-4 h-4 text-rose-600" />
+                            <FileText className="w-4 h-4 text-[#ED1C24]" />
                           ) : (
                             <ImageIcon className="w-4 h-4 text-[#005BAC]" />
                           )}
@@ -795,7 +887,7 @@ export function RincianSurvei3TokoCard({
                         href={fileUrl}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-3 py-1 text-xs font-bold text-blue-700 bg-white border-2 border-slate-200 rounded-lg hover:bg-blue-50 transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1 px-3 py-1 text-xs font-bold text-[#005BAC] bg-white border-2 border-[#005BAC] rounded-lg hover:bg-[#005BAC] hover:text-white transition-colors cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         <span>Buka</span>

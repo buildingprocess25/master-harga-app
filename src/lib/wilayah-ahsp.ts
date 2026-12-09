@@ -60,14 +60,60 @@ export interface BarisAhspWilayahTersusun {
   surveyToko: StoreSurveiWilayahInput[];
 }
 
+export const MIN_TOKO_SURVEI = 3;
+export const MAX_TOKO_SURVEI = 10;
+
 export function isKomponenHargaEditableWilayah(kategori: KategoriKoefisien): boolean {
   return kategori === "MATERIAL" || kategori === "ALAT";
+}
+
+export function buatTokoKosong(noToko: number): StoreSurveiWilayahInput {
+  return {
+    noToko,
+    namaToko: "",
+    alamatToko: "",
+    volumeAcuan: 1,
+    hargaSatuan: 0,
+    tanggalSurvei: new Date().toISOString().slice(0, 10),
+    catatanSurvei: "",
+    lampiranList: [],
+  };
+}
+
+export function hitungRataRataTokoSurvei<
+  T extends { namaToko?: string; hargaSatuan?: number; harga?: number; hargaSatuanSurvei?: number }
+>(stores: T[]): {
+  validStores: T[];
+  validCount: number;
+  totalCount: number;
+  rataRata: number;
+} {
+  const validStores = stores.filter((s) => {
+    const harga = Number(s.hargaSatuan ?? s.harga ?? s.hargaSatuanSurvei) || 0;
+    return Boolean(s.namaToko?.trim()) && harga > 0;
+  });
+  const totalHarga = validStores.reduce(
+    (acc, s) => acc + (Number(s.hargaSatuan ?? s.harga ?? s.hargaSatuanSurvei) || 0),
+    0
+  );
+  const validCount = validStores.length;
+  const rataRata =
+    validCount >= MIN_TOKO_SURVEI ? Math.round(totalHarga / validCount) : 0;
+
+  return {
+    validStores,
+    validCount,
+    totalCount: stores.length,
+    rataRata,
+  };
 }
 
 export function makeThreeStores(existing?: StoreSurveiWilayahInput[]): StoreSurveiWilayahInput[] {
   const today = new Date().toISOString().slice(0, 10);
   const src = existing ?? [];
-  return [1, 2, 3].map((num, idx) => {
+  const count = Math.max(MIN_TOKO_SURVEI, Math.min(src.length, MAX_TOKO_SURVEI));
+  return Array.from({ length: count }, (_, idx) => {
+    const num = idx + 1;
     const raw = src[idx] || src.find((s) => s.noToko === num);
     return {
       noToko: num,
@@ -81,6 +127,8 @@ export function makeThreeStores(existing?: StoreSurveiWilayahInput[]): StoreSurv
     };
   });
 }
+
+export const normalizeStoresMinThree = makeThreeStores;
 
 export function susunRincianWilayahDariInduk(
   komponenInduk: KomponenAhspIndukInput[],
@@ -113,16 +161,26 @@ export function susunRincianWilayahDariInduk(
 
     if (isKomponenHargaEditableWilayah(k.kategori)) {
       const rawStores = byRincianId.get(k.id) ?? byMasterId.get(k.masterKoefisienId) ?? [];
+      if (rawStores.length > MAX_TOKO_SURVEI) {
+        throw new Error(
+          `Komponen "${k.namaKomponen}" maksimal ${MAX_TOKO_SURVEI} toko survei.`
+        );
+      }
       const validStores = rawStores.filter(
         (s) => Boolean(s.namaToko?.trim()) && Number(s.hargaSatuan) > 0
       );
-      if (validStores.length < 3) {
+      if (validStores.length < MIN_TOKO_SURVEI) {
         throw new Error(
-          `Komponen "${k.namaKomponen}" wajib memiliki 3 toko valid dengan harga > 0.`
+          `Komponen "${k.namaKomponen}" wajib memiliki minimal ${MIN_TOKO_SURVEI} toko valid dengan harga > 0.`
+        );
+      }
+      if (validStores.length > MAX_TOKO_SURVEI) {
+        throw new Error(
+          `Komponen "${k.namaKomponen}" maksimal ${MAX_TOKO_SURVEI} toko survei.`
         );
       }
 
-      const tigaToko = validStores.slice(0, 3).map((s, idx) => ({
+      const storesTersimpan = validStores.map((s, idx) => ({
         ...s,
         noToko: idx + 1,
         namaToko: s.namaToko.trim(),
@@ -132,10 +190,9 @@ export function susunRincianWilayahDariInduk(
         catatanSurvei: (s.catatanSurvei ?? s.catatan ?? "").trim(),
       }));
 
-      hargaAcuan = Math.round(
-        (tigaToko[0].hargaSatuan + tigaToko[1].hargaSatuan + tigaToko[2].hargaSatuan) / 3
-      );
-      surveyToko = tigaToko;
+      const totalHarga = storesTersimpan.reduce((acc, s) => acc + s.hargaSatuan, 0);
+      hargaAcuan = Math.round(totalHarga / storesTersimpan.length);
+      surveyToko = storesTersimpan;
     }
 
     const subtotal = bulat2(k.nilaiKoefisien * hargaAcuan * (1 + k.marginPersen / 100));

@@ -4,14 +4,16 @@ import React, { useState, useEffect, useMemo } from "react";
 import {
   Layers,
   ShieldCheck,
-  Search,
   RotateCcw,
   Plus,
   ChevronDown,
-  Building2,
 } from "lucide-react";
 import Swal from "sweetalert2";
 import { AppLayoutShell } from "@/components/global/AppLayoutShell";
+import {
+  WorkspacePageHeader,
+  WorkspaceToolbar,
+} from "@/components/global/WorkspaceToolbar";
 import { PengajuanHargaTable } from "@/components/global/table/PengajuanHargaTable";
 import {
   TambahPengajuanModal,
@@ -446,162 +448,20 @@ export default function BMManagerPage() {
         { label: "B&M Manager" },
       ]}
     >
-      <div className="space-y-5">
-        {/* Tab Switcher Navigation */}
-        <div className="flex items-center gap-2 border-b-2 border-slate-200">
-          <button
-            onClick={() => setActiveTab("materials")}
-            className={`flex items-center gap-2 px-4 py-2.5 font-bold text-xs md:text-sm border-b-2 transition-all cursor-pointer ${
-              activeTab === "materials"
-                ? "border-red-600 text-red-600"
-                : "border-transparent text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            <Layers className="w-4 h-4" />
-            <span>Pengajuan Spesifikasi</span>
-            <span
-              className={`text-[11px] px-2 py-0.5 rounded-full font-bold ${
-                activeTab === "materials"
-                  ? "bg-red-100 text-red-700 border border-red-300"
-                  : "bg-slate-100 text-slate-600"
-              }`}
-            >
-              {filteredMaterials.length}
-            </span>
-          </button>
-
-          <button
-            onClick={() => setActiveTab("approvals")}
-            className={`flex items-center gap-2 px-4 py-2.5 font-bold text-xs md:text-sm border-b-2 transition-all cursor-pointer ${
-              activeTab === "approvals"
-                ? "border-red-600 text-red-600"
-                : "border-transparent text-slate-500 hover:text-slate-800"
-            }`}
-          >
-            <ShieldCheck className="w-4 h-4" />
-            <span>Persetujuan Harga</span>
-            {pendingApprovals.length > 0 && (
-              <span className="text-[11px] px-2 py-0.5 rounded-full font-bold bg-amber-600 text-white">
-                {pendingApprovals.length} Menunggu
-              </span>
-            )}
-          </button>
-        </div>
-
-        {/* Search, Filter & Action Toolbar */}
-        <div className="bg-white p-3.5 rounded-xl border-2 border-slate-300 shadow-2xs flex flex-col xl:flex-row gap-2.5 items-stretch xl:items-center justify-between">
-          {/* Left: Search & Filter Selects */}
-          <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center flex-1 flex-wrap">
-            <div className="relative flex-1 min-w-[200px]">
-              <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-slate-400" />
-              <input
-                type="text"
-                value={filters.search}
-                onChange={(e) =>
-                  setFilters((prev) => ({ ...prev, search: e.target.value }))
-                }
-                placeholder="Cari kode, material, merk, kategori..."
-                className="w-full pl-9 pr-3 h-9 rounded-lg text-xs border-2 border-slate-300 bg-white text-slate-800 focus:border-red-600 focus:outline-none"
-              />
-            </div>
-
-            {/* Indikator Cabang Terkunci (Sesuai Hak Akses B&M Manager) */}
-            <div
-              className="h-9 px-3.5 rounded-lg border-2 border-slate-300 bg-slate-100 flex items-center gap-1.5 text-xs font-bold text-slate-700 shrink-0 select-none shadow-2xs"
-              title="Hanya menampilkan pengajuan untuk cabang Anda"
-            >
-              <Building2 className="w-3.5 h-3.5 text-red-600" />
-              <span>{userCabang}</span>
-            </div>
-
-            {activeTab === "materials" && (
-              <>
-                {/* Kategori Filter */}
-                <div className="w-full sm:w-40">
-                  <select
-                    value={filters.kategori}
-                    onChange={(e) =>
-                      setFilters((prev) => ({ ...prev, kategori: e.target.value }))
-                    }
-                    className="w-full h-9 px-3 rounded-lg text-xs border-2 border-slate-300 bg-white text-slate-800 font-medium focus:border-red-600 focus:outline-none cursor-pointer"
-                  >
-                    <option value="all">Semua Kategori</option>
-                    {categories.map((c) => (
-                      <option key={c} value={c}>
-                        {c}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Merk Filter */}
-                <div className="w-full sm:w-36">
-                  <select
-                    value={filters.merk}
-                    onChange={(e) =>
-                      setFilters((prev) => ({ ...prev, merk: e.target.value }))
-                    }
-                    className="w-full h-9 px-3 rounded-lg text-xs border-2 border-slate-300 bg-white text-slate-800 font-medium focus:border-red-600 focus:outline-none cursor-pointer"
-                  >
-                    <option value="all">Semua Merk</option>
-                    {brands.map((b) => (
-                      <option key={b} value={b}>
-                        {b}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-
-                {/* Implementasi / Posisi Filter */}
-                <div className="w-full sm:w-36">
-                  <select
-                    value={filters.implementasi}
-                    onChange={(e) =>
-                      setFilters((prev) => ({
-                        ...prev,
-                        implementasi: e.target.value,
-                      }))
-                    }
-                    className="w-full h-9 px-3 rounded-lg text-xs border-2 border-slate-300 bg-white text-slate-800 font-medium focus:border-red-600 focus:outline-none cursor-pointer"
-                  >
-                    <option value="all">Semua Posisi</option>
-                    <option value="Lantai">Lantai</option>
-                    <option value="Dinding">Dinding</option>
-                    <option value="Lantai Gerai">Lantai Gerai</option>
-                    <option value="Dinding Gerai">Dinding Gerai</option>
-                  </select>
-                </div>
-              </>
-            )}
-
-            {/* Reset Filters */}
-            {(filters.search ||
-              filters.kategori !== "all" ||
-              filters.merk !== "all" ||
-              filters.implementasi !== "all") && (
-              <button
-                type="button"
-                onClick={handleResetFilters}
-                className="h-9 px-3 rounded-lg text-xs font-bold text-slate-600 hover:text-slate-900 border-2 border-slate-200 hover:border-slate-300 flex items-center gap-1.5 cursor-pointer bg-slate-50"
-              >
-                <RotateCcw className="w-3.5 h-3.5" />
-                <span>Reset</span>
-              </button>
-            )}
-          </div>
-
-          {/* Right: Tambah Pengajuan Action */}
-          <div className="flex items-center gap-2 shrink-0 pt-2 xl:pt-0 border-t xl:border-t-0 border-slate-100 relative">
-            {/* Tambah Pengajuan Dropdown */}
+      <div className="space-y-4">
+        <WorkspacePageHeader
+          title="Pengajuan Harga"
+          subtitle="Kelola spesifikasi material dan persetujuan survei cabang."
+          actions={
             <div className="relative">
               <button
                 type="button"
                 onClick={() => setIsDropdownOpen((prev) => !prev)}
-                className="h-9 px-3.5 rounded-lg text-xs font-bold text-white bg-red-600 hover:bg-red-700 flex items-center gap-1.5 cursor-pointer shadow-xs"
+                className="h-9 px-3.5 rounded-lg text-xs font-bold text-white bg-[#ED1C24] hover:bg-red-700 flex items-center gap-1.5 cursor-pointer shadow-xs transition-colors"
               >
                 <Plus className="w-4 h-4" />
                 <span>Tambah Pengajuan</span>
-                <ChevronDown className="w-3.5 h-3.5 opacity-80" />
+                <ChevronDown className="w-3.5 h-3.5" />
               </button>
 
               {isDropdownOpen && (
@@ -632,7 +492,7 @@ export default function BMManagerPage() {
                     }}
                     className="w-full text-left p-2 hover:bg-slate-100 rounded-lg flex items-center gap-2.5 cursor-pointer"
                   >
-                    <div className="w-7 h-7 rounded-lg bg-blue-700 text-white flex items-center justify-center shrink-0">
+                    <div className="w-7 h-7 rounded-lg bg-[#005BAC] text-white flex items-center justify-center shrink-0">
                       <RotateCcw className="w-4 h-4" />
                     </div>
                     <div>
@@ -643,8 +503,94 @@ export default function BMManagerPage() {
                 </div>
               )}
             </div>
-          </div>
-        </div>
+          }
+        />
+
+        <WorkspaceToolbar
+          tabs={[
+            {
+              key: "materials",
+              label: "Pengajuan Spesifikasi",
+              count: filteredMaterials.length,
+              icon: <Layers className="w-4 h-4" />,
+              tone: "red",
+            },
+            {
+              key: "approvals",
+              label: "Persetujuan Harga",
+              count: pendingApprovals.length,
+              icon: <ShieldCheck className="w-4 h-4" />,
+              tone: "amber",
+              alertBadge: true,
+            },
+          ]}
+          activeTab={activeTab}
+          onTabChange={(key) => setActiveTab(key as "materials" | "approvals")}
+          searchValue={filters.search}
+          onSearchChange={(val) =>
+            setFilters((prev) => ({ ...prev, search: val }))
+          }
+          searchPlaceholder="Cari kode, material, merk, kategori..."
+          hasActiveFilters={Boolean(
+            filters.search ||
+              filters.kategori !== "all" ||
+              filters.merk !== "all" ||
+              filters.implementasi !== "all"
+          )}
+          onResetFilters={handleResetFilters}
+          filters={
+            activeTab === "materials" ? (
+              <>
+                <select
+                  value={filters.kategori}
+                  onChange={(e) =>
+                    setFilters((prev) => ({ ...prev, kategori: e.target.value }))
+                  }
+                  className="h-9 px-3 rounded-lg text-xs border-2 border-slate-300 bg-white text-slate-800 font-bold focus:border-[#005BAC] focus:outline-none cursor-pointer"
+                >
+                  <option value="all">Semua Kategori</option>
+                  {categories.map((c) => (
+                    <option key={c} value={c}>
+                      {c}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  value={filters.merk}
+                  onChange={(e) =>
+                    setFilters((prev) => ({ ...prev, merk: e.target.value }))
+                  }
+                  className="h-9 px-3 rounded-lg text-xs border-2 border-slate-300 bg-white text-slate-800 font-bold focus:border-[#005BAC] focus:outline-none cursor-pointer"
+                >
+                  <option value="all">Semua Merk</option>
+                  {brands.map((b) => (
+                    <option key={b} value={b}>
+                      {b}
+                    </option>
+                  ))}
+                </select>
+
+                <select
+                  value={filters.implementasi}
+                  onChange={(e) =>
+                    setFilters((prev) => ({
+                      ...prev,
+                      implementasi: e.target.value,
+                    }))
+                  }
+                  className="h-9 px-3 rounded-lg text-xs border-2 border-slate-300 bg-white text-slate-800 font-bold focus:border-[#005BAC] focus:outline-none cursor-pointer"
+                >
+                  <option value="all">Semua Posisi</option>
+                  <option value="Lantai">Lantai</option>
+                  <option value="Dinding">Dinding</option>
+                  <option value="Lantai Gerai">Lantai Gerai</option>
+                  <option value="Dinding Gerai">Dinding Gerai</option>
+                </select>
+              </>
+            ) : undefined
+          }
+        />
 
         {/* TAB 1: Daftar Spesifikasi Material */}
         {activeTab === "materials" && (

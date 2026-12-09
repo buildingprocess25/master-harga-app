@@ -1,11 +1,9 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import {
   FileText,
-  Calendar,
-  Building2,
   Download,
   FileSpreadsheet,
   ChevronDown,
@@ -23,9 +21,7 @@ import { StatusBadge } from "./atoms/StatusBadge";
 import { TableEmptyState } from "./atoms/TableEmptyState";
 import { TableLoadingSkeleton } from "./atoms/TableLoadingSkeleton";
 
-import { MaterialSpecCell } from "./molecules/MaterialSpecCell";
 import { CategoryAreaCell } from "./molecules/CategoryAreaCell";
-import { DescriptionCell } from "./molecules/DescriptionCell";
 import { TableActionButtons } from "./molecules/TableActionButtons";
 
 export interface PengajuanHargaTableProps {
@@ -70,6 +66,7 @@ export function PengajuanHargaTable({
   groupByPaket = true,
 }: PengajuanHargaTableProps) {
   const pathname = usePathname();
+  const router = useRouter();
   const [isGrouped, setIsGrouped] = useState(groupByPaket);
   const [collapsedPakets, setCollapsedPakets] = useState<Record<string, boolean>>({});
 
@@ -122,15 +119,14 @@ export function PengajuanHargaTable({
     }));
   };
 
-  // Hitung jumlah kolom dinamis untuk skeleton & empty state
-  // Base: No (1) + Kode (1) + Material (1) + Deskripsi (1) + Kategori (1) + Aksi (1) = 6
+  // Kolom ringkas 6–7 kolom (Sparta Energy / VP pattern):
+  // Base 4: No (1) + Item & Spesifikasi (1) + Kategori & Area (1) + Aksi (1)
+  const showCabangTanggal = showCabang || showTanggal;
   const totalCols =
-    6 +
-    (showTanggal ? 1 : 0) +
-    (showCabang ? 1 : 0) +
+    4 +
+    (showCabangTanggal ? 1 : 0) +
     (showHarga ? 1 : 0) +
-    (showStatus ? 1 : 0) +
-    (showCatatanReview ? 1 : 0);
+    (showStatus ? 1 : 0);
 
   // Default handler untuk popup Catatan Review via SweetAlert2 (Solid standard)
   const handleDefaultViewCatatan = (item: PengajuanHargaItem) => {
@@ -162,19 +158,15 @@ export function PengajuanHargaTable({
       className={`bg-white rounded-xl border-2 border-slate-300 shadow-xs overflow-hidden ${className}`}
     >
       {/* Table Card Header with Counter, Paket Grouping Toggle & Export Actions */}
-      <div className="px-5 py-3.5 border-b-2 border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="px-5 py-3 border-b-2 border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="flex items-center gap-2.5 flex-wrap">
           <span className="text-xs font-black uppercase tracking-wider text-slate-800">
             {title}
           </span>
-          <span className="text-[11px] bg-[#005BAC] text-white px-2.5 py-0.5 rounded-full font-bold">
-            {items.length} Material
+          <span className="text-xs font-semibold text-slate-600">
+            · {items.length} item
+            {isGrouped && paketGroups.length > 0 ? ` · ${paketGroups.length} grup` : ""}
           </span>
-          {isGrouped && paketGroups.length > 0 && (
-            <span className="text-[11px] bg-slate-800 text-white px-2.5 py-0.5 rounded-full font-bold">
-              {paketGroups.length} Paket
-            </span>
-          )}
         </div>
 
         <div className="flex items-center gap-2 flex-wrap">
@@ -186,7 +178,7 @@ export function PengajuanHargaTable({
                 ? "bg-[#005BAC] border-[#005BAC] text-white hover:bg-[#004585]"
                 : "bg-white border-slate-300 text-slate-700 hover:bg-slate-100"
             }`}
-            title="Alihkan tampilan grup paket pengajuan harian"
+            title="Alihkan tampilan grup pengajuan harian"
           >
             <Layers className="w-3.5 h-3.5" />
             <span>{isGrouped ? "Grup Paket" : "Semua Baris"}</span>
@@ -208,10 +200,10 @@ export function PengajuanHargaTable({
                 type="button"
                 onClick={() => exportToExcel(items, exportFilename)}
                 disabled={loading || items.length === 0}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-[#0F8A5F] bg-white hover:bg-emerald-50 text-[#0F8A5F] text-xs font-bold cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border-2 border-[#0F8A5F] bg-white hover:bg-[#0F8A5F] text-[#0F8A5F] hover:text-white text-xs font-bold cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed shadow-xs"
                 title="Ekspor data ke format Excel"
               >
-                <FileSpreadsheet className="w-3.5 h-3.5 text-[#0F8A5F]" />
+                <FileSpreadsheet className="w-3.5 h-3.5" />
                 <span>Excel</span>
               </button>
             </>
@@ -224,59 +216,44 @@ export function PengajuanHargaTable({
         <table className="w-full border-collapse text-left text-xs">
           <thead>
             <tr className="bg-slate-100 border-b-2 border-slate-200 text-slate-700 font-extrabold uppercase tracking-wider text-[11px]">
-              <th className="text-center px-3 py-3 border-r-2 border-slate-200 whitespace-nowrap w-12">
+              <th className="text-center px-3 py-3 whitespace-nowrap w-10">
                 No
               </th>
-              <th className="text-center px-3.5 py-3 border-r-2 border-slate-200 whitespace-nowrap">
-                Kode
+              <th className="px-3.5 py-3 whitespace-nowrap min-w-[260px]">
+                Item &amp; Spesifikasi
               </th>
-
-              {showTanggal && (
-                <th className="px-3 py-3 border-r-2 border-slate-200 whitespace-nowrap text-center w-28">
-                  Tanggal
-                </th>
-              )}
-
-              {showCabang && (
-                <th className="px-3 py-3 border-r-2 border-slate-200 whitespace-nowrap text-center w-32">
-                  Cabang / Wilayah
-                </th>
-              )}
-
-              <th className="px-3.5 py-3 border-r-2 border-slate-200 whitespace-nowrap">
-                Material &amp; Spesifikasi
-              </th>
-              <th className="px-3.5 py-3 border-r-2 border-slate-200 whitespace-nowrap">
-                Deskripsi Lengkap
-              </th>
-              <th className="px-3.5 py-3 border-r-2 border-slate-200 whitespace-nowrap">
+              <th className="px-3.5 py-3 whitespace-nowrap min-w-[150px]">
                 Kategori &amp; Area
               </th>
 
+              {showCabangTanggal && (
+                <th className="px-3.5 py-3 whitespace-nowrap min-w-[140px]">
+                  {showCabang && showTanggal
+                    ? "Cabang & Tanggal"
+                    : showCabang
+                      ? "Cabang / Wilayah"
+                      : "Tanggal"}
+                </th>
+              )}
+
               {showHarga && (
-                <th className="text-left px-3.5 py-3 border-r-2 border-slate-200 whitespace-nowrap">
+                <th className="text-right px-3.5 py-3 whitespace-nowrap">
                   Estimasi Harga
                 </th>
               )}
 
               {showStatus && (
-                <th className="px-3 py-3 border-r-2 border-slate-200 text-center w-36 min-w-32">
+                <th className="px-3.5 py-3 text-center w-36 min-w-32">
                   Status
                 </th>
               )}
 
-              {showCatatanReview && (
-                <th className="px-3.5 py-3 border-r-2 border-slate-200 whitespace-nowrap text-center">
-                  Catatan Review
-                </th>
-              )}
-
-              <th className="text-center px-3.5 py-3 whitespace-nowrap">
+              <th className="text-right px-3.5 py-3 whitespace-nowrap">
                 Aksi
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y-2 divide-slate-100 text-slate-800">
+          <tbody className="divide-y divide-slate-200 text-slate-800">
             {loading ? (
               <TableLoadingSkeleton colSpan={totalCols} rowCount={5} />
             ) : items.length === 0 ? (
@@ -290,202 +267,194 @@ export function PengajuanHargaTable({
               (() => {
                 const renderItemRow = (item: PengajuanHargaItem, idx: number) => {
                   const kode = item.kode || item.kodeItem || item.noTiket || "-";
-                const nama = item.item || item.namaItem || "-";
-                const tgl = item.tanggalPengajuan || item.createdAt;
-                const cabangName =
-                  item.cabang ||
-                  item.namaCabang ||
-                  (item.cakupanHarga === "KHUSUS_WILAYAH"
-                    ? item.namaWilayah || "Wilayah"
-                    : "Induk Cabang");
-                const deskripsi =
-                  item.deskripsiOtomatis ||
-                  `${nama} ${item.merk ? `Merk: ${item.merk}` : ""} ${item.ukuran ? `Ukuran: ${item.ukuran}` : ""}`.trim();
-                const harga =
-                  item.totalHargaSatuan ||
-                  item.estimasiHarga ||
-                  item.hargaAcuanPasar;
-                const isPendingBm = item.status === "PENDING_BM_MGR";
-                const catatan = item.catatanReview || item.catatanReviewTerakhir;
+                  const nama = item.item || item.namaItem || "-";
+                  const tgl = item.tanggalPengajuan || item.createdAt;
+                  const cabangName =
+                    item.cabang ||
+                    item.namaCabang ||
+                    (item.cakupanHarga === "KHUSUS_WILAYAH"
+                      ? item.namaWilayah || "Wilayah"
+                      : "Induk Cabang");
+                  const deskripsi =
+                    item.deskripsiOtomatis ||
+                    `${nama} ${item.merk ? `Merk: ${item.merk}` : ""} ${item.ukuran ? `Ukuran: ${item.ukuran}` : ""}`.trim();
+                  const subSpec =
+                    [item.merk, item.ukuran, item.warna, item.tipe]
+                      .filter(Boolean)
+                      .join(" · ") || deskripsi;
+                  const harga =
+                    item.totalHargaSatuan ||
+                    item.estimasiHarga ||
+                    item.hargaAcuanPasar;
+                  const isPendingBm = item.status === "PENDING_BM_MGR";
+                  const catatan = item.catatanReview || item.catatanReviewTerakhir;
 
-                const detailLink = getDetailHref
-                  ? getDetailHref(item)
-                  : `${pathname}/${item.id}`;
+                  const detailLink = getDetailHref
+                    ? getDetailHref(item)
+                    : `${pathname}/${item.id}`;
 
-                return (
-                  <tr
-                    key={item.id || idx}
-                    className={`transition-colors ${
-                      isPendingBm
-                        ? "bg-amber-50 hover:bg-amber-100/70"
-                        : "hover:bg-slate-50"
-                    }`}
-                  >
-                    {/* 1. No */}
-                    <td className="text-center px-3 py-3 font-bold text-slate-600 border-r-2 border-slate-100">
-                      {idx + 1}
-                    </td>
+                  return (
+                    <tr
+                      key={item.id || idx}
+                      onClick={() => router.push(detailLink)}
+                      className={`bg-white hover:bg-slate-50 transition-colors cursor-pointer ${
+                        isPendingBm ? "border-l-4 border-l-amber-500" : ""
+                      }`}
+                    >
+                      {/* 1. No */}
+                      <td className="text-center px-3 py-3.5 font-bold text-slate-500 font-mono tabular-nums">
+                        {idx + 1}
+                      </td>
 
-                    {/* 2. Kode Item / No Tiket */}
-                    <td className="px-3.5 py-3 border-r-2 border-slate-100 text-center">
-                      <CodeBadge
-                        code={kode}
-                        isTrial={Boolean(item.isTrial)}
-                      />
-                    </td>
-
-                    {/* 3. Tanggal Pengajuan */}
-                    {showTanggal && (
-                      <td className="px-3 py-3 border-r-2 border-slate-100 text-center whitespace-nowrap">
-                        <div className="inline-flex items-center gap-1.5 text-[11px] font-mono text-slate-700 bg-white px-2 py-0.5 rounded border border-slate-300 font-bold">
-                          <Calendar className="w-3 h-3 text-slate-500" />
-                          <span>{formatTanggal(tgl)}</span>
+                      {/* 2. Item & Spesifikasi (2 baris padat) */}
+                      <td className="px-3.5 py-3.5 min-w-[260px]">
+                        <div className="flex items-center gap-2 flex-wrap">
+                          <CodeBadge
+                            code={kode}
+                            isTrial={Boolean(item.isTrial)}
+                          />
+                          <span className="font-bold text-slate-900 text-xs">
+                            {nama}
+                          </span>
                         </div>
+                        {subSpec && (
+                          <p
+                            className="text-[11px] text-slate-500 font-medium truncate max-w-[340px] mt-1"
+                            title={deskripsi || subSpec}
+                          >
+                            {subSpec}
+                          </p>
+                        )}
                       </td>
-                    )}
 
-                    {/* 4. Cabang / Wilayah */}
-                    {showCabang && (
-                      <td className="px-3 py-3 border-r-2 border-slate-100 text-center whitespace-nowrap">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white text-[#005BAC] border-2 border-blue-200">
-                          <Building2 className="w-3 h-3 text-[#005BAC]" />
-                          <span>{cabangName}</span>
-                        </span>
+                      {/* 3. Kategori & Area */}
+                      <td className="px-3.5 py-3.5 min-w-[150px]">
+                        <CategoryAreaCell
+                          kategori={item.kategori}
+                          implementasi={item.implementasi}
+                          lokasi={item.lokasi}
+                        />
                       </td>
-                    )}
 
-                    {/* 5. Material & Spesifikasi */}
-                    <td className="px-3.5 py-3 border-r-2 border-slate-100">
-                      <MaterialSpecCell
-                        item={nama}
-                        merk={item.merk}
-                        ukuran={item.ukuran}
-                      />
-                    </td>
+                      {/* 4. Cabang & Tanggal (2 baris terstruktur) */}
+                      {showCabangTanggal && (
+                        <td className="px-3.5 py-3.5 whitespace-nowrap">
+                          {showCabang ? (
+                            <>
+                              <div className="text-xs font-bold text-slate-800">
+                                {cabangName}
+                              </div>
+                              {showTanggal && (
+                                <div className="text-[11px] font-mono text-slate-500 tabular-nums mt-0.5">
+                                  {formatTanggal(tgl)}
+                                </div>
+                              )}
+                            </>
+                          ) : (
+                            <span className="text-xs font-mono text-slate-700 tabular-nums">
+                              {formatTanggal(tgl)}
+                            </span>
+                          )}
+                        </td>
+                      )}
 
-                    {/* 6. Deskripsi Lengkap */}
-                    <td className="px-3.5 py-3 border-r-2 border-slate-100">
-                      <DescriptionCell
-                        description={deskripsi}
-                        detailHref={detailLink}
-                      />
-                    </td>
+                      {/* 5. Estimasi Harga */}
+                      {showHarga && (
+                        <td className="px-3.5 py-3.5 text-right whitespace-nowrap">
+                          <PriceCell
+                            price={harga}
+                            satuan={item.satuan}
+                            className="items-end tabular-nums"
+                          />
+                        </td>
+                      )}
 
-                    {/* 7. Kategori & Area */}
-                    <td className="px-3.5 py-3 border-r-2 border-slate-100">
-                      <CategoryAreaCell
-                        kategori={item.kategori}
-                        implementasi={item.implementasi}
-                        lokasi={item.lokasi}
-                      />
-                    </td>
+                      {/* 6. Status Badge */}
+                      {showStatus && (
+                        <td className="px-3.5 py-3.5 text-center w-36 min-w-32">
+                          <div className="flex items-center justify-center">
+                            <StatusBadge
+                              status={item.status}
+                              isTrial={item.isTrial}
+                            />
+                          </div>
+                        </td>
+                      )}
 
-                    {/* 8. Estimasi Harga */}
-                    {showHarga && (
-                      <td className="px-3.5 py-3 border-r-2 border-slate-100 whitespace-nowrap">
-                        <PriceCell price={harga} satuan={item.satuan} />
-                      </td>
-                    )}
-
-                    {/* 9. Status Badge */}
-                    {showStatus && (
-                      <td className="px-3 py-3 text-center border-r-2 border-slate-100 w-36 min-w-32">
-                        <div className="flex items-center justify-center">
-                          <StatusBadge
-                            status={item.status}
-                            isTrial={item.isTrial}
+                      {/* 7. Aksi (stopPropagation agar tidak memicu row-click ganda) */}
+                      <td
+                        className="text-right px-3.5 py-3.5 whitespace-nowrap"
+                        onClick={(e) => e.stopPropagation()}
+                      >
+                        <div className="inline-flex items-center justify-end gap-1.5">
+                          {showCatatanReview && catatan && (
+                            <button
+                              type="button"
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                if (onViewCatatan) {
+                                  onViewCatatan(item);
+                                } else {
+                                  handleDefaultViewCatatan(item);
+                                }
+                              }}
+                              className="h-7 text-[11px] px-2.5 border-2 border-amber-600 bg-white hover:bg-amber-600 text-amber-700 hover:text-white rounded-lg inline-flex items-center gap-1 font-bold cursor-pointer shadow-xs transition-colors"
+                              title="Lihat catatan review"
+                            >
+                              <FileText className="w-3.5 h-3.5" />
+                              <span>Catatan</span>
+                            </button>
+                          )}
+                          <TableActionButtons
+                            item={item}
+                            detailHref={getDetailHref}
+                            renderCustomAction={renderAction}
                           />
                         </div>
                       </td>
-                    )}
-
-                    {/* 10. Catatan Review */}
-                    {showCatatanReview && (
-                      <td className="px-3.5 py-3 text-center border-r-2 border-slate-100 whitespace-nowrap">
-                        {catatan ? (
-                          <button
-                            type="button"
-                            onClick={() => {
-                              if (onViewCatatan) {
-                                onViewCatatan(item);
-                              } else {
-                                handleDefaultViewCatatan(item);
-                              }
-                            }}
-                            className="h-7 text-[11px] px-2.5 border-2 border-amber-400 bg-amber-100 hover:bg-amber-200 text-amber-900 rounded-lg inline-flex items-center gap-1.5 font-bold cursor-pointer shadow-xs transition-colors"
-                          >
-                            <FileText className="w-3.5 h-3.5 text-amber-700" />
-                            <span>Lihat Catatan</span>
-                          </button>
-                        ) : (
-                          <span className="text-slate-400 font-bold text-xs">-</span>
-                        )}
-                      </td>
-                    )}
-
-                    {/* 11. Aksi */}
-                    <td className="text-center px-3.5 py-3 whitespace-nowrap">
-                      <TableActionButtons
-                        item={item}
-                        detailHref={getDetailHref}
-                        renderCustomAction={renderAction}
-                      />
-                    </td>
-                  </tr>
-                );
-              };
-
-              if (!isGrouped) {
-                return items.map((item, idx) => renderItemRow(item, idx));
-              }
-
-              return paketGroups.map((group) => {
-                const isCollapsed = Boolean(collapsedPakets[group.paketKey]);
-                const statusEntries = Object.entries(group.statusCounts);
-                return (
-                  <React.Fragment key={group.paketKey}>
-                    <tr
-                      onClick={() => togglePaketCollapse(group.paketKey)}
-                      className="bg-slate-800 hover:bg-slate-900 text-white cursor-pointer select-none border-b-2 border-slate-300"
-                    >
-                      <td colSpan={totalCols} className="px-4 py-2.5">
-                        <div className="flex flex-wrap items-center justify-between gap-2">
-                          <div className="flex items-center gap-2.5 flex-wrap">
-                            {isCollapsed ? (
-                              <ChevronRight className="w-4 h-4 text-slate-300 shrink-0" />
-                            ) : (
-                              <ChevronDown className="w-4 h-4 text-slate-300 shrink-0" />
-                            )}
-                            <span className="text-xs font-bold text-white">
-                              {group.cabangLabel}
-                            </span>
-                            <span className="text-[11px] font-semibold text-slate-300">
-                              &bull; {group.tanggalLabel}
-                            </span>
-                            <span className="px-2 py-0.5 rounded bg-emerald-600 text-white text-[10px] font-black">
-                              {group.items.length} Item
-                            </span>
-                          </div>
-
-                          <div className="flex items-center gap-1.5 flex-wrap">
-                            {statusEntries.map(([st, count]) => (
-                              <span
-                                key={st}
-                                className="px-2 py-0.5 rounded bg-slate-700 border border-slate-500 text-white text-[10px] font-bold"
-                              >
-                                {count} {st.replace(/_/g, " ")}
-                              </span>
-                            ))}
-                          </div>
-                        </div>
-                      </td>
                     </tr>
-                    {!isCollapsed &&
-                      group.items.map((item, idx) => renderItemRow(item, idx))}
-                  </React.Fragment>
-                );
-              });
-            })()
+                  );
+                };
+
+                if (!isGrouped) {
+                  return items.map((item, idx) => renderItemRow(item, idx));
+                }
+
+                return paketGroups.map((group) => {
+                  const isCollapsed = Boolean(collapsedPakets[group.paketKey]);
+                  return (
+                    <React.Fragment key={group.paketKey}>
+                      <tr
+                        onClick={() => togglePaketCollapse(group.paketKey)}
+                        className="bg-slate-100 hover:bg-slate-200 text-slate-900 cursor-pointer select-none border-b-2 border-slate-300 border-l-4 border-l-[#005BAC] transition-colors"
+                      >
+                        <td colSpan={totalCols} className="px-4 py-2.5">
+                          <div className="flex flex-wrap items-center justify-between gap-2">
+                            <div className="flex items-center gap-2.5 flex-wrap">
+                              {isCollapsed ? (
+                                <ChevronRight className="w-4 h-4 text-slate-600 shrink-0" />
+                              ) : (
+                                <ChevronDown className="w-4 h-4 text-slate-600 shrink-0" />
+                              )}
+                              <span className="text-xs font-extrabold text-slate-900">
+                                {group.cabangLabel}
+                              </span>
+                              <span className="text-[11px] font-semibold text-slate-600">
+                                &bull; {group.tanggalLabel}
+                              </span>
+                              <span className="px-2 py-0.5 rounded-md bg-[#005BAC] text-white text-[10px] font-black">
+                                {group.items.length} Item
+                              </span>
+                            </div>
+                          </div>
+                        </td>
+                      </tr>
+                      {!isCollapsed &&
+                        group.items.map((item, idx) => renderItemRow(item, idx))}
+                    </React.Fragment>
+                  );
+                });
+              })()
             )}
           </tbody>
         </table>

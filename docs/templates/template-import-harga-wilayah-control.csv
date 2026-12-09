@@ -1,0 +1,4 @@
+kode_cabang;nama_wilayah;kode_item;kode_divisi;harga_wilayah;berlaku_sejak;catatan
+CKK;Wilayah Balaraja;SIP-001;DIV-BLD;225000;2026-12-01;Penyesuaian jarak kirim Balaraja
+CKK;Wilayah Tangerang Barat;SIP-001;DIV-BLD;218000;2026-12-01;Harga khusus area barat
+BDG;Wilayah Soreang;SIP-001;DIV-BLD;215000;2026-12-01;Referensi Excel Control Q4

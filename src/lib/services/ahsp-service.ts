@@ -16,6 +16,7 @@ export interface OpsiKoefisien {
   satuan: string;
   nilaiKoefisienDefault: number;
   hargaAcuanDefault: number | null;
+  sumberHargaAcuan?: "CABANG" | "DEFAULT";
   wajibSurveiToko: boolean;
 }
 
@@ -27,20 +28,30 @@ function petakanKoefisien(k: {
   nilaiKoefisienDefault: Prisma.Decimal;
   hargaAcuanDefault: Prisma.Decimal | null;
   wajibSurveiToko: boolean;
+  hargaPerCabang?: Array<{ hargaAcuan: Prisma.Decimal }>;
 }): OpsiKoefisien {
+  const hargaCabang = k.hargaPerCabang?.[0]?.hargaAcuan?.toNumber() ?? null;
+  const hargaDefault = k.hargaAcuanDefault?.toNumber() ?? null;
   return {
     id: k.id,
     kategori: k.kategoriKomponen as KategoriKoefisien,
     namaKomponen: k.namaKomponen,
     satuan: k.satuan,
     nilaiKoefisienDefault: k.nilaiKoefisienDefault.toNumber(),
-    hargaAcuanDefault: k.hargaAcuanDefault?.toNumber() ?? null,
+    hargaAcuanDefault: hargaCabang ?? hargaDefault,
+    sumberHargaAcuan: hargaCabang !== null ? "CABANG" : "DEFAULT",
     wajibSurveiToko: k.wajibSurveiToko,
   };
 }
 
-/** Koefisien baku aktif per divisi (opsional kategori & kata kunci) untuk combobox. */
-export async function cariKoefisien(params: { divisiId: string; kategori?: string; q?: string; limit?: number }) {
+/** Koefisien baku aktif per divisi (opsional kategori, kata kunci & prefill cabang) untuk combobox. */
+export async function cariKoefisien(params: {
+  divisiId: string;
+  kategori?: string;
+  q?: string;
+  limit?: number;
+  cabangId?: string;
+}) {
   const q = params.q?.trim();
   const rows = await prisma.masterKoefisien.findMany({
     where: {
@@ -49,6 +60,17 @@ export async function cariKoefisien(params: { divisiId: string; kategori?: strin
       ...(params.kategori ? { kategoriKomponen: params.kategori } : {}),
       ...(q ? { namaKomponen: { contains: q, mode: "insensitive" } } : {}),
     },
+    ...(params.cabangId
+      ? {
+          include: {
+            hargaPerCabang: {
+              where: { cabangId: params.cabangId },
+              select: { hargaAcuan: true },
+              take: 1,
+            },
+          },
+        }
+      : {}),
     orderBy: [{ kategoriKomponen: "asc" }, { namaKomponen: "asc" }],
     take: params.limit ?? 200,
   });

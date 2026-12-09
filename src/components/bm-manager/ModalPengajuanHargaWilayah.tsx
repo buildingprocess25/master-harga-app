@@ -15,6 +15,10 @@ import Swal from "sweetalert2";
 import { RincianSurvei3TokoCard } from "@/components/global/RincianSurvei3TokoCard";
 import { hitungAhsp } from "@/lib/kalkulasi-ahsp";
 import {
+  MAX_TOKO_SURVEI,
+  MIN_TOKO_SURVEI,
+  buatTokoKosong,
+  hitungRataRataTokoSurvei,
   hitungSelisihTerhadapInduk,
   isKomponenHargaEditableWilayah,
   makeThreeStores,
@@ -218,6 +222,28 @@ export function ModalPengajuanHargaWilayah({
     });
   };
 
+  const handleAddStore = (kompId: string) => {
+    setSurveiMap((prev) => {
+      const current = [...(prev[kompId] ?? makeThreeStores())];
+      if (current.length >= MAX_TOKO_SURVEI) return prev;
+      return {
+        ...prev,
+        [kompId]: [...current, buatTokoKosong(current.length + 1)],
+      };
+    });
+  };
+
+  const handleRemoveStore = (kompId: string, storeIdx: number) => {
+    setSurveiMap((prev) => {
+      const current = [...(prev[kompId] ?? makeThreeStores())];
+      if (current.length <= MIN_TOKO_SURVEI || storeIdx < MIN_TOKO_SURVEI) return prev;
+      const next = current
+        .filter((_, idx) => idx !== storeIdx)
+        .map((s, idx) => ({ ...s, noToko: idx + 1 }));
+      return { ...prev, [kompId]: next };
+    });
+  };
+
   const toggleAccordion = (id: string) => {
     setOpenAccordions((prev) =>
       prev.includes(id) ? prev.filter((item) => item !== id) : [...prev, id]
@@ -235,12 +261,17 @@ export function ModalPengajuanHargaWilayah({
     }
 
     for (const k of editableKomponen) {
-      const stores = surveiMap[k.id] ?? [];
-      const valid = stores.filter(
-        (s) => Boolean(s.namaToko?.trim()) && Number(s.hargaSatuan) > 0
-      );
-      if (valid.length < 3) {
-        setErrorText(`Lengkapi 3 toko dan harga > 0 untuk komponen "${k.namaKomponen}".`);
+      const stores = surveiMap[k.id] ?? makeThreeStores();
+      if (stores.length > MAX_TOKO_SURVEI) {
+        setErrorText(`Komponen "${k.namaKomponen}" maksimal ${MAX_TOKO_SURVEI} toko survei.`);
+        setOpenAccordions((prev) => (prev.includes(k.id) ? prev : [...prev, k.id]));
+        return;
+      }
+      const { validStores } = hitungRataRataTokoSurvei(stores);
+      if (validStores.length < MIN_TOKO_SURVEI || validStores.length < stores.length) {
+        setErrorText(
+          `Lengkapi seluruh toko (minimal ${MIN_TOKO_SURVEI} toko) dan harga > 0 untuk komponen "${k.namaKomponen}".`
+        );
         setOpenAccordions((prev) => (prev.includes(k.id) ? prev : [...prev, k.id]));
         return;
       }
@@ -418,7 +449,7 @@ export function ModalPengajuanHargaWilayah({
                       <div className="flex items-center justify-between">
                         <h3 className="text-xs font-black text-slate-800 uppercase tracking-wider flex items-center gap-1.5">
                           <Package className="w-4 h-4 text-[#005BAC]" />
-                          <span>Input Harga Bahan &amp; Peralatan (3 Toko)</span>
+                          <span>Input Harga Bahan &amp; Peralatan (Min. 3 Toko)</span>
                         </h3>
                         <div className="flex items-center gap-2">
                           <button
@@ -444,7 +475,8 @@ export function ModalPengajuanHargaWilayah({
                         const validCount = stores.filter(
                           (s) => Boolean(s.namaToko?.trim()) && Number(s.hargaSatuan) > 0
                         ).length;
-                        const isComplete = validCount === 3;
+                        const isComplete =
+                          validCount >= MIN_TOKO_SURVEI && validCount === stores.length;
                         const rataRata = rataRataPerKomponen(k.id);
                         const subtotal = Math.round(rataRata * k.nilaiKoefisien);
                         const isOpen = openAccordions.includes(k.id);
@@ -476,11 +508,11 @@ export function ModalPengajuanHargaWilayah({
                                     {isComplete ? (
                                       <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-emerald-600 px-2 py-0.5 rounded-full">
                                         <CheckCircle2 className="w-3 h-3" />
-                                        <span>3/3 Toko Valid</span>
+                                        <span>{validCount} Toko Valid</span>
                                       </span>
                                     ) : (
                                       <span className="text-[10px] font-bold text-white bg-amber-600 px-2 py-0.5 rounded-full">
-                                        {validCount}/3 Toko Terisi
+                                        {validCount}/{stores.length} Toko Terisi
                                       </span>
                                     )}
                                   </div>
@@ -493,7 +525,7 @@ export function ModalPengajuanHargaWilayah({
                               <div className="flex items-center gap-4 text-right shrink-0">
                                 <div>
                                   <span className="text-[10px] text-slate-500 font-bold uppercase block">
-                                    Rata-Rata 3 Toko
+                                    Rata-Rata {stores.length} Toko
                                   </span>
                                   <span className="font-mono font-bold text-[#005BAC] text-xs sm:text-sm">
                                     {formatRupiah(rataRata)} / {k.satuan}
@@ -529,6 +561,8 @@ export function ModalPengajuanHargaWilayah({
                                   onChangeToko={(storeIdx, updated) =>
                                     handleChangeToko(k.id, storeIdx, updated)
                                   }
+                                  onAddStore={() => handleAddStore(k.id)}
+                                  onRemoveStore={(storeIdx) => handleRemoveStore(k.id, storeIdx)}
                                 />
                               </div>
                             )}

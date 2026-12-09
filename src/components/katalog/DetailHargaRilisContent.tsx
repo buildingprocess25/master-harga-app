@@ -1,7 +1,7 @@
 "use client";
 
 import React from "react";
-import { AlertCircle, Eye, Loader2, MapPin } from "lucide-react";
+import { AlertCircle, Eye, Loader2 } from "lucide-react";
 import type { DetailHargaRilis } from "@/lib/services/master-harga-service";
 import { DetailSpesifikasi } from "@/components/global/DetailSpesifikasi";
 import { RincianKalkulasiKoefisien } from "@/components/global/RincianKalkulasiKoefisien";
@@ -60,10 +60,14 @@ export function DetailHargaRilisContent({
         <div className="bg-white border-2 border-amber-500 rounded-xl p-4 space-y-3">
           <div className="flex flex-wrap items-start justify-between gap-4">
             <div>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-600 text-white text-[10px] font-black uppercase mb-1.5">
-                <MapPin className="w-3 h-3" />
-                {detail.namaWilayah}
-              </span>
+              {detail.namaWilayah && (
+                <div
+                  style={{ color: "#EA580C" }}
+                  className="text-xs font-black mb-1"
+                >
+                  {detail.namaWilayah.replace(/^Wilayah\s+/i, "")}
+                </div>
+              )}
               <span className="text-[11px] font-bold uppercase text-slate-500 block">
                 {detail.item.namaCabang} &bull; {detail.item.namaDivisi}
               </span>
@@ -91,31 +95,27 @@ export function DetailHargaRilisContent({
                   <SelisihText rp={detail.selisihRp} persen={detail.selisihPersen} />
                 </div>
               )}
-              {detail.nomorTiket && (
-                <div className="pt-1">
-                  <span className="inline-block px-2.5 py-1 rounded-lg bg-[#005BAC] text-white text-[11px] font-mono font-bold">
-                    {detail.nomorTiket}
-                  </span>
-                </div>
-              )}
             </div>
           </div>
 
           {detail.sumberRincian === "FALLBACK_INDUK" && (
-            <div className="p-2.5 rounded-lg bg-amber-100 border-2 border-amber-400 text-amber-950 text-xs font-semibold flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-amber-700 shrink-0" />
-              <span>
-                Rincian komponen &amp; survei tiket wilayah belum tersedia; menampilkan komponen induk cabang.
-              </span>
+            <div className="p-2.5 rounded-lg bg-white border-2 border-amber-500 text-slate-900 text-xs font-semibold flex items-center gap-2">
+              <AlertCircle className="w-4 h-4 text-amber-600 shrink-0" />
+              <span>Menampilkan rincian komponen induk cabang.</span>
             </div>
           )}
         </div>
       ) : (
         <div className="bg-white border-2 border-slate-300 rounded-xl p-4 flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span className="text-[11px] font-bold uppercase text-slate-500 block">
-              Harga Resmi Induk Cabang ({detail.item.namaCabang} &bull; {detail.item.namaDivisi})
-            </span>
+            <div className="flex items-center gap-2 flex-wrap mb-1">
+              <span className="px-2 py-0.5 rounded bg-[#005BAC] text-white text-[10px] font-black uppercase">
+                Induk
+              </span>
+              <span className="text-[11px] font-bold uppercase text-slate-500">
+                {detail.item.namaCabang} &bull; {detail.item.namaDivisi}
+              </span>
+            </div>
             <span className="text-2xl font-black font-mono text-[#005BAC] tabular-nums">
               {formatRupiah(detail.hargaFinalInduk)}
             </span>
@@ -124,16 +124,14 @@ export function DetailHargaRilisContent({
               {showMargin ? ` (Margin ${detail.marginTotalPersen}%)` : ""}
             </span>
           </div>
-          {detail.nomorTiket && (
-            <span className="px-3 py-1.5 rounded-lg bg-[#005BAC] text-white text-xs font-mono font-bold">
-              Tiket Rilis: {detail.nomorTiket}
-            </span>
-          )}
         </div>
       )}
 
       {detail.wilayahList.length > 0 && (
-        <div className="bg-white border-2 border-slate-300 rounded-xl overflow-hidden">
+        <div
+          id="section-harga-wilayah"
+          className="bg-white border-2 border-slate-300 rounded-xl overflow-hidden"
+        >
           <div className="px-4 py-2.5 bg-slate-50 border-b-2 border-slate-200 text-xs font-black uppercase text-slate-800">
             Harga Wilayah ({detail.wilayahList.length})
           </div>
@@ -150,7 +148,14 @@ export function DetailHargaRilisContent({
             <tbody className="divide-y divide-slate-100">
               {detail.wilayahList.map((w) => (
                 <tr key={w.id} className="hover:bg-slate-50">
-                  <td className="py-2 px-3 font-bold text-slate-900">{w.namaWilayah}</td>
+                  <td className="py-2 px-3 font-bold text-slate-900">
+                    <span className="inline-flex items-center gap-1.5">
+                      <span className="px-1.5 py-0.5 rounded bg-amber-600 text-white text-[10px] font-black uppercase">
+                        Wilayah
+                      </span>
+                      <span>{w.namaWilayah}</span>
+                    </span>
+                  </td>
                   <td className="py-2 px-3 text-right font-mono font-black text-slate-900">
                     {formatRupiah(w.harga)}
                   </td>

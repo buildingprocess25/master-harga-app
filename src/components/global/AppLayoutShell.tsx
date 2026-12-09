@@ -77,7 +77,7 @@ export function AppLayoutShell({
   };
 
   return (
-    <div className="min-h-screen bg-[#F5F7FA] text-slate-800 flex">
+    <div className="min-h-screen bg-[#F4F6F9] text-slate-800 flex">
       {/* 1. Collapsible Sidebar (Desktop Sticky & Mobile Drawer) */}
       <AppSidebar
         user={resolvedUser}
@@ -100,8 +100,8 @@ export function AppLayoutShell({
         />
 
         {/* Canvas Area Konten Utama */}
-        <main className="flex-1 p-4 md:p-6 min-w-0">
-          <div className="max-w-7xl mx-auto space-y-6">{children}</div>
+        <main className="flex-1 p-4 md:px-6 md:py-5 min-w-0">
+          <div className="max-w-7xl mx-auto space-y-4">{children}</div>
         </main>
       </div>
     </div>

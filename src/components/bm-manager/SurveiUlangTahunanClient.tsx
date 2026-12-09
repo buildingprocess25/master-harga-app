@@ -207,7 +207,7 @@ export function SurveiUlangTahunanClient({
                     r.sedangDiproses
                       ? "bg-slate-50"
                       : checked
-                        ? "bg-blue-50"
+                        ? "bg-slate-100 border-l-4 border-l-[#005BAC]"
                         : "hover:bg-slate-50"
                   )}
                 >
