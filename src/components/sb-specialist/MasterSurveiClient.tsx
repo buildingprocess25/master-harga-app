@@ -1,10 +1,13 @@
 "use client";
 
 import React, { useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   Building2,
   CheckCircle2,
+  ChevronLeft,
+  ChevronRight,
   Eye,
   History,
   Loader2,
@@ -62,7 +65,22 @@ interface DetailSurveiModalData {
 const INPUT_CLS =
   "w-full px-3 py-2 rounded-xl border-2 border-slate-300 bg-white text-xs font-medium text-slate-900 focus:outline-none focus:border-[#005BAC]";
 
-export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
+export interface MasterSurveiActiveFilters {
+  divisi?: string;
+  cabang?: string;
+  kategori?: string;
+  kategoriMaterial?: string;
+  wilayah?: string;
+  q?: string;
+}
+
+export function MasterSurveiClient({
+  data,
+  activeFilters = {},
+}: {
+  data: MasterSurveiData;
+  activeFilters?: MasterSurveiActiveFilters;
+}) {
   const router = useRouter();
   const [pending, startTransition] = useTransition();
   const [activeTab, setActiveTab] = useState<
@@ -211,7 +229,7 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
                   : "bg-slate-600 text-white"
               )}
             >
-              {data.komponenSurvei.length}
+              {data.totalKomponen}
             </span>
           </button>
 
@@ -287,8 +305,9 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
             <table className="w-full text-xs text-left">
               <thead className="bg-slate-100 text-slate-700 font-bold border-b-2 border-slate-200 text-[11px] uppercase tracking-wider">
                 <tr>
-                  <th className="py-3 pl-4 pr-2">Komponen</th>
-                  <th className="py-3 px-2">Divisi</th>
+                  <th className="py-3 pl-4 pr-2">Item Material &amp; Spesifikasi</th>
+                  <th className="py-3 px-2">Kategori / Sub Kategori</th>
+                  <th className="py-3 px-2">Wilayah</th>
                   <th className="py-3 px-2 text-right">Harga Acuan Cabang</th>
                   <th className="py-3 px-2">Survei Toko Terbaru</th>
                   <th className="py-3 px-2 text-right">Rata-Rata Survei</th>
@@ -321,21 +340,42 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
 
                   return (
                     <tr key={k.id} className="align-top hover:bg-slate-50">
-                      <td className="py-3 pl-4 pr-2 min-w-52">
+                      <td className="py-3 pl-4 pr-2 min-w-64">
                         <div className="font-bold text-slate-900">
-                          {k.namaKomponen}
+                          {k.itemMaterial || k.namaKomponen}
                         </div>
+                        {(k.merek || k.spesifikasi) && (
+                          <div className="text-[11px] text-slate-600 mt-0.5">
+                            {[k.merek, k.spesifikasi].filter(Boolean).join(" · ")}
+                          </div>
+                        )}
                         <div className="flex flex-wrap items-center gap-1.5 mt-1">
                           <span className="text-[11px] text-slate-600 font-medium">
                             Satuan: {k.satuan} · Koef: {k.nilaiKoefisienDefault}
                           </span>
                         </div>
                       </td>
-                      <td className="py-3 px-2 whitespace-nowrap">
-                        {badgeKat && <div className="mb-1">{badgeKat}</div>}
-                        <div className="text-[11px] text-slate-700 font-semibold">
-                          {k.namaDivisi}
+                      <td className="py-3 px-2 min-w-44">
+                        <div className="text-[11px] font-bold text-slate-900">
+                          {k.kategoriMaterial || k.namaDivisi}
                         </div>
+                        {k.subKategori && (
+                          <div className="text-[11px] text-slate-600 mt-0.5">
+                            {k.subKategori}
+                          </div>
+                        )}
+                        {badgeKat && <div className="mt-1">{badgeKat}</div>}
+                      </td>
+                      <td className="py-3 px-2 whitespace-nowrap">
+                        {k.cakupanWilayah && k.cakupanWilayah !== "UMUM" ? (
+                          <span className="inline-block px-2 py-0.5 rounded bg-[#EA580C] text-white text-[10px] font-bold uppercase">
+                            {k.cakupanWilayah}
+                          </span>
+                        ) : (
+                          <span className="text-[11px] text-slate-600 font-semibold">
+                            {k.cakupanWilayah || "UMUM"}
+                          </span>
+                        )}
                       </td>
                       <td className="py-3 px-2 text-right font-mono tabular-nums font-bold text-slate-900 whitespace-nowrap">
                         {singleEntry ? (
@@ -471,6 +511,58 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
               </tbody>
             </table>
           )}
+          {data.jumlahHalaman > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t-2 border-slate-200 bg-white text-xs text-slate-700">
+              <span className="font-medium">
+                Menampilkan {(data.halaman - 1) * data.pageSize + 1}–
+                {Math.min(data.halaman * data.pageSize, data.totalKomponen)} dari{" "}
+                {data.totalKomponen} item
+              </span>
+              <div className="inline-flex items-center gap-2">
+                {(() => {
+                  const buildHref = (targetPage: number) => {
+                    const p = new URLSearchParams();
+                    for (const [k, v] of Object.entries(activeFilters)) {
+                      if (v) p.set(k, v);
+                    }
+                    p.set("page", String(targetPage));
+                    return `/sb-specialist/master-survei?${p.toString()}`;
+                  };
+                  return (
+                    <>
+                      {data.halaman > 1 ? (
+                        <Link
+                          href={buildHref(data.halaman - 1)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white font-bold text-slate-700 hover:border-[#005BAC] hover:text-[#005BAC]"
+                        >
+                          <ChevronLeft className="w-3.5 h-3.5" /> Sebelumnya
+                        </Link>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 border-slate-200 bg-slate-100 font-bold text-slate-400">
+                          <ChevronLeft className="w-3.5 h-3.5" /> Sebelumnya
+                        </span>
+                      )}
+                      <span className="font-bold text-slate-900 px-1">
+                        {data.halaman} / {data.jumlahHalaman}
+                      </span>
+                      {data.halaman < data.jumlahHalaman ? (
+                        <Link
+                          href={buildHref(data.halaman + 1)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white font-bold text-slate-700 hover:border-[#005BAC] hover:text-[#005BAC]"
+                        >
+                          Berikutnya <ChevronRight className="w-3.5 h-3.5" />
+                        </Link>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 border-slate-200 bg-slate-100 font-bold text-slate-400">
+                          Berikutnya <ChevronRight className="w-3.5 h-3.5" />
+                        </span>
+                      )}
+                    </>
+                  );
+                })()}
+              </div>
+            </div>
+          )}
         </div>
       )}
 
@@ -574,6 +666,58 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
                 })}
               </tbody>
             </table>
+          )}
+          {data.jumlahHalaman > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t-2 border-slate-200 bg-white text-xs text-slate-700">
+              <span className="font-medium">
+                Menampilkan {(data.halaman - 1) * data.pageSize + 1}–
+                {Math.min(data.halaman * data.pageSize, data.totalKomponen)} dari{" "}
+                {data.totalKomponen} item
+              </span>
+              <div className="inline-flex items-center gap-2">
+                {(() => {
+                  const buildHref = (targetPage: number) => {
+                    const p = new URLSearchParams();
+                    for (const [k, v] of Object.entries(activeFilters)) {
+                      if (v) p.set(k, v);
+                    }
+                    p.set("page", String(targetPage));
+                    return `/sb-specialist/master-survei?${p.toString()}`;
+                  };
+                  return (
+                    <>
+                      {data.halaman > 1 ? (
+                        <Link
+                          href={buildHref(data.halaman - 1)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white font-bold text-slate-700 hover:border-[#005BAC] hover:text-[#005BAC]"
+                        >
+                          <ChevronLeft className="w-3.5 h-3.5" /> Sebelumnya
+                        </Link>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 border-slate-200 bg-slate-100 font-bold text-slate-400">
+                          <ChevronLeft className="w-3.5 h-3.5" /> Sebelumnya
+                        </span>
+                      )}
+                      <span className="font-bold text-slate-900 px-1">
+                        {data.halaman} / {data.jumlahHalaman}
+                      </span>
+                      {data.halaman < data.jumlahHalaman ? (
+                        <Link
+                          href={buildHref(data.halaman + 1)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white font-bold text-slate-700 hover:border-[#005BAC] hover:text-[#005BAC]"
+                        >
+                          Berikutnya <ChevronRight className="w-3.5 h-3.5" />
+                        </Link>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 border-slate-200 bg-slate-100 font-bold text-slate-400">
+                          Berikutnya <ChevronRight className="w-3.5 h-3.5" />
+                        </span>
+                      )}
+                    </>
+                  );
+                })()}
+              </div>
+            </div>
           )}
         </div>
       )}
@@ -679,6 +823,58 @@ export function MasterSurveiClient({ data }: { data: MasterSurveiData }) {
                 ))}
               </tbody>
             </table>
+          )}
+          {data.jumlahHalaman > 1 && (
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t-2 border-slate-200 bg-white text-xs text-slate-700">
+              <span className="font-medium">
+                Menampilkan {(data.halaman - 1) * data.pageSize + 1}–
+                {Math.min(data.halaman * data.pageSize, data.totalKomponen)} dari{" "}
+                {data.totalKomponen} item
+              </span>
+              <div className="inline-flex items-center gap-2">
+                {(() => {
+                  const buildHref = (targetPage: number) => {
+                    const p = new URLSearchParams();
+                    for (const [k, v] of Object.entries(activeFilters)) {
+                      if (v) p.set(k, v);
+                    }
+                    p.set("page", String(targetPage));
+                    return `/sb-specialist/master-survei?${p.toString()}`;
+                  };
+                  return (
+                    <>
+                      {data.halaman > 1 ? (
+                        <Link
+                          href={buildHref(data.halaman - 1)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white font-bold text-slate-700 hover:border-[#005BAC] hover:text-[#005BAC]"
+                        >
+                          <ChevronLeft className="w-3.5 h-3.5" /> Sebelumnya
+                        </Link>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 border-slate-200 bg-slate-100 font-bold text-slate-400">
+                          <ChevronLeft className="w-3.5 h-3.5" /> Sebelumnya
+                        </span>
+                      )}
+                      <span className="font-bold text-slate-900 px-1">
+                        {data.halaman} / {data.jumlahHalaman}
+                      </span>
+                      {data.halaman < data.jumlahHalaman ? (
+                        <Link
+                          href={buildHref(data.halaman + 1)}
+                          className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white font-bold text-slate-700 hover:border-[#005BAC] hover:text-[#005BAC]"
+                        >
+                          Berikutnya <ChevronRight className="w-3.5 h-3.5" />
+                        </Link>
+                      ) : (
+                        <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 border-slate-200 bg-slate-100 font-bold text-slate-400">
+                          Berikutnya <ChevronRight className="w-3.5 h-3.5" />
+                        </span>
+                      )}
+                    </>
+                  );
+                })()}
+              </div>
+            </div>
           )}
         </div>
       )}

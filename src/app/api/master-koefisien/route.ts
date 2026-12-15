@@ -83,9 +83,15 @@ export async function POST(request: NextRequest) {
       nilaiKoefisienDefault,
       hargaAcuanDefault,
       wajibSurveiToko,
+      kategoriMaterial,
+      subKategori,
+      itemMaterial,
+      merek,
+      spesifikasi,
+      cakupanWilayah,
     } = body;
 
-    if (!divisiId || !kategori || !namaKomponen || !satuan) {
+    if (!divisiId || !kategori || (!namaKomponen && !itemMaterial) || !satuan) {
       return NextResponse.json(
         { success: false, message: "Semua kolom wajib diisi dengan lengkap." },
         { status: 400 }
@@ -95,11 +101,21 @@ export async function POST(request: NextRequest) {
     const baru = await buatKoefisienBaru({
       divisiId,
       kategori,
-      namaKomponen,
+      namaKomponen: String(namaKomponen ?? ""),
       satuan,
       nilaiKoefisienDefault: Number(nilaiKoefisienDefault) || 1,
       hargaAcuanDefault: hargaAcuanDefault !== null && hargaAcuanDefault !== undefined ? Number(hargaAcuanDefault) : null,
       wajibSurveiToko: Boolean(wajibSurveiToko),
+      ...(itemMaterial !== undefined
+        ? {
+            kategoriMaterial: typeof kategoriMaterial === "string" ? kategoriMaterial : null,
+            subKategori: typeof subKategori === "string" ? subKategori : null,
+            itemMaterial: typeof itemMaterial === "string" ? itemMaterial : null,
+            merek: typeof merek === "string" ? merek : null,
+            spesifikasi: typeof spesifikasi === "string" ? spesifikasi : null,
+            cakupanWilayah: typeof cakupanWilayah === "string" ? cakupanWilayah : null,
+          }
+        : {}),
     });
 
     return NextResponse.json({

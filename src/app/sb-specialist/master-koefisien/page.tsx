@@ -5,7 +5,7 @@ import { HeaderHalaman } from "@/components/pengajuan/HeaderHalaman";
 import { KelolaPustaka } from "@/components/sb-specialist/KelolaPustaka";
 import { LABEL_KATEGORI, URUTAN_KATEGORI } from "@/components/sb-specialist/worksheet-util";
 import { requireRolePage } from "@/lib/auth/require-role";
-import { daftarPustakaKoefisien, getDivisiKelola } from "@/lib/services/pustaka-service";
+import { daftarPustakaKoefisien, getDivisiKelola, getOpsiPustakaMaterial } from "@/lib/services/pustaka-service";
 import { cn } from "@/lib/utils";
 
 type SP = { divisi?: string; kategori?: string; q?: string; nonaktif?: string };
@@ -19,7 +19,21 @@ export default async function PustakaKoefisienPage({ searchParams }: { searchPar
   const q = sp.q?.trim() || undefined;
   const termasukNonaktif = sp.nonaktif === "1";
 
-  const rows = divisiId ? await daftarPustakaKoefisien({ divisiId, kategori, q, termasukNonaktif }) : [];
+  const [rows, opsiMaterial] = divisiId
+    ? await Promise.all([
+        daftarPustakaKoefisien({ divisiId, kategori, q, termasukNonaktif }),
+        getOpsiPustakaMaterial(divisiId),
+      ])
+    : [
+        [],
+        {
+          kategoriMaterialList: [],
+          subKategoriList: [],
+          merekList: [],
+          satuanList: [],
+          wilayahList: ["UMUM"],
+        },
+      ];
   const aktifRows = rows.filter((r) => r.isActive);
   const upahCount = aktifRows.filter((r) => r.kategori === "UPAH").length;
   const materialCount = aktifRows.filter((r) => r.kategori === "MATERIAL").length;
@@ -106,7 +120,7 @@ export default async function PustakaKoefisienPage({ searchParams }: { searchPar
             {kategori && <input type="hidden" name="kategori" value={kategori} />}
             <div className="relative">
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
-              <input name="q" defaultValue={q} placeholder="Cari komponen" aria-label="Cari komponen" className="w-48 pl-8 pr-3 py-1.5 rounded-md border border-slate-300 text-xs focus:outline-hidden focus:ring-2 focus:ring-[#005BAC]/20 focus:border-[#005BAC]" />
+              <input name="q" defaultValue={q} placeholder="Cari komponen" aria-label="Cari komponen" className="w-48 pl-8 pr-3 py-1.5 rounded-md border-2 border-slate-300 bg-white text-xs focus:outline-hidden focus:border-[#005BAC]" />
             </div>
             <label className="inline-flex items-center gap-1.5 text-xs text-slate-700">
               <input type="checkbox" name="nonaktif" value="1" defaultChecked={termasukNonaktif} className="accent-[#005BAC]" />
@@ -119,7 +133,7 @@ export default async function PustakaKoefisienPage({ searchParams }: { searchPar
         </div>
 
         {divisiId ? (
-          <KelolaPustaka rows={rows} divisiId={divisiId} />
+          <KelolaPustaka rows={rows} divisiId={divisiId} opsiMaterial={opsiMaterial} />
         ) : (
           <p className="py-10 text-center text-xs text-slate-500">Belum ada divisi aktif yang dapat dikelola.</p>
         )}

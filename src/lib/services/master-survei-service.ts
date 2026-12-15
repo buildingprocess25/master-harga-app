@@ -5,13 +5,17 @@ import { getRingkasanRiwayatByKoefisienCabangIds } from "@/lib/services/riwayat-
 import { KategoriKoefisien, TipeLampiranSurvei } from "@/types";
 
 export const KATEGORI_SURVEI: KategoriKoefisien[] = ["MATERIAL", "ALAT"];
+export const UKURAN_HALAMAN_SURVEI = 50;
 
 export interface MasterSurveiFilter {
   divisiIds?: string[];
   divisiId?: string;
   cabangId?: string;
   kategori?: string;
+  kategoriMaterial?: string;
+  wilayah?: string;
   q?: string;
+  page?: number;
 }
 
 export async function getMasterSurveiData(filter: MasterSurveiFilter) {
@@ -26,6 +30,64 @@ export async function getMasterSurveiData(filter: MasterSurveiFilter) {
     : filter.divisiIds?.length
       ? { in: filter.divisiIds }
       : undefined;
+
+  const koefWhere = {
+    isActive: true,
+    kategoriKomponen: { in: kategoriFilter },
+    ...(divisiWhere ? { divisiId: divisiWhere } : {}),
+    ...(filter.kategoriMaterial ? { kategoriMaterial: filter.kategoriMaterial } : {}),
+    ...(filter.wilayah ? { cakupanWilayah: filter.wilayah } : {}),
+    ...(q
+      ? {
+          OR: [
+            { namaKomponen: { contains: q, mode: "insensitive" as const } },
+            { itemMaterial: { contains: q, mode: "insensitive" as const } },
+            { kategoriMaterial: { contains: q, mode: "insensitive" as const } },
+            { subKategori: { contains: q, mode: "insensitive" as const } },
+            { merek: { contains: q, mode: "insensitive" as const } },
+            { spesifikasi: { contains: q, mode: "insensitive" as const } },
+            { cakupanWilayah: { contains: q, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+  };
+
+  const [totalKomponen, totalSudahSurvei, opsiFilterRows] = await Promise.all([
+    prisma.masterKoefisien.count({ where: koefWhere }),
+    prisma.masterKoefisien.count({
+      where: {
+        ...koefWhere,
+        rincianAHSP: {
+          some: {
+            surveiTokoList: { some: {} },
+            ...(filter.cabangId ? { pengajuanHarga: { cabangId: filter.cabangId } } : {}),
+          },
+        },
+      },
+    }),
+    prisma.masterKoefisien.findMany({
+      where: {
+        isActive: true,
+        kategoriKomponen: { in: KATEGORI_SURVEI },
+        ...(divisiWhere ? { divisiId: divisiWhere } : {}),
+      },
+      select: { kategoriMaterial: true, cakupanWilayah: true },
+    }),
+  ]);
+
+  const jumlahHalaman = Math.max(1, Math.ceil(totalKomponen / UKURAN_HALAMAN_SURVEI));
+  const halaman = Math.min(Math.max(1, Math.floor(filter.page ?? 1)), jumlahHalaman);
+
+  const kategoriMaterialList = Array.from(
+    new Set(opsiFilterRows.map((r) => r.kategoriMaterial?.trim()).filter((v): v is string => Boolean(v)))
+  ).sort((a, b) => a.localeCompare(b, "id"));
+
+  const wilayahRaw = Array.from(
+    new Set(opsiFilterRows.map((r) => r.cakupanWilayah?.trim()).filter((v): v is string => Boolean(v)))
+  ).sort((a, b) => a.localeCompare(b, "id"));
+  const wilayahList = wilayahRaw.includes("UMUM")
+    ? ["UMUM", ...wilayahRaw.filter((w) => w !== "UMUM")]
+    : wilayahRaw;
 
   const [divisiList, cabangList, koefRows, riwayatRows, tokoRows] = await Promise.all([
     prisma.divisi.findMany({
@@ -52,12 +114,9 @@ export async function getMasterSurveiData(filter: MasterSurveiFilter) {
       orderBy: { namaCabang: "asc" },
     }),
     prisma.masterKoefisien.findMany({
-      where: {
-        isActive: true,
-        kategoriKomponen: { in: kategoriFilter },
-        ...(divisiWhere ? { divisiId: divisiWhere } : {}),
-        ...(q ? { namaKomponen: { contains: q, mode: "insensitive" } } : {}),
-      },
+      where: koefWhere,
+      skip: (halaman - 1) * UKURAN_HALAMAN_SURVEI,
+      take: UKURAN_HALAMAN_SURVEI,
       include: {
         divisi: { select: { id: true, namaDivisi: true } },
         hargaPerCabang: {
@@ -104,7 +163,7 @@ export async function getMasterSurveiData(filter: MasterSurveiFilter) {
           },
         },
       },
-      orderBy: [{ kategoriKomponen: "asc" }, { namaKomponen: "asc" }],
+      orderBy: [{ kategoriMaterial: "asc" }, { subKategori: "asc" }, { namaKomponen: "asc" }],
     }),
     prisma.rincianAhspPengajuan.findMany({
       where: {
@@ -284,6 +343,12 @@ export async function getMasterSurveiData(filter: MasterSurveiFilter) {
       divisiId: k.divisiId,
       namaDivisi: k.divisi.namaDivisi,
       kategori: k.kategoriKomponen as KategoriKoefisien,
+      kategoriMaterial: k.kategoriMaterial ?? null,
+      subKategori: k.subKategori ?? null,
+      itemMaterial: k.itemMaterial ?? null,
+      merek: k.merek ?? null,
+      spesifikasi: k.spesifikasi ?? null,
+      cakupanWilayah: k.cakupanWilayah ?? null,
       namaKomponen: k.namaKomponen,
       satuan: k.satuan,
       nilaiKoefisienDefault: k.nilaiKoefisienDefault.toNumber(),
@@ -339,6 +404,13 @@ export async function getMasterSurveiData(filter: MasterSurveiFilter) {
   return {
     divisiList,
     cabangList,
+    kategoriMaterialList,
+    wilayahList,
+    totalKomponen,
+    totalSudahSurvei,
+    halaman,
+    jumlahHalaman,
+    pageSize: UKURAN_HALAMAN_SURVEI,
     komponenSurvei,
     riwayatSurvei,
     masterTokoList,

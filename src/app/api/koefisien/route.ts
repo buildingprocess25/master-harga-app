@@ -66,6 +66,16 @@ export async function POST(request: NextRequest) {
       nilaiKoefisienDefault: Number(body.nilaiKoefisienDefault),
       hargaAcuanDefault: harga === null || harga === undefined || harga === "" ? null : Number(harga),
       wajibSurveiToko: body.wajibSurveiToko === true,
+      ...(body.itemMaterial !== undefined
+        ? {
+            kategoriMaterial: typeof body.kategoriMaterial === "string" ? body.kategoriMaterial : null,
+            subKategori: typeof body.subKategori === "string" ? body.subKategori : null,
+            itemMaterial: typeof body.itemMaterial === "string" ? body.itemMaterial : null,
+            merek: typeof body.merek === "string" ? body.merek : null,
+            spesifikasi: typeof body.spesifikasi === "string" ? body.spesifikasi : null,
+            cakupanWilayah: typeof body.cakupanWilayah === "string" ? body.cakupanWilayah : null,
+          }
+        : {}),
     });
     return NextResponse.json({ success: true, data }, { status: 201 });
   } catch (error) {
