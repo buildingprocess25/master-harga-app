@@ -2,6 +2,11 @@ import prisma from "@/lib/prisma";
 import { DomainError } from "@/lib/services/transisi-tiket";
 import { validasiHarga, validasiKoefisien } from "@/lib/services/ahsp-service";
 import { catatRiwayatPerubahanHarga } from "@/lib/services/riwayat-harga-service";
+import {
+  isKategoriSurveiMaterial,
+  normalisasiTeksOpsional,
+  rakitNamaKomponenMaterial,
+} from "@/lib/koefisien-util";
 import { KategoriKoefisien } from "@/types";
 
 // ============================================================================
@@ -29,7 +34,19 @@ export async function daftarPustakaKoefisien(params: {
       divisiId: params.divisiId,
       ...(params.termasukNonaktif ? {} : { isActive: true }),
       ...(params.kategori ? { kategoriKomponen: params.kategori } : {}),
-      ...(q ? { namaKomponen: { contains: q, mode: "insensitive" } } : {}),
+      ...(q
+        ? {
+            OR: [
+              { namaKomponen: { contains: q, mode: "insensitive" } },
+              { itemMaterial: { contains: q, mode: "insensitive" } },
+              { kategoriMaterial: { contains: q, mode: "insensitive" } },
+              { subKategori: { contains: q, mode: "insensitive" } },
+              { merek: { contains: q, mode: "insensitive" } },
+              { spesifikasi: { contains: q, mode: "insensitive" } },
+              { cakupanWilayah: { contains: q, mode: "insensitive" } },
+            ],
+          }
+        : {}),
     },
     orderBy: [{ isActive: "desc" }, { kategoriKomponen: "asc" }, { namaKomponen: "asc" }],
     include: { _count: { select: { rincianAHSP: true } } },
@@ -37,6 +54,12 @@ export async function daftarPustakaKoefisien(params: {
   return rows.map((k) => ({
     id: k.id,
     kategori: k.kategoriKomponen as KategoriKoefisien,
+    kategoriMaterial: k.kategoriMaterial ?? null,
+    subKategori: k.subKategori ?? null,
+    itemMaterial: k.itemMaterial ?? null,
+    merek: k.merek ?? null,
+    spesifikasi: k.spesifikasi ?? null,
+    cakupanWilayah: k.cakupanWilayah ?? null,
     namaKomponen: k.namaKomponen,
     satuan: k.satuan,
     nilaiKoefisienDefault: k.nilaiKoefisienDefault.toNumber(),
@@ -49,6 +72,54 @@ export async function daftarPustakaKoefisien(params: {
 }
 
 export type BarisPustaka = Awaited<ReturnType<typeof daftarPustakaKoefisien>>[number];
+
+export interface OpsiPustakaMaterial {
+  kategoriMaterialList: string[];
+  subKategoriList: string[];
+  merekList: string[];
+  satuanList: string[];
+  wilayahList: string[];
+}
+
+export async function getOpsiPustakaMaterial(divisiId: string): Promise<OpsiPustakaMaterial> {
+  const rows = await prisma.masterKoefisien.findMany({
+    where: {
+      divisiId,
+      isActive: true,
+      kategoriKomponen: { in: ["MATERIAL", "ALAT"] },
+    },
+    select: {
+      kategoriMaterial: true,
+      subKategori: true,
+      merek: true,
+      satuan: true,
+      cakupanWilayah: true,
+    },
+  });
+
+  const kategoriSet = new Set<string>();
+  const subKategoriSet = new Set<string>();
+  const merekSet = new Set<string>();
+  const satuanSet = new Set<string>();
+  const wilayahSet = new Set<string>(["UMUM"]);
+
+  for (const r of rows) {
+    if (r.kategoriMaterial?.trim()) kategoriSet.add(r.kategoriMaterial.trim());
+    if (r.subKategori?.trim()) subKategoriSet.add(r.subKategori.trim());
+    if (r.merek?.trim()) merekSet.add(r.merek.trim());
+    if (r.satuan?.trim()) satuanSet.add(r.satuan.trim());
+    if (r.cakupanWilayah?.trim()) wilayahSet.add(r.cakupanWilayah.trim());
+  }
+
+  const sortAlpha = (s: Set<string>) => Array.from(s).sort((a, b) => a.localeCompare(b, "id"));
+  return {
+    kategoriMaterialList: sortAlpha(kategoriSet),
+    subKategoriList: sortAlpha(subKategoriSet),
+    merekList: sortAlpha(merekSet),
+    satuanList: sortAlpha(satuanSet),
+    wilayahList: ["UMUM", ...sortAlpha(wilayahSet).filter((w) => w !== "UMUM")],
+  };
+}
 
 /** Pastikan komponen ada dan berada di divisi yang boleh dikelola pengguna. */
 async function ambilUntukKelola(id: string, divisiUser: string | null | undefined) {
@@ -66,6 +137,12 @@ export interface UbahKoefisienInput {
   nilaiKoefisienDefault: number;
   hargaAcuanDefault: number | null;
   wajibSurveiToko: boolean;
+  kategoriMaterial?: string | null;
+  subKategori?: string | null;
+  itemMaterial?: string | null;
+  merek?: string | null;
+  spesifikasi?: string | null;
+  cakupanWilayah?: string | null;
 }
 
 /**
@@ -80,9 +157,38 @@ export async function ubahKoefisien(
   diubahOlehId?: string | null
 ) {
   const k = await ambilUntukKelola(id, divisiUser);
-  const nama = input.namaKomponen.trim().replace(/\s+/g, " ");
+  const isMaterialAtauAlat = isKategoriSurveiMaterial(k.kategoriKomponen);
+  const pakaiTerstruktur = isMaterialAtauAlat && input.itemMaterial !== undefined;
+
+  let nama = input.namaKomponen.trim().replace(/\s+/g, " ");
+  let kategoriMaterial = k.kategoriMaterial;
+  let subKategori = k.subKategori;
+  let itemMaterial = k.itemMaterial;
+  let merek = k.merek;
+  let spesifikasi = k.spesifikasi;
+  let cakupanWilayah = k.cakupanWilayah;
+
+  if (pakaiTerstruktur) {
+    const item = normalisasiTeksOpsional(input.itemMaterial);
+    const spek = normalisasiTeksOpsional(input.spesifikasi);
+    const mrk = normalisasiTeksOpsional(input.merek);
+    if (!item || item.length < 2) {
+      throw new DomainError("Item material wajib diisi (minimal 2 karakter).");
+    }
+    if (!spek || spek.length < 2) {
+      throw new DomainError("Spesifikasi wajib diisi (minimal 2 karakter).");
+    }
+    kategoriMaterial = normalisasiTeksOpsional(input.kategoriMaterial);
+    subKategori = normalisasiTeksOpsional(input.subKategori);
+    itemMaterial = item;
+    merek = mrk;
+    spesifikasi = spek;
+    cakupanWilayah = normalisasiTeksOpsional(input.cakupanWilayah) ?? "UMUM";
+    nama = rakitNamaKomponenMaterial({ itemMaterial: item, merek: mrk, spesifikasi: spek });
+  }
+
   const satuan = input.satuan.trim();
-  if (nama.length < 3 || nama.length > 120) throw new DomainError("Nama komponen harus 3 sampai 120 karakter.");
+  if (nama.length < 3 || nama.length > 250) throw new DomainError("Nama komponen harus 3 sampai 250 karakter.");
   if (!satuan || satuan.length > 20) throw new DomainError("Satuan wajib diisi (maksimal 20 karakter).");
   validasiKoefisien(input.nilaiKoefisienDefault);
   if (input.hargaAcuanDefault !== null) validasiHarga(input.hargaAcuanDefault);
@@ -94,13 +200,18 @@ export async function ubahKoefisien(
       kategoriKomponen: k.kategoriKomponen,
       isActive: true,
       namaKomponen: { equals: nama, mode: "insensitive" },
+      satuan: { equals: satuan, mode: "insensitive" },
+      ...(cakupanWilayah ? { cakupanWilayah: { equals: cakupanWilayah, mode: "insensitive" } } : {}),
     },
     select: { id: true },
   });
   if (duplikat) throw new DomainError(`Komponen "${nama}" sudah ada di kategori yang sama.`, 409);
 
   const hargaSebelum = k.hargaAcuanDefault?.toNumber() ?? null;
-  const hargaSesudah = input.hargaAcuanDefault;
+  const hargaSesudah =
+    isMaterialAtauAlat && (input.hargaAcuanDefault === null || input.hargaAcuanDefault <= 0)
+      ? null
+      : input.hargaAcuanDefault;
 
   await prisma.$transaction(async (tx) => {
     await tx.masterKoefisien.update({
@@ -111,6 +222,16 @@ export async function ubahKoefisien(
         nilaiKoefisienDefault: input.nilaiKoefisienDefault,
         hargaAcuanDefault: hargaSesudah,
         wajibSurveiToko: input.wajibSurveiToko,
+        ...(pakaiTerstruktur
+          ? {
+              kategoriMaterial,
+              subKategori,
+              itemMaterial,
+              merek,
+              spesifikasi,
+              cakupanWilayah,
+            }
+          : {}),
       },
     });
 

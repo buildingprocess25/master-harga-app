@@ -303,6 +303,13 @@ model MasterKoefisien {
   id                    String   @id(map: "pk_master_koefisien") @default(cuid()) @map("id")
   divisiId              String   @map("divisi_id")
   kategoriKomponen      String   @map("kategori_komponen")
+  koding                String?  @map("koding")
+  kategoriMaterial      String?  @map("kategori_material")
+  subKategori           String?  @map("sub_kategori")
+  itemMaterial          String?  @map("item_material")
+  merek                 String?  @map("merek")
+  spesifikasi           String?  @map("spesifikasi")
+  cakupanWilayah        String?  @map("cakupan_wilayah")
   namaKomponen          String   @map("nama_komponen")
   satuan                String   @map("satuan")
   nilaiKoefisienDefault Decimal  @db.Decimal(10, 4) @map("nilai_koefisien_default")
@@ -318,6 +325,9 @@ model MasterKoefisien {
   riwayatHarga   RiwayatPerubahanHarga[]
 
   @@index([divisiId, kategoriKomponen], map: "idx_master_koefisien_divisi_kategori")
+  @@index([koding], map: "idx_master_koefisien_koding")
+  @@index([divisiId, kategoriMaterial], map: "idx_master_koefisien_divisi_kat_mat")
+  @@index([cakupanWilayah], map: "idx_master_koefisien_wilayah")
   @@map("master_koefisien")
 }
 

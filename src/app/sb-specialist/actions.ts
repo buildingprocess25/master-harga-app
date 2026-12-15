@@ -183,6 +183,12 @@ export async function simpanKoefisienAction(input: {
   nilaiKoefisienDefault: number;
   hargaAcuanDefault: number | null;
   wajibSurveiToko: boolean;
+  kategoriMaterial?: string | null;
+  subKategori?: string | null;
+  itemMaterial?: string | null;
+  merek?: string | null;
+  spesifikasi?: string | null;
+  cakupanWilayah?: string | null;
 }): Promise<HasilAksi> {
   return jalankan(async () => {
     const user = await requireRoleAction(["SB_SPECIALIST"]);
@@ -193,6 +199,16 @@ export async function simpanKoefisienAction(input: {
       hargaAcuanDefault:
         input.hargaAcuanDefault === null || input.hargaAcuanDefault === undefined ? null : Number(input.hargaAcuanDefault),
       wajibSurveiToko: input.wajibSurveiToko === true,
+      ...(input.itemMaterial !== undefined
+        ? {
+            kategoriMaterial: input.kategoriMaterial ?? null,
+            subKategori: input.subKategori ?? null,
+            itemMaterial: input.itemMaterial ?? null,
+            merek: input.merek ?? null,
+            spesifikasi: input.spesifikasi ?? null,
+            cakupanWilayah: input.cakupanWilayah ?? null,
+          }
+        : {}),
     };
     if (input.id) {
       await ubahKoefisien(String(input.id), data, user.divisiId, user.id);
@@ -203,6 +219,7 @@ export async function simpanKoefisienAction(input: {
       await buatKoefisienBaru({ ...data, divisiId: String(input.divisiId), kategori: String(input.kategori) });
     }
     revalidatePath("/sb-specialist/master-koefisien");
+    revalidatePath("/sb-specialist/master-survei");
     return input.id ? "Komponen pustaka diperbarui." : "Komponen baru ditambahkan ke pustaka.";
   });
 }
