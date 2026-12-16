@@ -43,7 +43,6 @@ export async function daftarPustakaKoefisien(params: {
               { subKategori: { contains: q, mode: "insensitive" } },
               { merek: { contains: q, mode: "insensitive" } },
               { spesifikasi: { contains: q, mode: "insensitive" } },
-              { cakupanWilayah: { contains: q, mode: "insensitive" } },
             ],
           }
         : {}),
@@ -59,7 +58,6 @@ export async function daftarPustakaKoefisien(params: {
     itemMaterial: k.itemMaterial ?? null,
     merek: k.merek ?? null,
     spesifikasi: k.spesifikasi ?? null,
-    cakupanWilayah: k.cakupanWilayah ?? null,
     namaKomponen: k.namaKomponen,
     satuan: k.satuan,
     nilaiKoefisienDefault: k.nilaiKoefisienDefault.toNumber(),
@@ -78,7 +76,6 @@ export interface OpsiPustakaMaterial {
   subKategoriList: string[];
   merekList: string[];
   satuanList: string[];
-  wilayahList: string[];
 }
 
 export async function getOpsiPustakaMaterial(divisiId: string): Promise<OpsiPustakaMaterial> {
@@ -93,7 +90,6 @@ export async function getOpsiPustakaMaterial(divisiId: string): Promise<OpsiPust
       subKategori: true,
       merek: true,
       satuan: true,
-      cakupanWilayah: true,
     },
   });
 
@@ -101,14 +97,12 @@ export async function getOpsiPustakaMaterial(divisiId: string): Promise<OpsiPust
   const subKategoriSet = new Set<string>();
   const merekSet = new Set<string>();
   const satuanSet = new Set<string>();
-  const wilayahSet = new Set<string>(["UMUM"]);
 
   for (const r of rows) {
     if (r.kategoriMaterial?.trim()) kategoriSet.add(r.kategoriMaterial.trim());
     if (r.subKategori?.trim()) subKategoriSet.add(r.subKategori.trim());
     if (r.merek?.trim()) merekSet.add(r.merek.trim());
     if (r.satuan?.trim()) satuanSet.add(r.satuan.trim());
-    if (r.cakupanWilayah?.trim()) wilayahSet.add(r.cakupanWilayah.trim());
   }
 
   const sortAlpha = (s: Set<string>) => Array.from(s).sort((a, b) => a.localeCompare(b, "id"));
@@ -117,7 +111,6 @@ export async function getOpsiPustakaMaterial(divisiId: string): Promise<OpsiPust
     subKategoriList: sortAlpha(subKategoriSet),
     merekList: sortAlpha(merekSet),
     satuanList: sortAlpha(satuanSet),
-    wilayahList: ["UMUM", ...sortAlpha(wilayahSet).filter((w) => w !== "UMUM")],
   };
 }
 
@@ -142,7 +135,6 @@ export interface UbahKoefisienInput {
   itemMaterial?: string | null;
   merek?: string | null;
   spesifikasi?: string | null;
-  cakupanWilayah?: string | null;
 }
 
 /**
@@ -166,7 +158,6 @@ export async function ubahKoefisien(
   let itemMaterial = k.itemMaterial;
   let merek = k.merek;
   let spesifikasi = k.spesifikasi;
-  let cakupanWilayah = k.cakupanWilayah;
 
   if (pakaiTerstruktur) {
     const item = normalisasiTeksOpsional(input.itemMaterial);
@@ -183,7 +174,6 @@ export async function ubahKoefisien(
     itemMaterial = item;
     merek = mrk;
     spesifikasi = spek;
-    cakupanWilayah = normalisasiTeksOpsional(input.cakupanWilayah) ?? "UMUM";
     nama = rakitNamaKomponenMaterial({ itemMaterial: item, merek: mrk, spesifikasi: spek });
   }
 
@@ -201,7 +191,6 @@ export async function ubahKoefisien(
       isActive: true,
       namaKomponen: { equals: nama, mode: "insensitive" },
       satuan: { equals: satuan, mode: "insensitive" },
-      ...(cakupanWilayah ? { cakupanWilayah: { equals: cakupanWilayah, mode: "insensitive" } } : {}),
     },
     select: { id: true },
   });
@@ -229,7 +218,6 @@ export async function ubahKoefisien(
               itemMaterial,
               merek,
               spesifikasi,
-              cakupanWilayah,
             }
           : {}),
       },

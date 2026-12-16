@@ -188,7 +188,6 @@ export async function simpanKoefisienAction(input: {
   itemMaterial?: string | null;
   merek?: string | null;
   spesifikasi?: string | null;
-  cakupanWilayah?: string | null;
 }): Promise<HasilAksi> {
   return jalankan(async () => {
     const user = await requireRoleAction(["SB_SPECIALIST"]);
@@ -206,7 +205,6 @@ export async function simpanKoefisienAction(input: {
             itemMaterial: input.itemMaterial ?? null,
             merek: input.merek ?? null,
             spesifikasi: input.spesifikasi ?? null,
-            cakupanWilayah: input.cakupanWilayah ?? null,
           }
         : {}),
     };

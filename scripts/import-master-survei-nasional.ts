@@ -33,7 +33,6 @@ interface ParsedRow {
   itemMaterial: string;
   merek: string | null;
   spesifikasi: string | null;
-  cakupanWilayah: string;
   namaKomponen: string;
   satuan: string;
 }
@@ -110,7 +109,6 @@ function parseMasterSurveiCsv(rawText: string) {
   const idxMerek = header.indexOf("MEREK");
   const idxSpek = header.indexOf("SPESIFIKASI");
   const idxSatuan = header.indexOf("SATUAN PEMBELIAN");
-  const idxWilayah = header.indexOf("WILAYAH");
 
   if (idxKoding < 0 || idxKategori < 0 || idxItem < 0 || idxSatuan < 0) {
     throw new Error(
@@ -133,13 +131,11 @@ function parseMasterSurveiCsv(rawText: string) {
     const merekRaw = idxMerek >= 0 ? cleanSpace(cols[idxMerek] ?? "") : "";
     const spekRaw = idxSpek >= 0 ? cleanSpace(cols[idxSpek] ?? "") : "";
     const satuanRaw = cleanSpace(cols[idxSatuan] ?? "").toUpperCase();
-    const wilayahRaw = idxWilayah >= 0 ? cleanSpace(cols[idxWilayah] ?? "").toUpperCase() : "";
 
     const merek = merekRaw && merekRaw !== "-" ? merekRaw : null;
     const spesifikasi = spekRaw && spekRaw !== "-" ? spekRaw : null;
     const kategoriMaterial = kategoriRaw && kategoriRaw !== "-" ? kategoriRaw : null;
     const subKategori = subKategoriRaw && subKategoriRaw !== "-" ? subKategoriRaw : null;
-    const cakupanWilayah = wilayahRaw && wilayahRaw !== "-" ? wilayahRaw : "UMUM";
 
     if (!koding || !itemMaterial) {
       errors.push({
@@ -182,7 +178,6 @@ function parseMasterSurveiCsv(rawText: string) {
       itemMaterial,
       merek,
       spesifikasi,
-      cakupanWilayah,
       namaKomponen,
       satuan,
     });
@@ -264,7 +259,7 @@ async function main() {
                 itemMaterial: row.itemMaterial,
                 merek: row.merek,
                 spesifikasi: row.spesifikasi,
-                cakupanWilayah: row.cakupanWilayah,
+                cakupanWilayah: null,
                 namaKomponen: row.namaKomponen,
                 satuan: row.satuan,
                 nilaiKoefisienDefault: 1,
@@ -281,7 +276,7 @@ async function main() {
                 itemMaterial: row.itemMaterial,
                 merek: row.merek,
                 spesifikasi: row.spesifikasi,
-                cakupanWilayah: row.cakupanWilayah,
+                cakupanWilayah: null,
                 namaKomponen: row.namaKomponen,
                 satuan: row.satuan,
                 wajibSurveiToko: true,

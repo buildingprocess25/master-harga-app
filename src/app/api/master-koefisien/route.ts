@@ -88,7 +88,6 @@ export async function POST(request: NextRequest) {
       itemMaterial,
       merek,
       spesifikasi,
-      cakupanWilayah,
     } = body;
 
     if (!divisiId || !kategori || (!namaKomponen && !itemMaterial) || !satuan) {
@@ -113,7 +112,6 @@ export async function POST(request: NextRequest) {
             itemMaterial: typeof itemMaterial === "string" ? itemMaterial : null,
             merek: typeof merek === "string" ? merek : null,
             spesifikasi: typeof spesifikasi === "string" ? spesifikasi : null,
-            cakupanWilayah: typeof cakupanWilayah === "string" ? cakupanWilayah : null,
           }
         : {}),
     });
