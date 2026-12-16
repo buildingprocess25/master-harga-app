@@ -4,7 +4,6 @@ export interface KomponenMaterialFields {
   itemMaterial?: string | null;
   merek?: string | null;
   spesifikasi?: string | null;
-  cakupanWilayah?: string | null;
 }
 
 function rapikanSpasi(value?: string | null): string {

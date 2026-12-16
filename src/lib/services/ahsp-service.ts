@@ -22,7 +22,6 @@ export interface OpsiKoefisien {
   itemMaterial?: string | null;
   merek?: string | null;
   spesifikasi?: string | null;
-  cakupanWilayah?: string | null;
   namaKomponen: string;
   satuan: string;
   nilaiKoefisienDefault: number;
@@ -39,7 +38,6 @@ function petakanKoefisien(k: {
   itemMaterial?: string | null;
   merek?: string | null;
   spesifikasi?: string | null;
-  cakupanWilayah?: string | null;
   namaKomponen: string;
   satuan: string;
   nilaiKoefisienDefault: Prisma.Decimal;
@@ -57,7 +55,6 @@ function petakanKoefisien(k: {
     itemMaterial: k.itemMaterial ?? null,
     merek: k.merek ?? null,
     spesifikasi: k.spesifikasi ?? null,
-    cakupanWilayah: k.cakupanWilayah ?? null,
     namaKomponen: k.namaKomponen,
     satuan: k.satuan,
     nilaiKoefisienDefault: k.nilaiKoefisienDefault.toNumber(),
@@ -90,7 +87,6 @@ export async function cariKoefisien(params: {
               { subKategori: { contains: q, mode: "insensitive" } },
               { merek: { contains: q, mode: "insensitive" } },
               { spesifikasi: { contains: q, mode: "insensitive" } },
-              { cakupanWilayah: { contains: q, mode: "insensitive" } },
             ],
           }
         : {}),
@@ -125,7 +121,6 @@ export interface InputKoefisienBaru {
   itemMaterial?: string | null;
   merek?: string | null;
   spesifikasi?: string | null;
-  cakupanWilayah?: string | null;
 }
 
 /** Menambah komponen baru ke pustaka langsung dari combobox worksheet. */
@@ -143,7 +138,6 @@ export async function buatKoefisienBaru(input: InputKoefisienBaru) {
   let itemMaterial: string | null = null;
   let merek: string | null = null;
   let spesifikasi: string | null = null;
-  let cakupanWilayah: string | null = null;
 
   if (pakaiTerstruktur) {
     const item = normalisasiTeksOpsional(input.itemMaterial);
@@ -160,7 +154,6 @@ export async function buatKoefisienBaru(input: InputKoefisienBaru) {
     itemMaterial = item;
     merek = mrk;
     spesifikasi = spek;
-    cakupanWilayah = normalisasiTeksOpsional(input.cakupanWilayah) ?? "UMUM";
     nama = rakitNamaKomponenMaterial({ itemMaterial: item, merek: mrk, spesifikasi: spek });
   }
 
@@ -184,7 +177,6 @@ export async function buatKoefisienBaru(input: InputKoefisienBaru) {
       isActive: true,
       namaKomponen: { equals: nama, mode: "insensitive" },
       satuan: { equals: satuan, mode: "insensitive" },
-      ...(cakupanWilayah ? { cakupanWilayah: { equals: cakupanWilayah, mode: "insensitive" } } : {}),
     },
     select: { id: true },
   });
@@ -206,7 +198,6 @@ export async function buatKoefisienBaru(input: InputKoefisienBaru) {
       itemMaterial,
       merek,
       spesifikasi,
-      cakupanWilayah,
       namaKomponen: nama,
       satuan,
       nilaiKoefisienDefault: input.nilaiKoefisienDefault,
