@@ -59,32 +59,31 @@ function formatLabelUmur(umurHari: number): string {
 }
 
 /**
- * Mengecek apakah tanggal saat ini (zona waktu Asia/Jakarta) berada di bulan November,
- * serta menentukan label periode November aktif/berikutnya.
+ * Mengambil informasi periode survei ulang tahunan (zona waktu Asia/Jakarta).
+ * Tab & pengajuan survei ulang terbuka sepanjang tahun; kelayakan ditentukan
+ * dari `berlakuSejak` item terhadap tahun berjalan.
  */
 export function getInfoPeriodeSurveiNovember(
   sekarang: Date = new Date()
 ): InfoPeriodeSurvei {
   const { year, month, day } = getJakartaDateParts(sekarang);
-  const aktif = month === BULAN_SURVEI_TAHUNAN;
-  const tahunBerikutnya = month > BULAN_SURVEI_TAHUNAN ? year + 1 : year;
 
   return {
-    aktif,
+    aktif: true,
     tahun: year,
     bulan: month,
     hari: day,
-    labelPeriodeBerikutnya: `November ${tahunBerikutnya}`,
+    labelPeriodeBerikutnya: `Tahun ${year}`,
   };
 }
 
 /**
- * Mengevaluasi apakah harga aktif wajib disurvei ulang pada periode November:
- * - Di luar bulan November: tidak wajib (`DI_LUAR_PERIODE`, `perluSurveiUlang: false`).
- * - Di bulan November: semua harga aktif dengan `berlakuSejak` sebelum 1 November tahun ini
- *   (terlepas dari umurnya < 1 tahun atau > 1 tahun) wajib disurvei (`WAJIB_SURVEI_NOVEMBER`).
- * - Jika `berlakuSejak` sudah di bulan November tahun ini (>= 1 Nov tahun berjalan),
- *   dianggap sudah selesai untuk periode tahun ini (`SUDAH_PERIODE_INI`).
+ * Mengevaluasi apakah harga aktif wajib disurvei ulang:
+ * - Saat bulan November/Desember (`periode.bulan >= 11`, WIB):
+ *   semua item aktif dengan `berlakuSejak` sebelum 1 November tahun berjalan wajib disurvei ulang.
+ *   Item yang sudah rilis/diperbarui `>= 1 November` tahun berjalan dianggap selesai.
+ * - Saat bulan Januari–Oktober (`periode.bulan < 11`, WIB):
+ *   item dengan `berlakuSejak` di tahun sebelumnya (`mulai.year < periode.tahun`) tetap wajib disurvei ulang.
  */
 export function evaluasiSurveiNovember(
   berlakuSejak: Date | string,
@@ -99,21 +98,13 @@ export function evaluasiSurveiNovember(
   );
   const labelUmur = formatLabelUmur(umurHari);
 
-  if (!periode.aktif) {
-    return {
-      statusPeriode: "DI_LUAR_PERIODE",
-      perluSurveiUlang: false,
-      tahunPeriode: periode.tahun,
-      umurHari,
-      labelUmur,
-    };
-  }
+  const sudahMasukPeriodeNovember = periode.bulan >= BULAN_SURVEI_TAHUNAN;
+  const perluSurvei = sudahMasukPeriodeNovember
+    ? mulai.year < periode.tahun ||
+      (mulai.year === periode.tahun && mulai.month < BULAN_SURVEI_TAHUNAN)
+    : mulai.year < periode.tahun;
 
-  const sebelumNovemberTahunIni =
-    mulai.year < periode.tahun ||
-    (mulai.year === periode.tahun && mulai.month < BULAN_SURVEI_TAHUNAN);
-
-  if (sebelumNovemberTahunIni) {
+  if (perluSurvei) {
     return {
       statusPeriode: "WAJIB_SURVEI_NOVEMBER",
       perluSurveiUlang: true,
