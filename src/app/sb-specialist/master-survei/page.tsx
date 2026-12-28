@@ -11,7 +11,6 @@ type SP = {
   cabang?: string;
   kategori?: string;
   kategoriMaterial?: string;
-  wilayah?: string;
   q?: string;
   page?: string;
 };
@@ -33,7 +32,6 @@ export default async function MasterSurveiSnbPage({
     cabangId: sp.cabang || undefined,
     kategori: sp.kategori || undefined,
     kategoriMaterial: sp.kategoriMaterial || undefined,
-    wilayah: sp.wilayah || undefined,
     q: sp.q || undefined,
     page: Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1,
   });
@@ -143,22 +141,6 @@ export default async function MasterSurveiSnbPage({
               </select>
             )}
 
-            {data.wilayahList.length > 0 && (
-              <select
-                name="wilayah"
-                defaultValue={sp.wilayah ?? ""}
-                aria-label="Filter Wilayah"
-                className="px-3 py-2 rounded-xl border-2 border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#005BAC]"
-              >
-                <option value="">Semua Wilayah</option>
-                {data.wilayahList.map((w) => (
-                  <option key={w} value={w}>
-                    {w}
-                  </option>
-                ))}
-              </select>
-            )}
-
             <select
               name="cabang"
               defaultValue={sp.cabang ?? ""}
@@ -188,7 +170,6 @@ export default async function MasterSurveiSnbPage({
               cabang: sp.cabang,
               kategori: sp.kategori,
               kategoriMaterial: sp.kategoriMaterial,
-              wilayah: sp.wilayah,
               q: sp.q,
             }}
           />

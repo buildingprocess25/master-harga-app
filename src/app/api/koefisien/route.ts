@@ -73,7 +73,6 @@ export async function POST(request: NextRequest) {
             itemMaterial: typeof body.itemMaterial === "string" ? body.itemMaterial : null,
             merek: typeof body.merek === "string" ? body.merek : null,
             spesifikasi: typeof body.spesifikasi === "string" ? body.spesifikasi : null,
-            cakupanWilayah: typeof body.cakupanWilayah === "string" ? body.cakupanWilayah : null,
           }
         : {}),
     });

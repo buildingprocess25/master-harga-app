@@ -35,7 +35,6 @@ export function DialogKomponenBaru({
   const [itemMaterial, setItemMaterial] = useState(namaAwal);
   const [merek, setMerek] = useState("");
   const [spesifikasi, setSpesifikasi] = useState("");
-  const [cakupanWilayah, setCakupanWilayah] = useState("UMUM");
   const [satuan, setSatuan] = useState("");
   const [koef, setKoef] = useState("1");
   const [harga, setHarga] = useState("");
@@ -85,7 +84,6 @@ export function DialogKomponenBaru({
                 itemMaterial: itemMaterial.trim(),
                 merek: merek.trim() || null,
                 spesifikasi: spesifikasi.trim(),
-                cakupanWilayah: cakupanWilayah.trim() || "UMUM",
               }
             : {}),
         }),
@@ -188,33 +186,18 @@ export function DialogKomponenBaru({
                 />
               </div>
             </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label htmlFor="kb-spek" className="block text-xs font-bold text-slate-700 mb-1">
-                  Spesifikasi <span className="text-[#ED1C24]">*</span>
-                </label>
-                <input
-                  id="kb-spek"
-                  value={spesifikasi}
-                  onChange={(e) => setSpesifikasi(e.target.value)}
-                  placeholder="Contoh: PVDF T = 4 MM"
-                  className={INPUT}
-                  maxLength={120}
-                />
-              </div>
-              <div>
-                <label htmlFor="kb-wilayah" className="block text-xs font-bold text-slate-700 mb-1">
-                  Wilayah
-                </label>
-                <input
-                  id="kb-wilayah"
-                  value={cakupanWilayah}
-                  onChange={(e) => setCakupanWilayah(e.target.value)}
-                  placeholder="UMUM"
-                  className={INPUT}
-                  maxLength={60}
-                />
-              </div>
+            <div>
+              <label htmlFor="kb-spek" className="block text-xs font-bold text-slate-700 mb-1">
+                Spesifikasi <span className="text-[#ED1C24]">*</span>
+              </label>
+              <input
+                id="kb-spek"
+                value={spesifikasi}
+                onChange={(e) => setSpesifikasi(e.target.value)}
+                placeholder="Contoh: PVDF T = 4 MM"
+                className={INPUT}
+                maxLength={120}
+              />
             </div>
             <div className="rounded-lg border-2 border-slate-300 bg-slate-50 px-3 py-2">
               <span className="block text-[10px] font-bold uppercase tracking-wider text-slate-500">

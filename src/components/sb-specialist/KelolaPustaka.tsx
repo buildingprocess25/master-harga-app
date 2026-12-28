@@ -41,7 +41,6 @@ interface FormState {
   itemMaterial: string;
   merek: string;
   spesifikasi: string;
-  cakupanWilayah: string;
   satuan: string;
   koef: string;
   harga: string;
@@ -61,7 +60,6 @@ const DEFAULT_OPSI_MATERIAL: OpsiPustakaMaterial = {
   subKategoriList: [],
   merekList: [],
   satuanList: [],
-  wilayahList: ["UMUM"],
 };
 
 /** Tabel Pustaka Koefisien Baku + dialog tambah/ubah + aktif/nonaktif (S&B Specialist). */
@@ -94,7 +92,6 @@ export function KelolaPustaka({
       itemMaterial: "",
       merek: "",
       spesifikasi: "",
-      cakupanWilayah: "UMUM",
       satuan: "",
       koef: "1",
       harga: "",
@@ -110,7 +107,6 @@ export function KelolaPustaka({
       itemMaterial: r.itemMaterial ?? r.namaKomponen,
       merek: r.merek ?? "",
       spesifikasi: r.spesifikasi ?? "",
-      cakupanWilayah: r.cakupanWilayah ?? "UMUM",
       satuan: r.satuan,
       koef: r.nilaiKoefisienDefault.toLocaleString("id-ID", {
         maximumFractionDigits: 4,
@@ -171,7 +167,6 @@ export function KelolaPustaka({
               itemMaterial: form.itemMaterial.trim(),
               merek: form.merek.trim() || null,
               spesifikasi: form.spesifikasi.trim(),
-              cakupanWilayah: form.cakupanWilayah.trim() || "UMUM",
             }
           : {}),
       });
@@ -246,7 +241,6 @@ export function KelolaPustaka({
                 <tr>
                   <th className="py-2.5 pl-4 pr-2">Komponen</th>
                   <th className="py-2.5 px-2">Kategori</th>
-                  <th className="py-2.5 px-2">Wilayah</th>
                   <th className="py-2.5 px-2 text-right">Koefisien</th>
                   <th className="py-2.5 px-2 text-right">Harga Acuan</th>
                   <th className="py-2.5 pl-2 pr-4 text-right">Aksi</th>
@@ -281,17 +275,6 @@ export function KelolaPustaka({
                         <div className="text-[11px] text-slate-500 mt-0.5">
                           {[r.kategoriMaterial, r.subKategori].filter(Boolean).join(" · ")}
                         </div>
-                      )}
-                    </td>
-                    <td className="py-2.5 px-2 whitespace-nowrap">
-                      {r.cakupanWilayah && r.cakupanWilayah !== "UMUM" ? (
-                        <span className="inline-block px-2 py-0.5 rounded bg-[#EA580C] text-white text-[10px] font-bold uppercase">
-                          {r.cakupanWilayah}
-                        </span>
-                      ) : (
-                        <span className="text-[11px] text-slate-500 font-medium">
-                          {r.cakupanWilayah || "UMUM"}
-                        </span>
                       )}
                     </td>
                     <td className="py-2.5 px-2 text-right font-mono tabular-nums">
@@ -509,23 +492,7 @@ export function KelolaPustaka({
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-700 mb-1">
-                      Wilayah
-                    </label>
-                    <CreatableSelect<SimpleSelectOption, false>
-                      instanceId="pk-wilayah"
-                      styles={solidFilterSelectStyles}
-                      menuPortalTarget={portalTarget}
-                      placeholder="UMUM"
-                      options={toSelectOptions(opsiMaterial.wilayahList)}
-                      value={toSingleOption(form.cakupanWilayah || "UMUM")}
-                      onChange={(opt) =>
-                        setForm({ ...form, cakupanWilayah: opt?.value ?? "UMUM" })
-                      }
-                    />
-                  </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label htmlFor="pk-koef" className="block text-xs font-bold text-slate-700 mb-1">
                       Koefisien <span className="text-[#ED1C24]">*</span>

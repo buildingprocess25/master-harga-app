@@ -70,7 +70,6 @@ export interface MasterSurveiActiveFilters {
   cabang?: string;
   kategori?: string;
   kategoriMaterial?: string;
-  wilayah?: string;
   q?: string;
 }
 
@@ -307,7 +306,6 @@ export function MasterSurveiClient({
                 <tr>
                   <th className="py-3 pl-4 pr-2">Item Material &amp; Spesifikasi</th>
                   <th className="py-3 px-2">Kategori / Sub Kategori</th>
-                  <th className="py-3 px-2">Wilayah</th>
                   <th className="py-3 px-2 text-right">Harga Acuan Cabang</th>
                   <th className="py-3 px-2">Survei Toko Terbaru</th>
                   <th className="py-3 px-2 text-right">Rata-Rata Survei</th>
@@ -365,17 +363,6 @@ export function MasterSurveiClient({
                           </div>
                         )}
                         {badgeKat && <div className="mt-1">{badgeKat}</div>}
-                      </td>
-                      <td className="py-3 px-2 whitespace-nowrap">
-                        {k.cakupanWilayah && k.cakupanWilayah !== "UMUM" ? (
-                          <span className="inline-block px-2 py-0.5 rounded bg-[#EA580C] text-white text-[10px] font-bold uppercase">
-                            {k.cakupanWilayah}
-                          </span>
-                        ) : (
-                          <span className="text-[11px] text-slate-600 font-semibold">
-                            {k.cakupanWilayah || "UMUM"}
-                          </span>
-                        )}
                       </td>
                       <td className="py-3 px-2 text-right font-mono tabular-nums font-bold text-slate-900 whitespace-nowrap">
                         {singleEntry ? (

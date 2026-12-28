@@ -13,7 +13,6 @@ export interface MasterSurveiFilter {
   cabangId?: string;
   kategori?: string;
   kategoriMaterial?: string;
-  wilayah?: string;
   q?: string;
   page?: number;
 }
@@ -36,7 +35,6 @@ export async function getMasterSurveiData(filter: MasterSurveiFilter) {
     kategoriKomponen: { in: kategoriFilter },
     ...(divisiWhere ? { divisiId: divisiWhere } : {}),
     ...(filter.kategoriMaterial ? { kategoriMaterial: filter.kategoriMaterial } : {}),
-    ...(filter.wilayah ? { cakupanWilayah: filter.wilayah } : {}),
     ...(q
       ? {
           OR: [
@@ -46,7 +44,6 @@ export async function getMasterSurveiData(filter: MasterSurveiFilter) {
             { subKategori: { contains: q, mode: "insensitive" as const } },
             { merek: { contains: q, mode: "insensitive" as const } },
             { spesifikasi: { contains: q, mode: "insensitive" as const } },
-            { cakupanWilayah: { contains: q, mode: "insensitive" as const } },
           ],
         }
       : {}),
@@ -71,7 +68,7 @@ export async function getMasterSurveiData(filter: MasterSurveiFilter) {
         kategoriKomponen: { in: KATEGORI_SURVEI },
         ...(divisiWhere ? { divisiId: divisiWhere } : {}),
       },
-      select: { kategoriMaterial: true, cakupanWilayah: true },
+      select: { kategoriMaterial: true },
     }),
   ]);
 
@@ -81,13 +78,6 @@ export async function getMasterSurveiData(filter: MasterSurveiFilter) {
   const kategoriMaterialList = Array.from(
     new Set(opsiFilterRows.map((r) => r.kategoriMaterial?.trim()).filter((v): v is string => Boolean(v)))
   ).sort((a, b) => a.localeCompare(b, "id"));
-
-  const wilayahRaw = Array.from(
-    new Set(opsiFilterRows.map((r) => r.cakupanWilayah?.trim()).filter((v): v is string => Boolean(v)))
-  ).sort((a, b) => a.localeCompare(b, "id"));
-  const wilayahList = wilayahRaw.includes("UMUM")
-    ? ["UMUM", ...wilayahRaw.filter((w) => w !== "UMUM")]
-    : wilayahRaw;
 
   const [divisiList, cabangList, koefRows, riwayatRows, tokoRows] = await Promise.all([
     prisma.divisi.findMany({
@@ -348,7 +338,6 @@ export async function getMasterSurveiData(filter: MasterSurveiFilter) {
       itemMaterial: k.itemMaterial ?? null,
       merek: k.merek ?? null,
       spesifikasi: k.spesifikasi ?? null,
-      cakupanWilayah: k.cakupanWilayah ?? null,
       namaKomponen: k.namaKomponen,
       satuan: k.satuan,
       nilaiKoefisienDefault: k.nilaiKoefisienDefault.toNumber(),
@@ -405,7 +394,6 @@ export async function getMasterSurveiData(filter: MasterSurveiFilter) {
     divisiList,
     cabangList,
     kategoriMaterialList,
-    wilayahList,
     totalKomponen,
     totalSudahSurvei,
     halaman,

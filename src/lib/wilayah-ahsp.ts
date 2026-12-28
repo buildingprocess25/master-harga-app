@@ -108,7 +108,11 @@ export function hitungRataRataTokoSurvei<
   };
 }
 
-export function makeThreeStores(existing?: StoreSurveiWilayahInput[]): StoreSurveiWilayahInput[] {
+export function makeThreeStores(
+  existing?: Array<
+    Partial<StoreSurveiWilayahInput> & { harga?: number; hargaSatuanSurvei?: number }
+  >
+): StoreSurveiWilayahInput[] {
   const today = new Date().toISOString().slice(0, 10);
   const src = existing ?? [];
   const count = Math.max(MIN_TOKO_SURVEI, Math.min(src.length, MAX_TOKO_SURVEI));
@@ -120,7 +124,7 @@ export function makeThreeStores(existing?: StoreSurveiWilayahInput[]): StoreSurv
       namaToko: raw?.namaToko ?? "",
       alamatToko: raw?.alamatToko ?? raw?.alamat ?? "",
       volumeAcuan: 1,
-      hargaSatuan: Number(raw?.hargaSatuan) || 0,
+      hargaSatuan: Number(raw?.hargaSatuan ?? raw?.harga ?? raw?.hargaSatuanSurvei) || 0,
       tanggalSurvei: raw?.tanggalSurvei || today,
       catatanSurvei: raw?.catatanSurvei ?? raw?.catatan ?? "",
       lampiranList: Array.isArray(raw?.lampiranList) ? raw.lampiranList : [],

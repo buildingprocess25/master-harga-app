@@ -31,7 +31,6 @@ export default async function PustakaKoefisienPage({ searchParams }: { searchPar
           subKategoriList: [],
           merekList: [],
           satuanList: [],
-          wilayahList: ["UMUM"],
         },
       ];
   const aktifRows = rows.filter((r) => r.isActive);
