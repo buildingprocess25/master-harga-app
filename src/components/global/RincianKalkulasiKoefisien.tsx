@@ -812,7 +812,7 @@ export function RincianKalkulasiKoefisien({
           <span className="text-xs font-black text-slate-900 tracking-wide uppercase">
             {isBmMaterialOnly
               ? "Komponen Material (Bahan & Peralatan)"
-              : "B. Material (Gabungan Bahan & Peralatan)"}
+              : "B. Material"}
           </span>
         </div>
 

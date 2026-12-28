@@ -3,6 +3,11 @@ import { Prisma } from "@/generated/prisma/client";
 import { DomainError, kunciTiket, TX_OPTIONS, ubahStatusTiket } from "@/lib/services/transisi-tiket";
 import { KATEGORI_AHSP, marginDefaultKategori } from "@/lib/services/pengajuan-service";
 import { MarginKategori, marginUntuk, marginValid } from "@/lib/kalkulasi-ahsp";
+import {
+  isKategoriSurveiMaterial,
+  normalisasiTeksOpsional,
+  rakitNamaKomponenMaterial,
+} from "@/lib/koefisien-util";
 import { KategoriKoefisien } from "@/types";
 
 // ============================================================================
@@ -12,6 +17,11 @@ import { KategoriKoefisien } from "@/types";
 export interface OpsiKoefisien {
   id: string;
   kategori: KategoriKoefisien;
+  kategoriMaterial?: string | null;
+  subKategori?: string | null;
+  itemMaterial?: string | null;
+  merek?: string | null;
+  spesifikasi?: string | null;
   namaKomponen: string;
   satuan: string;
   nilaiKoefisienDefault: number;
@@ -23,6 +33,11 @@ export interface OpsiKoefisien {
 function petakanKoefisien(k: {
   id: string;
   kategoriKomponen: string;
+  kategoriMaterial?: string | null;
+  subKategori?: string | null;
+  itemMaterial?: string | null;
+  merek?: string | null;
+  spesifikasi?: string | null;
   namaKomponen: string;
   satuan: string;
   nilaiKoefisienDefault: Prisma.Decimal;
@@ -35,6 +50,11 @@ function petakanKoefisien(k: {
   return {
     id: k.id,
     kategori: k.kategoriKomponen as KategoriKoefisien,
+    kategoriMaterial: k.kategoriMaterial ?? null,
+    subKategori: k.subKategori ?? null,
+    itemMaterial: k.itemMaterial ?? null,
+    merek: k.merek ?? null,
+    spesifikasi: k.spesifikasi ?? null,
     namaKomponen: k.namaKomponen,
     satuan: k.satuan,
     nilaiKoefisienDefault: k.nilaiKoefisienDefault.toNumber(),
@@ -58,7 +78,18 @@ export async function cariKoefisien(params: {
       divisiId: params.divisiId,
       isActive: true,
       ...(params.kategori ? { kategoriKomponen: params.kategori } : {}),
-      ...(q ? { namaKomponen: { contains: q, mode: "insensitive" } } : {}),
+      ...(q
+        ? {
+            OR: [
+              { namaKomponen: { contains: q, mode: "insensitive" } },
+              { itemMaterial: { contains: q, mode: "insensitive" } },
+              { kategoriMaterial: { contains: q, mode: "insensitive" } },
+              { subKategori: { contains: q, mode: "insensitive" } },
+              { merek: { contains: q, mode: "insensitive" } },
+              { spesifikasi: { contains: q, mode: "insensitive" } },
+            ],
+          }
+        : {}),
     },
     ...(params.cabangId
       ? {
@@ -85,18 +116,50 @@ export interface InputKoefisienBaru {
   nilaiKoefisienDefault: number;
   hargaAcuanDefault: number | null;
   wajibSurveiToko: boolean;
+  kategoriMaterial?: string | null;
+  subKategori?: string | null;
+  itemMaterial?: string | null;
+  merek?: string | null;
+  spesifikasi?: string | null;
 }
 
 /** Menambah komponen baru ke pustaka langsung dari combobox worksheet. */
 export async function buatKoefisienBaru(input: InputKoefisienBaru) {
-  const nama = input.namaKomponen.trim().replace(/\s+/g, " ");
-  const satuan = input.satuan.trim();
-
   if (!KATEGORI_AHSP.includes(input.kategori as KategoriKoefisien)) {
     throw new DomainError("Kategori komponen tidak valid.");
   }
-  if (nama.length < 3 || nama.length > 120) {
-    throw new DomainError("Nama komponen harus 3 sampai 120 karakter.");
+
+  const isMaterialAtauAlat = isKategoriSurveiMaterial(input.kategori);
+  const pakaiTerstruktur = isMaterialAtauAlat && input.itemMaterial !== undefined;
+
+  let nama = input.namaKomponen.trim().replace(/\s+/g, " ");
+  let kategoriMaterial: string | null = null;
+  let subKategori: string | null = null;
+  let itemMaterial: string | null = null;
+  let merek: string | null = null;
+  let spesifikasi: string | null = null;
+
+  if (pakaiTerstruktur) {
+    const item = normalisasiTeksOpsional(input.itemMaterial);
+    const spek = normalisasiTeksOpsional(input.spesifikasi);
+    const mrk = normalisasiTeksOpsional(input.merek);
+    if (!item || item.length < 2) {
+      throw new DomainError("Item material wajib diisi (minimal 2 karakter).");
+    }
+    if (!spek || spek.length < 2) {
+      throw new DomainError("Spesifikasi wajib diisi (minimal 2 karakter).");
+    }
+    kategoriMaterial = normalisasiTeksOpsional(input.kategoriMaterial);
+    subKategori = normalisasiTeksOpsional(input.subKategori);
+    itemMaterial = item;
+    merek = mrk;
+    spesifikasi = spek;
+    nama = rakitNamaKomponenMaterial({ itemMaterial: item, merek: mrk, spesifikasi: spek });
+  }
+
+  const satuan = input.satuan.trim();
+  if (nama.length < 3 || nama.length > 250) {
+    throw new DomainError("Nama komponen harus 3 sampai 250 karakter.");
   }
   if (!satuan || satuan.length > 20) {
     throw new DomainError("Satuan wajib diisi (maksimal 20 karakter).");
@@ -113,6 +176,7 @@ export async function buatKoefisienBaru(input: InputKoefisienBaru) {
       kategoriKomponen: input.kategori,
       isActive: true,
       namaKomponen: { equals: nama, mode: "insensitive" },
+      satuan: { equals: satuan, mode: "insensitive" },
     },
     select: { id: true },
   });
@@ -120,14 +184,24 @@ export async function buatKoefisienBaru(input: InputKoefisienBaru) {
     throw new DomainError(`Komponen "${nama}" sudah ada di pustaka. Pilih dari daftar.`, 409);
   }
 
+  const hargaAcuanFinal =
+    isMaterialAtauAlat && (input.hargaAcuanDefault === null || input.hargaAcuanDefault <= 0)
+      ? null
+      : input.hargaAcuanDefault;
+
   const baru = await prisma.masterKoefisien.create({
     data: {
       divisiId: input.divisiId,
       kategoriKomponen: input.kategori,
+      kategoriMaterial,
+      subKategori,
+      itemMaterial,
+      merek,
+      spesifikasi,
       namaKomponen: nama,
       satuan,
       nilaiKoefisienDefault: input.nilaiKoefisienDefault,
-      hargaAcuanDefault: input.hargaAcuanDefault,
+      hargaAcuanDefault: hargaAcuanFinal,
       wajibSurveiToko: input.wajibSurveiToko,
     },
   });

@@ -40,6 +40,13 @@ export type MasterKoefisienMinAggregateOutputType = {
   id: string | null
   divisiId: string | null
   kategoriKomponen: string | null
+  koding: string | null
+  kategoriMaterial: string | null
+  subKategori: string | null
+  itemMaterial: string | null
+  merek: string | null
+  spesifikasi: string | null
+  cakupanWilayah: string | null
   namaKomponen: string | null
   satuan: string | null
   nilaiKoefisienDefault: runtime.Decimal | null
@@ -54,6 +61,13 @@ export type MasterKoefisienMaxAggregateOutputType = {
   id: string | null
   divisiId: string | null
   kategoriKomponen: string | null
+  koding: string | null
+  kategoriMaterial: string | null
+  subKategori: string | null
+  itemMaterial: string | null
+  merek: string | null
+  spesifikasi: string | null
+  cakupanWilayah: string | null
   namaKomponen: string | null
   satuan: string | null
   nilaiKoefisienDefault: runtime.Decimal | null
@@ -68,6 +82,13 @@ export type MasterKoefisienCountAggregateOutputType = {
   id: number
   divisiId: number
   kategoriKomponen: number
+  koding: number
+  kategoriMaterial: number
+  subKategori: number
+  itemMaterial: number
+  merek: number
+  spesifikasi: number
+  cakupanWilayah: number
   namaKomponen: number
   satuan: number
   nilaiKoefisienDefault: number
@@ -94,6 +115,13 @@ export type MasterKoefisienMinAggregateInputType = {
   id?: true
   divisiId?: true
   kategoriKomponen?: true
+  koding?: true
+  kategoriMaterial?: true
+  subKategori?: true
+  itemMaterial?: true
+  merek?: true
+  spesifikasi?: true
+  cakupanWilayah?: true
   namaKomponen?: true
   satuan?: true
   nilaiKoefisienDefault?: true
@@ -108,6 +136,13 @@ export type MasterKoefisienMaxAggregateInputType = {
   id?: true
   divisiId?: true
   kategoriKomponen?: true
+  koding?: true
+  kategoriMaterial?: true
+  subKategori?: true
+  itemMaterial?: true
+  merek?: true
+  spesifikasi?: true
+  cakupanWilayah?: true
   namaKomponen?: true
   satuan?: true
   nilaiKoefisienDefault?: true
@@ -122,6 +157,13 @@ export type MasterKoefisienCountAggregateInputType = {
   id?: true
   divisiId?: true
   kategoriKomponen?: true
+  koding?: true
+  kategoriMaterial?: true
+  subKategori?: true
+  itemMaterial?: true
+  merek?: true
+  spesifikasi?: true
+  cakupanWilayah?: true
   namaKomponen?: true
   satuan?: true
   nilaiKoefisienDefault?: true
@@ -223,6 +265,13 @@ export type MasterKoefisienGroupByOutputType = {
   id: string
   divisiId: string
   kategoriKomponen: string
+  koding: string | null
+  kategoriMaterial: string | null
+  subKategori: string | null
+  itemMaterial: string | null
+  merek: string | null
+  spesifikasi: string | null
+  cakupanWilayah: string | null
   namaKomponen: string
   satuan: string
   nilaiKoefisienDefault: runtime.Decimal
@@ -260,6 +309,13 @@ export type MasterKoefisienWhereInput = {
   id?: Prisma.StringFilter<"MasterKoefisien"> | string
   divisiId?: Prisma.StringFilter<"MasterKoefisien"> | string
   kategoriKomponen?: Prisma.StringFilter<"MasterKoefisien"> | string
+  koding?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
+  kategoriMaterial?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
+  subKategori?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
+  itemMaterial?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
+  merek?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
+  spesifikasi?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
+  cakupanWilayah?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
   namaKomponen?: Prisma.StringFilter<"MasterKoefisien"> | string
   satuan?: Prisma.StringFilter<"MasterKoefisien"> | string
   nilaiKoefisienDefault?: Prisma.DecimalFilter<"MasterKoefisien"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -278,6 +334,13 @@ export type MasterKoefisienOrderByWithRelationInput = {
   id?: Prisma.SortOrder
   divisiId?: Prisma.SortOrder
   kategoriKomponen?: Prisma.SortOrder
+  koding?: Prisma.SortOrderInput | Prisma.SortOrder
+  kategoriMaterial?: Prisma.SortOrderInput | Prisma.SortOrder
+  subKategori?: Prisma.SortOrderInput | Prisma.SortOrder
+  itemMaterial?: Prisma.SortOrderInput | Prisma.SortOrder
+  merek?: Prisma.SortOrderInput | Prisma.SortOrder
+  spesifikasi?: Prisma.SortOrderInput | Prisma.SortOrder
+  cakupanWilayah?: Prisma.SortOrderInput | Prisma.SortOrder
   namaKomponen?: Prisma.SortOrder
   satuan?: Prisma.SortOrder
   nilaiKoefisienDefault?: Prisma.SortOrder
@@ -299,6 +362,13 @@ export type MasterKoefisienWhereUniqueInput = Prisma.AtLeast<{
   NOT?: Prisma.MasterKoefisienWhereInput | Prisma.MasterKoefisienWhereInput[]
   divisiId?: Prisma.StringFilter<"MasterKoefisien"> | string
   kategoriKomponen?: Prisma.StringFilter<"MasterKoefisien"> | string
+  koding?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
+  kategoriMaterial?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
+  subKategori?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
+  itemMaterial?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
+  merek?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
+  spesifikasi?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
+  cakupanWilayah?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
   namaKomponen?: Prisma.StringFilter<"MasterKoefisien"> | string
   satuan?: Prisma.StringFilter<"MasterKoefisien"> | string
   nilaiKoefisienDefault?: Prisma.DecimalFilter<"MasterKoefisien"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -317,6 +387,13 @@ export type MasterKoefisienOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
   divisiId?: Prisma.SortOrder
   kategoriKomponen?: Prisma.SortOrder
+  koding?: Prisma.SortOrderInput | Prisma.SortOrder
+  kategoriMaterial?: Prisma.SortOrderInput | Prisma.SortOrder
+  subKategori?: Prisma.SortOrderInput | Prisma.SortOrder
+  itemMaterial?: Prisma.SortOrderInput | Prisma.SortOrder
+  merek?: Prisma.SortOrderInput | Prisma.SortOrder
+  spesifikasi?: Prisma.SortOrderInput | Prisma.SortOrder
+  cakupanWilayah?: Prisma.SortOrderInput | Prisma.SortOrder
   namaKomponen?: Prisma.SortOrder
   satuan?: Prisma.SortOrder
   nilaiKoefisienDefault?: Prisma.SortOrder
@@ -339,6 +416,13 @@ export type MasterKoefisienScalarWhereWithAggregatesInput = {
   id?: Prisma.StringWithAggregatesFilter<"MasterKoefisien"> | string
   divisiId?: Prisma.StringWithAggregatesFilter<"MasterKoefisien"> | string
   kategoriKomponen?: Prisma.StringWithAggregatesFilter<"MasterKoefisien"> | string
+  koding?: Prisma.StringNullableWithAggregatesFilter<"MasterKoefisien"> | string | null
+  kategoriMaterial?: Prisma.StringNullableWithAggregatesFilter<"MasterKoefisien"> | string | null
+  subKategori?: Prisma.StringNullableWithAggregatesFilter<"MasterKoefisien"> | string | null
+  itemMaterial?: Prisma.StringNullableWithAggregatesFilter<"MasterKoefisien"> | string | null
+  merek?: Prisma.StringNullableWithAggregatesFilter<"MasterKoefisien"> | string | null
+  spesifikasi?: Prisma.StringNullableWithAggregatesFilter<"MasterKoefisien"> | string | null
+  cakupanWilayah?: Prisma.StringNullableWithAggregatesFilter<"MasterKoefisien"> | string | null
   namaKomponen?: Prisma.StringWithAggregatesFilter<"MasterKoefisien"> | string
   satuan?: Prisma.StringWithAggregatesFilter<"MasterKoefisien"> | string
   nilaiKoefisienDefault?: Prisma.DecimalWithAggregatesFilter<"MasterKoefisien"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -352,6 +436,13 @@ export type MasterKoefisienScalarWhereWithAggregatesInput = {
 export type MasterKoefisienCreateInput = {
   id?: string
   kategoriKomponen: string
+  koding?: string | null
+  kategoriMaterial?: string | null
+  subKategori?: string | null
+  itemMaterial?: string | null
+  merek?: string | null
+  spesifikasi?: string | null
+  cakupanWilayah?: string | null
   namaKomponen: string
   satuan: string
   nilaiKoefisienDefault: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -370,6 +461,13 @@ export type MasterKoefisienUncheckedCreateInput = {
   id?: string
   divisiId: string
   kategoriKomponen: string
+  koding?: string | null
+  kategoriMaterial?: string | null
+  subKategori?: string | null
+  itemMaterial?: string | null
+  merek?: string | null
+  spesifikasi?: string | null
+  cakupanWilayah?: string | null
   namaKomponen: string
   satuan: string
   nilaiKoefisienDefault: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -386,6 +484,13 @@ export type MasterKoefisienUncheckedCreateInput = {
 export type MasterKoefisienUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kategoriKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  koding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kategoriMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subKategori?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merek?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spesifikasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cakupanWilayah?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKomponen?: Prisma.StringFieldUpdateOperationsInput | string
   satuan?: Prisma.StringFieldUpdateOperationsInput | string
   nilaiKoefisienDefault?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -404,6 +509,13 @@ export type MasterKoefisienUncheckedUpdateInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   divisiId?: Prisma.StringFieldUpdateOperationsInput | string
   kategoriKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  koding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kategoriMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subKategori?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merek?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spesifikasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cakupanWilayah?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKomponen?: Prisma.StringFieldUpdateOperationsInput | string
   satuan?: Prisma.StringFieldUpdateOperationsInput | string
   nilaiKoefisienDefault?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -421,6 +533,13 @@ export type MasterKoefisienCreateManyInput = {
   id?: string
   divisiId: string
   kategoriKomponen: string
+  koding?: string | null
+  kategoriMaterial?: string | null
+  subKategori?: string | null
+  itemMaterial?: string | null
+  merek?: string | null
+  spesifikasi?: string | null
+  cakupanWilayah?: string | null
   namaKomponen: string
   satuan: string
   nilaiKoefisienDefault: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -434,6 +553,13 @@ export type MasterKoefisienCreateManyInput = {
 export type MasterKoefisienUpdateManyMutationInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kategoriKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  koding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kategoriMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subKategori?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merek?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spesifikasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cakupanWilayah?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKomponen?: Prisma.StringFieldUpdateOperationsInput | string
   satuan?: Prisma.StringFieldUpdateOperationsInput | string
   nilaiKoefisienDefault?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -448,6 +574,13 @@ export type MasterKoefisienUncheckedUpdateManyInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   divisiId?: Prisma.StringFieldUpdateOperationsInput | string
   kategoriKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  koding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kategoriMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subKategori?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merek?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spesifikasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cakupanWilayah?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKomponen?: Prisma.StringFieldUpdateOperationsInput | string
   satuan?: Prisma.StringFieldUpdateOperationsInput | string
   nilaiKoefisienDefault?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -472,6 +605,13 @@ export type MasterKoefisienCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   divisiId?: Prisma.SortOrder
   kategoriKomponen?: Prisma.SortOrder
+  koding?: Prisma.SortOrder
+  kategoriMaterial?: Prisma.SortOrder
+  subKategori?: Prisma.SortOrder
+  itemMaterial?: Prisma.SortOrder
+  merek?: Prisma.SortOrder
+  spesifikasi?: Prisma.SortOrder
+  cakupanWilayah?: Prisma.SortOrder
   namaKomponen?: Prisma.SortOrder
   satuan?: Prisma.SortOrder
   nilaiKoefisienDefault?: Prisma.SortOrder
@@ -491,6 +631,13 @@ export type MasterKoefisienMaxOrderByAggregateInput = {
   id?: Prisma.SortOrder
   divisiId?: Prisma.SortOrder
   kategoriKomponen?: Prisma.SortOrder
+  koding?: Prisma.SortOrder
+  kategoriMaterial?: Prisma.SortOrder
+  subKategori?: Prisma.SortOrder
+  itemMaterial?: Prisma.SortOrder
+  merek?: Prisma.SortOrder
+  spesifikasi?: Prisma.SortOrder
+  cakupanWilayah?: Prisma.SortOrder
   namaKomponen?: Prisma.SortOrder
   satuan?: Prisma.SortOrder
   nilaiKoefisienDefault?: Prisma.SortOrder
@@ -505,6 +652,13 @@ export type MasterKoefisienMinOrderByAggregateInput = {
   id?: Prisma.SortOrder
   divisiId?: Prisma.SortOrder
   kategoriKomponen?: Prisma.SortOrder
+  koding?: Prisma.SortOrder
+  kategoriMaterial?: Prisma.SortOrder
+  subKategori?: Prisma.SortOrder
+  itemMaterial?: Prisma.SortOrder
+  merek?: Prisma.SortOrder
+  spesifikasi?: Prisma.SortOrder
+  cakupanWilayah?: Prisma.SortOrder
   namaKomponen?: Prisma.SortOrder
   satuan?: Prisma.SortOrder
   nilaiKoefisienDefault?: Prisma.SortOrder
@@ -635,6 +789,13 @@ export type MasterKoefisienUpdateOneWithoutRiwayatHargaNestedInput = {
 export type MasterKoefisienCreateWithoutDivisiInput = {
   id?: string
   kategoriKomponen: string
+  koding?: string | null
+  kategoriMaterial?: string | null
+  subKategori?: string | null
+  itemMaterial?: string | null
+  merek?: string | null
+  spesifikasi?: string | null
+  cakupanWilayah?: string | null
   namaKomponen: string
   satuan: string
   nilaiKoefisienDefault: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -651,6 +812,13 @@ export type MasterKoefisienCreateWithoutDivisiInput = {
 export type MasterKoefisienUncheckedCreateWithoutDivisiInput = {
   id?: string
   kategoriKomponen: string
+  koding?: string | null
+  kategoriMaterial?: string | null
+  subKategori?: string | null
+  itemMaterial?: string | null
+  merek?: string | null
+  spesifikasi?: string | null
+  cakupanWilayah?: string | null
   namaKomponen: string
   satuan: string
   nilaiKoefisienDefault: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -697,6 +865,13 @@ export type MasterKoefisienScalarWhereInput = {
   id?: Prisma.StringFilter<"MasterKoefisien"> | string
   divisiId?: Prisma.StringFilter<"MasterKoefisien"> | string
   kategoriKomponen?: Prisma.StringFilter<"MasterKoefisien"> | string
+  koding?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
+  kategoriMaterial?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
+  subKategori?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
+  itemMaterial?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
+  merek?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
+  spesifikasi?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
+  cakupanWilayah?: Prisma.StringNullableFilter<"MasterKoefisien"> | string | null
   namaKomponen?: Prisma.StringFilter<"MasterKoefisien"> | string
   satuan?: Prisma.StringFilter<"MasterKoefisien"> | string
   nilaiKoefisienDefault?: Prisma.DecimalFilter<"MasterKoefisien"> | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -710,6 +885,13 @@ export type MasterKoefisienScalarWhereInput = {
 export type MasterKoefisienCreateWithoutRincianAHSPInput = {
   id?: string
   kategoriKomponen: string
+  koding?: string | null
+  kategoriMaterial?: string | null
+  subKategori?: string | null
+  itemMaterial?: string | null
+  merek?: string | null
+  spesifikasi?: string | null
+  cakupanWilayah?: string | null
   namaKomponen: string
   satuan: string
   nilaiKoefisienDefault: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -727,6 +909,13 @@ export type MasterKoefisienUncheckedCreateWithoutRincianAHSPInput = {
   id?: string
   divisiId: string
   kategoriKomponen: string
+  koding?: string | null
+  kategoriMaterial?: string | null
+  subKategori?: string | null
+  itemMaterial?: string | null
+  merek?: string | null
+  spesifikasi?: string | null
+  cakupanWilayah?: string | null
   namaKomponen: string
   satuan: string
   nilaiKoefisienDefault: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -758,6 +947,13 @@ export type MasterKoefisienUpdateToOneWithWhereWithoutRincianAHSPInput = {
 export type MasterKoefisienUpdateWithoutRincianAHSPInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kategoriKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  koding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kategoriMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subKategori?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merek?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spesifikasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cakupanWilayah?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKomponen?: Prisma.StringFieldUpdateOperationsInput | string
   satuan?: Prisma.StringFieldUpdateOperationsInput | string
   nilaiKoefisienDefault?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -775,6 +971,13 @@ export type MasterKoefisienUncheckedUpdateWithoutRincianAHSPInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   divisiId?: Prisma.StringFieldUpdateOperationsInput | string
   kategoriKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  koding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kategoriMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subKategori?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merek?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spesifikasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cakupanWilayah?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKomponen?: Prisma.StringFieldUpdateOperationsInput | string
   satuan?: Prisma.StringFieldUpdateOperationsInput | string
   nilaiKoefisienDefault?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -790,6 +993,13 @@ export type MasterKoefisienUncheckedUpdateWithoutRincianAHSPInput = {
 export type MasterKoefisienCreateWithoutHargaPerCabangInput = {
   id?: string
   kategoriKomponen: string
+  koding?: string | null
+  kategoriMaterial?: string | null
+  subKategori?: string | null
+  itemMaterial?: string | null
+  merek?: string | null
+  spesifikasi?: string | null
+  cakupanWilayah?: string | null
   namaKomponen: string
   satuan: string
   nilaiKoefisienDefault: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -807,6 +1017,13 @@ export type MasterKoefisienUncheckedCreateWithoutHargaPerCabangInput = {
   id?: string
   divisiId: string
   kategoriKomponen: string
+  koding?: string | null
+  kategoriMaterial?: string | null
+  subKategori?: string | null
+  itemMaterial?: string | null
+  merek?: string | null
+  spesifikasi?: string | null
+  cakupanWilayah?: string | null
   namaKomponen: string
   satuan: string
   nilaiKoefisienDefault: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -838,6 +1055,13 @@ export type MasterKoefisienUpdateToOneWithWhereWithoutHargaPerCabangInput = {
 export type MasterKoefisienUpdateWithoutHargaPerCabangInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kategoriKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  koding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kategoriMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subKategori?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merek?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spesifikasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cakupanWilayah?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKomponen?: Prisma.StringFieldUpdateOperationsInput | string
   satuan?: Prisma.StringFieldUpdateOperationsInput | string
   nilaiKoefisienDefault?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -855,6 +1079,13 @@ export type MasterKoefisienUncheckedUpdateWithoutHargaPerCabangInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   divisiId?: Prisma.StringFieldUpdateOperationsInput | string
   kategoriKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  koding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kategoriMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subKategori?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merek?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spesifikasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cakupanWilayah?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKomponen?: Prisma.StringFieldUpdateOperationsInput | string
   satuan?: Prisma.StringFieldUpdateOperationsInput | string
   nilaiKoefisienDefault?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -870,6 +1101,13 @@ export type MasterKoefisienUncheckedUpdateWithoutHargaPerCabangInput = {
 export type MasterKoefisienCreateWithoutRiwayatHargaInput = {
   id?: string
   kategoriKomponen: string
+  koding?: string | null
+  kategoriMaterial?: string | null
+  subKategori?: string | null
+  itemMaterial?: string | null
+  merek?: string | null
+  spesifikasi?: string | null
+  cakupanWilayah?: string | null
   namaKomponen: string
   satuan: string
   nilaiKoefisienDefault: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -887,6 +1125,13 @@ export type MasterKoefisienUncheckedCreateWithoutRiwayatHargaInput = {
   id?: string
   divisiId: string
   kategoriKomponen: string
+  koding?: string | null
+  kategoriMaterial?: string | null
+  subKategori?: string | null
+  itemMaterial?: string | null
+  merek?: string | null
+  spesifikasi?: string | null
+  cakupanWilayah?: string | null
   namaKomponen: string
   satuan: string
   nilaiKoefisienDefault: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -918,6 +1163,13 @@ export type MasterKoefisienUpdateToOneWithWhereWithoutRiwayatHargaInput = {
 export type MasterKoefisienUpdateWithoutRiwayatHargaInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kategoriKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  koding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kategoriMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subKategori?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merek?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spesifikasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cakupanWilayah?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKomponen?: Prisma.StringFieldUpdateOperationsInput | string
   satuan?: Prisma.StringFieldUpdateOperationsInput | string
   nilaiKoefisienDefault?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -935,6 +1187,13 @@ export type MasterKoefisienUncheckedUpdateWithoutRiwayatHargaInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   divisiId?: Prisma.StringFieldUpdateOperationsInput | string
   kategoriKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  koding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kategoriMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subKategori?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merek?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spesifikasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cakupanWilayah?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKomponen?: Prisma.StringFieldUpdateOperationsInput | string
   satuan?: Prisma.StringFieldUpdateOperationsInput | string
   nilaiKoefisienDefault?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -950,6 +1209,13 @@ export type MasterKoefisienUncheckedUpdateWithoutRiwayatHargaInput = {
 export type MasterKoefisienCreateManyDivisiInput = {
   id?: string
   kategoriKomponen: string
+  koding?: string | null
+  kategoriMaterial?: string | null
+  subKategori?: string | null
+  itemMaterial?: string | null
+  merek?: string | null
+  spesifikasi?: string | null
+  cakupanWilayah?: string | null
   namaKomponen: string
   satuan: string
   nilaiKoefisienDefault: runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -963,6 +1229,13 @@ export type MasterKoefisienCreateManyDivisiInput = {
 export type MasterKoefisienUpdateWithoutDivisiInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kategoriKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  koding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kategoriMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subKategori?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merek?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spesifikasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cakupanWilayah?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKomponen?: Prisma.StringFieldUpdateOperationsInput | string
   satuan?: Prisma.StringFieldUpdateOperationsInput | string
   nilaiKoefisienDefault?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -979,6 +1252,13 @@ export type MasterKoefisienUpdateWithoutDivisiInput = {
 export type MasterKoefisienUncheckedUpdateWithoutDivisiInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kategoriKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  koding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kategoriMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subKategori?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merek?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spesifikasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cakupanWilayah?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKomponen?: Prisma.StringFieldUpdateOperationsInput | string
   satuan?: Prisma.StringFieldUpdateOperationsInput | string
   nilaiKoefisienDefault?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -995,6 +1275,13 @@ export type MasterKoefisienUncheckedUpdateWithoutDivisiInput = {
 export type MasterKoefisienUncheckedUpdateManyWithoutDivisiInput = {
   id?: Prisma.StringFieldUpdateOperationsInput | string
   kategoriKomponen?: Prisma.StringFieldUpdateOperationsInput | string
+  koding?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  kategoriMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  subKategori?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  itemMaterial?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  merek?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  spesifikasi?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
+  cakupanWilayah?: Prisma.NullableStringFieldUpdateOperationsInput | string | null
   namaKomponen?: Prisma.StringFieldUpdateOperationsInput | string
   satuan?: Prisma.StringFieldUpdateOperationsInput | string
   nilaiKoefisienDefault?: Prisma.DecimalFieldUpdateOperationsInput | runtime.Decimal | runtime.DecimalJsLike | number | string
@@ -1058,6 +1345,13 @@ export type MasterKoefisienSelect<ExtArgs extends runtime.Types.Extensions.Inter
   id?: boolean
   divisiId?: boolean
   kategoriKomponen?: boolean
+  koding?: boolean
+  kategoriMaterial?: boolean
+  subKategori?: boolean
+  itemMaterial?: boolean
+  merek?: boolean
+  spesifikasi?: boolean
+  cakupanWilayah?: boolean
   namaKomponen?: boolean
   satuan?: boolean
   nilaiKoefisienDefault?: boolean
@@ -1077,6 +1371,13 @@ export type MasterKoefisienSelectCreateManyAndReturn<ExtArgs extends runtime.Typ
   id?: boolean
   divisiId?: boolean
   kategoriKomponen?: boolean
+  koding?: boolean
+  kategoriMaterial?: boolean
+  subKategori?: boolean
+  itemMaterial?: boolean
+  merek?: boolean
+  spesifikasi?: boolean
+  cakupanWilayah?: boolean
   namaKomponen?: boolean
   satuan?: boolean
   nilaiKoefisienDefault?: boolean
@@ -1092,6 +1393,13 @@ export type MasterKoefisienSelectUpdateManyAndReturn<ExtArgs extends runtime.Typ
   id?: boolean
   divisiId?: boolean
   kategoriKomponen?: boolean
+  koding?: boolean
+  kategoriMaterial?: boolean
+  subKategori?: boolean
+  itemMaterial?: boolean
+  merek?: boolean
+  spesifikasi?: boolean
+  cakupanWilayah?: boolean
   namaKomponen?: boolean
   satuan?: boolean
   nilaiKoefisienDefault?: boolean
@@ -1107,6 +1415,13 @@ export type MasterKoefisienSelectScalar = {
   id?: boolean
   divisiId?: boolean
   kategoriKomponen?: boolean
+  koding?: boolean
+  kategoriMaterial?: boolean
+  subKategori?: boolean
+  itemMaterial?: boolean
+  merek?: boolean
+  spesifikasi?: boolean
+  cakupanWilayah?: boolean
   namaKomponen?: boolean
   satuan?: boolean
   nilaiKoefisienDefault?: boolean
@@ -1117,7 +1432,7 @@ export type MasterKoefisienSelectScalar = {
   updatedAt?: boolean
 }
 
-export type MasterKoefisienOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "divisiId" | "kategoriKomponen" | "namaKomponen" | "satuan" | "nilaiKoefisienDefault" | "hargaAcuanDefault" | "wajibSurveiToko" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["masterKoefisien"]>
+export type MasterKoefisienOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "divisiId" | "kategoriKomponen" | "koding" | "kategoriMaterial" | "subKategori" | "itemMaterial" | "merek" | "spesifikasi" | "cakupanWilayah" | "namaKomponen" | "satuan" | "nilaiKoefisienDefault" | "hargaAcuanDefault" | "wajibSurveiToko" | "isActive" | "createdAt" | "updatedAt", ExtArgs["result"]["masterKoefisien"]>
 export type MasterKoefisienInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   divisi?: boolean | Prisma.DivisiDefaultArgs<ExtArgs>
   rincianAHSP?: boolean | Prisma.MasterKoefisien$rincianAHSPArgs<ExtArgs>
@@ -1144,6 +1459,13 @@ export type $MasterKoefisienPayload<ExtArgs extends runtime.Types.Extensions.Int
     id: string
     divisiId: string
     kategoriKomponen: string
+    koding: string | null
+    kategoriMaterial: string | null
+    subKategori: string | null
+    itemMaterial: string | null
+    merek: string | null
+    spesifikasi: string | null
+    cakupanWilayah: string | null
     namaKomponen: string
     satuan: string
     nilaiKoefisienDefault: runtime.Decimal
@@ -1582,6 +1904,13 @@ export interface MasterKoefisienFieldRefs {
   readonly id: Prisma.FieldRef<"MasterKoefisien", 'String'>
   readonly divisiId: Prisma.FieldRef<"MasterKoefisien", 'String'>
   readonly kategoriKomponen: Prisma.FieldRef<"MasterKoefisien", 'String'>
+  readonly koding: Prisma.FieldRef<"MasterKoefisien", 'String'>
+  readonly kategoriMaterial: Prisma.FieldRef<"MasterKoefisien", 'String'>
+  readonly subKategori: Prisma.FieldRef<"MasterKoefisien", 'String'>
+  readonly itemMaterial: Prisma.FieldRef<"MasterKoefisien", 'String'>
+  readonly merek: Prisma.FieldRef<"MasterKoefisien", 'String'>
+  readonly spesifikasi: Prisma.FieldRef<"MasterKoefisien", 'String'>
+  readonly cakupanWilayah: Prisma.FieldRef<"MasterKoefisien", 'String'>
   readonly namaKomponen: Prisma.FieldRef<"MasterKoefisien", 'String'>
   readonly satuan: Prisma.FieldRef<"MasterKoefisien", 'String'>
   readonly nilaiKoefisienDefault: Prisma.FieldRef<"MasterKoefisien", 'Decimal'>

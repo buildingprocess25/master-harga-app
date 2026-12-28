@@ -6,7 +6,17 @@ import {
   evaluasiSurveiNovember,
   getInfoPeriodeSurveiNovember,
 } from "@/lib/survei-tahunan";
+import { bulat2, hitungAhsp } from "@/lib/kalkulasi-ahsp";
+import {
+  MAX_TOKO_SURVEI,
+  MIN_TOKO_SURVEI,
+  hitungRataRataTokoSurvei,
+  isKomponenHargaEditableWilayah,
+  type InputHargaKomponenWilayah,
+  type StoreSurveiWilayahInput,
+} from "@/lib/wilayah-ahsp";
 import { buatKodePaket } from "@/lib/utils";
+import type { KategoriKoefisien } from "@/types";
 
 export interface SlotSurveiUlangItem {
   slotKey: string;
@@ -35,6 +45,12 @@ export interface SlotSurveiUlangItem {
   sedangDiproses: boolean;
   nomorTiketProses: string | null;
   statusTiketProses: string | null;
+  draftTiketId: string | null;
+  draftNomorTiket: string | null;
+  draftSiapAjukan: boolean;
+  draftHargaEstimasi: number | null;
+  jumlahKomponenMaterial: number;
+  jumlahKomponenMaterialLengkap: number;
 }
 
 export interface HasilDaftarSurveiUlang {
@@ -46,6 +62,7 @@ export interface HasilDaftarSurveiUlang {
   totalPerluSurveiTanpaProses: number;
   totalWajibSurvei: number;
   totalSedangDiproses: number;
+  totalDraftSiapAjukan: number;
   halaman: number;
   jumlahHalaman: number;
 }
@@ -54,6 +71,45 @@ export interface SlotSurveiUlangInput {
   cakupanHarga: "INDUK_CABANG" | "KHUSUS_WILAYAH";
   masterHargaCabangId: string;
   masterHargaWilayahId?: string | null;
+}
+
+export interface KomponenTemplateSurveiTahunan {
+  id: string;
+  masterKoefisienId: string;
+  kategori: KategoriKoefisien;
+  namaKomponen: string;
+  satuan: string;
+  nilaiKoefisien: number;
+  hargaAcuanSatuan: number;
+  marginPersen: number;
+  surveiTokoAwal: StoreSurveiWilayahInput[];
+}
+
+export interface TemplateSurveiTahunanData {
+  slotKey: string;
+  cakupanHarga: "INDUK_CABANG" | "KHUSUS_WILAYAH";
+  masterHargaCabangId: string;
+  masterHargaWilayahId: string | null;
+  namaWilayah: string | null;
+  item: {
+    id: string;
+    kodeItem: string;
+    kodeMaster: string;
+    namaItem: string;
+    kategori: string;
+    satuan: string;
+    spesifikasi: string;
+  };
+  cabang: { id: string; kodeCabang: string; namaCabang: string };
+  divisi: { id: string; kodeDivisi: string; namaDivisi: string };
+  hargaAktif: number;
+  marginTotalPersen: number;
+  nomorTiketTerakhir: string | null;
+  draftTiketId: string | null;
+  draftNomorTiket: string | null;
+  catatanDraft: string;
+  komponen: KomponenTemplateSurveiTahunan[];
+  masterTokoList: Array<{ id: string; namaToko: string; alamat: string }>;
 }
 
 function cocokFilterSlot(slot: SlotSurveiUlangItem, filter: FilterKatalog): boolean {
@@ -75,10 +131,39 @@ function cocokFilterSlot(slot: SlotSurveiUlangItem, filter: FilterKatalog): bool
   return true;
 }
 
+function hitungKelengkapanSurvei(
+  rincian: Array<{
+    kategoriKomponen: string;
+    surveiTokoList: Array<{
+      namaToko: string;
+      hargaSatuanSurvei: { toNumber(): number } | number;
+    }>;
+  }>
+) {
+  const materialRows = rincian.filter((r) =>
+    isKomponenHargaEditableWilayah(r.kategoriKomponen as KategoriKoefisien)
+  );
+  let lengkap = 0;
+  for (const r of materialRows) {
+    const valid = r.surveiTokoList.filter((s) => {
+      const h =
+        typeof s.hargaSatuanSurvei === "number"
+          ? s.hargaSatuanSurvei
+          : s.hargaSatuanSurvei.toNumber();
+      return Boolean(s.namaToko?.trim()) && h > 0;
+    }).length;
+    if (valid >= MIN_TOKO_SURVEI) lengkap++;
+  }
+  return {
+    totalMaterial: materialRows.length,
+    materialLengkap: lengkap,
+    siapAjukan: materialRows.length === 0 || lengkap === materialRows.length,
+  };
+}
+
 /**
- * Mengambil daftar slot harga aktif cabang (Induk Cabang & Khusus Wilayah) yang wajib disurvei ulang
- * pada periode November (semua slot aktif dengan `berlakuSejak` sebelum 1 November tahun berjalan).
- * Di luar bulan November, mengembalikan daftar & badge 0 beserta info jadwal November berikutnya.
+ * Mengambil daftar slot harga aktif cabang (Induk Cabang & Khusus Wilayah) yang perlu disurvei ulang.
+ * Memisahkan tiket `DRAFT` (hasil simpan sementara BM) dari tiket non-DRAFT yang sedang diproses.
  */
 export async function getDaftarSurveiUlangCabang(
   cabangId: string,
@@ -88,33 +173,32 @@ export async function getDaftarSurveiUlangCabang(
 ): Promise<HasilDaftarSurveiUlang> {
   const infoPeriode = getInfoPeriodeSurveiNovember(sekarang);
 
-  if (!infoPeriode.aktif) {
-    return {
-      rows: [],
-      isPeriodeNovember: false,
-      tahunPeriode: infoPeriode.tahun,
-      labelPeriodeBerikutnya: infoPeriode.labelPeriodeBerikutnya,
-      totalItems: 0,
-      totalPerluSurveiTanpaProses: 0,
-      totalWajibSurvei: 0,
-      totalSedangDiproses: 0,
-      halaman: 1,
-      jumlahHalaman: 1,
-    };
-  }
-
-  const [cabangRows, inFlightTickets] = await Promise.all([
+  const [cabangRows, activeTickets] = await Promise.all([
     prisma.masterHargaCabang.findMany({
       where: { cabangId, statusHarga: "AKTIF" },
       include: {
         masterItem: true,
         divisi: { select: { id: true, kodeDivisi: true, namaDivisi: true } },
-        pengajuanTerakhir: { select: { nomorTiket: true } },
+        pengajuanTerakhir: {
+          select: {
+            nomorTiket: true,
+            rincianAHSP: {
+              select: { kategoriKomponen: true },
+            },
+          },
+        },
         masterHargaWilayah: {
           where: { statusHarga: "AKTIF" },
           include: {
             wilayahCabang: { select: { id: true, kodeWilayah: true, namaWilayah: true } },
-            pengajuanTerakhir: { select: { nomorTiket: true } },
+            pengajuanTerakhir: {
+              select: {
+                nomorTiket: true,
+                rincianAHSP: {
+                  select: { kategoriKomponen: true },
+                },
+              },
+            },
           },
         },
       },
@@ -125,21 +209,53 @@ export async function getDaftarSurveiUlangCabang(
         status: { notIn: ["DITOLAK", "RELEASED"] },
       },
       select: {
+        id: true,
         nomorTiket: true,
         status: true,
         masterItemId: true,
         divisiId: true,
         cakupanHarga: true,
         wilayahCabangId: true,
+        hargaDitetapkanSNB: true,
+        rincianAHSP: {
+          select: {
+            kategoriKomponen: true,
+            surveiTokoList: {
+              select: {
+                namaToko: true,
+                hargaSatuanSurvei: true,
+              },
+            },
+          },
+        },
       },
     }),
   ]);
 
   const inFlightMap = new Map<string, { nomorTiket: string; status: string }>();
-  for (const t of inFlightTickets) {
+  const draftMap = new Map<
+    string,
+    {
+      id: string;
+      nomorTiket: string;
+      hargaDitetapkanSNB: number | null;
+      rincianAHSP: (typeof activeTickets)[number]["rincianAHSP"];
+    }
+  >();
+
+  for (const t of activeTickets) {
     if (!t.masterItemId) continue;
     const key = `${t.masterItemId}:${t.divisiId}:${t.cakupanHarga}:${t.wilayahCabangId ?? "INDUK"}`;
-    if (!inFlightMap.has(key)) {
+    if (t.status === "DRAFT") {
+      if (!draftMap.has(key)) {
+        draftMap.set(key, {
+          id: t.id,
+          nomorTiket: t.nomorTiket,
+          hargaDitetapkanSNB: t.hargaDitetapkanSNB?.toNumber() ?? null,
+          rincianAHSP: t.rincianAHSP,
+        });
+      }
+    } else if (!inFlightMap.has(key)) {
       inFlightMap.set(key, { nomorTiket: t.nomorTiket, status: t.status });
     }
   }
@@ -156,6 +272,7 @@ export async function getDaftarSurveiUlangCabang(
     hargaAktif: number;
     berlakuSejak: Date;
     nomorTiketTerakhir: string | null;
+    sourceMaterialCount: number;
   }) => {
     const evalNov = evaluasiSurveiNovember(params.berlakuSejak, sekarang);
     if (!evalNov.perluSurveiUlang) return;
@@ -170,6 +287,18 @@ export async function getDaftarSurveiUlangCabang(
       params.wilayahCabangId ?? "INDUK"
     }`;
     const activeTicket = inFlightMap.get(processKey);
+    const draftTicket = draftMap.get(processKey);
+
+    let jumlahKomponenMaterial = params.sourceMaterialCount;
+    let jumlahKomponenMaterialLengkap = 0;
+    let draftSiapAjukan = false;
+
+    if (draftTicket) {
+      const stats = hitungKelengkapanSurvei(draftTicket.rincianAHSP);
+      jumlahKomponenMaterial = stats.totalMaterial;
+      jumlahKomponenMaterialLengkap = stats.materialLengkap;
+      draftSiapAjukan = stats.siapAjukan;
+    }
 
     semuaSlot.push({
       slotKey:
@@ -201,10 +330,23 @@ export async function getDaftarSurveiUlangCabang(
       sedangDiproses: Boolean(activeTicket),
       nomorTiketProses: activeTicket?.nomorTiket ?? null,
       statusTiketProses: activeTicket?.status ?? null,
+      draftTiketId: draftTicket?.id ?? null,
+      draftNomorTiket: draftTicket?.nomorTiket ?? null,
+      draftSiapAjukan,
+      draftHargaEstimasi:
+        draftTicket && draftTicket.hargaDitetapkanSNB && draftTicket.hargaDitetapkanSNB > 0
+          ? draftTicket.hargaDitetapkanSNB
+          : null,
+      jumlahKomponenMaterial,
+      jumlahKomponenMaterialLengkap,
     });
   };
 
   for (const row of cabangRows) {
+    const indukMatCount = (row.pengajuanTerakhir?.rincianAHSP ?? []).filter((r) =>
+      isKomponenHargaEditableWilayah(r.kategoriKomponen as KategoriKoefisien)
+    ).length;
+
     pushIfDue({
       cakupanHarga: "INDUK_CABANG",
       masterHargaCabangId: row.id,
@@ -215,9 +357,18 @@ export async function getDaftarSurveiUlangCabang(
       hargaAktif: row.hargaFinalInduk.toNumber(),
       berlakuSejak: row.berlakuSejak,
       nomorTiketTerakhir: row.pengajuanTerakhir?.nomorTiket ?? null,
+      sourceMaterialCount: indukMatCount,
     });
 
     for (const wil of row.masterHargaWilayah) {
+      const wilMatCount = (
+        wil.pengajuanTerakhir?.rincianAHSP.length
+          ? wil.pengajuanTerakhir.rincianAHSP
+          : row.pengajuanTerakhir?.rincianAHSP ?? []
+      ).filter((r) =>
+        isKomponenHargaEditableWilayah(r.kategoriKomponen as KategoriKoefisien)
+      ).length;
+
       pushIfDue({
         cakupanHarga: "KHUSUS_WILAYAH",
         masterHargaCabangId: row.id,
@@ -228,30 +379,30 @@ export async function getDaftarSurveiUlangCabang(
         hargaAktif: wil.hargaFinalWilayah.toNumber(),
         berlakuSejak: wil.berlakuSejak,
         nomorTiketTerakhir: wil.pengajuanTerakhir?.nomorTiket ?? null,
+        sourceMaterialCount: wilMatCount,
       });
     }
   }
 
   let totalPerluSurveiTanpaProses = 0;
   let totalSedangDiproses = 0;
+  let totalDraftSiapAjukan = 0;
 
   for (const slot of semuaSlot) {
     if (slot.sedangDiproses) {
       totalSedangDiproses++;
     } else {
       totalPerluSurveiTanpaProses++;
+      if (slot.draftSiapAjukan) totalDraftSiapAjukan++;
     }
   }
 
   const filtered = semuaSlot
     .filter((s) => cocokFilterSlot(s, filter))
     .sort((a, b) => {
-      if (a.sedangDiproses !== b.sedangDiproses) {
-        return a.sedangDiproses ? 1 : -1;
-      }
-      if (a.berlakuSejak !== b.berlakuSejak) {
-        return a.berlakuSejak.localeCompare(b.berlakuSejak);
-      }
+      if (a.sedangDiproses !== b.sedangDiproses) return a.sedangDiproses ? 1 : -1;
+      if (a.draftSiapAjukan !== b.draftSiapAjukan) return a.draftSiapAjukan ? -1 : 1;
+      if (a.berlakuSejak !== b.berlakuSejak) return a.berlakuSejak.localeCompare(b.berlakuSejak);
       return a.namaItem.localeCompare(b.namaItem, "id-ID");
     });
 
@@ -270,12 +421,14 @@ export async function getDaftarSurveiUlangCabang(
     totalPerluSurveiTanpaProses,
     totalWajibSurvei: semuaSlot.length,
     totalSedangDiproses,
+    totalDraftSiapAjukan,
     halaman,
     jumlahHalaman,
   };
 }
 
 interface SourceAhspRow {
+  id?: string;
   masterKoefisienId: string;
   namaKomponen: string;
   kategoriKomponen: string;
@@ -284,82 +437,599 @@ interface SourceAhspRow {
   hargaAcuanSatuan: number;
   marginPersen: number;
   subtotal: number;
+  surveiTokoAwal?: StoreSurveiWilayahInput[];
 }
 
-async function cloneAhspSiapSurvei(
-  tx: Tx,
-  pengajuanHargaId: string,
-  divisiId: string,
-  sourceRows: SourceAhspRow[]
+async function fallbackAhspRows(tx: Tx | typeof prisma, divisiId: string): Promise<SourceAhspRow[]> {
+  const [koefUpah, koefMat] = await Promise.all([
+    tx.masterKoefisien.findFirst({
+      where: { divisiId, kategoriKomponen: "UPAH", isActive: true },
+      orderBy: { namaKomponen: "asc" },
+    }),
+    tx.masterKoefisien.findFirst({
+      where: { divisiId, kategoriKomponen: "MATERIAL", isActive: true },
+      orderBy: { namaKomponen: "asc" },
+    }),
+  ]);
+  const fallback: SourceAhspRow[] = [];
+  if (koefUpah) {
+    const upahHarga = Number(koefUpah.hargaAcuanDefault ?? 150000);
+    const koef = Number(koefUpah.nilaiKoefisienDefault) || 0.25;
+    fallback.push({
+      id: `fallback-${koefUpah.id}`,
+      masterKoefisienId: koefUpah.id,
+      namaKomponen: koefUpah.namaKomponen,
+      kategoriKomponen: "UPAH",
+      satuan: koefUpah.satuan,
+      nilaiKoefisien: koef,
+      hargaAcuanSatuan: upahHarga,
+      marginPersen: 15,
+      subtotal: Math.round(koef * upahHarga),
+      surveiTokoAwal: [],
+    });
+  }
+  if (koefMat) {
+    fallback.push({
+      id: `fallback-${koefMat.id}`,
+      masterKoefisienId: koefMat.id,
+      namaKomponen: koefMat.namaKomponen,
+      kategoriKomponen: "MATERIAL",
+      satuan: koefMat.satuan,
+      nilaiKoefisien: Number(koefMat.nilaiKoefisienDefault) || 1,
+      hargaAcuanSatuan: 0,
+      marginPersen: 15,
+      subtotal: 0,
+      surveiTokoAwal: [],
+    });
+  }
+  return fallback;
+}
+
+function mapSurveiDbKeInput(
+  list: Array<{
+    urutanToko: number;
+    namaToko: string;
+    alamatToko: string | null;
+    hargaSatuanSurvei: { toNumber(): number };
+    tanggalSurvei: Date;
+    catatanSurvei: string | null;
+    lampiranList: Array<{
+      id: string;
+      jenisLampiran: string;
+      namaFile: string;
+      fileUrl: string;
+      ukuranFile: string | null;
+    }>;
+  }>
+): StoreSurveiWilayahInput[] {
+  return list.map((s) => ({
+    noToko: s.urutanToko,
+    namaToko: s.namaToko,
+    alamatToko: s.alamatToko ?? "",
+    volumeAcuan: 1,
+    hargaSatuan: s.hargaSatuanSurvei.toNumber(),
+    tanggalSurvei: s.tanggalSurvei.toISOString().slice(0, 10),
+    catatanSurvei: s.catatanSurvei ?? "",
+    lampiranList: s.lampiranList.map((l) => ({
+      tipe: l.jenisLampiran,
+      jenisLampiran: l.jenisLampiran,
+      namaFile: l.namaFile,
+      url: l.fileUrl,
+      fileUrl: l.fileUrl,
+      ukuranFile: l.ukuranFile ?? undefined,
+    })),
+  }));
+}
+
+async function resolveSlotTarget(
+  tx: Tx | typeof prisma,
+  params: {
+    cabangId: string;
+    cakupanHarga: "INDUK_CABANG" | "KHUSUS_WILAYAH";
+    masterHargaCabangId: string;
+    masterHargaWilayahId?: string | null;
+  }
 ) {
-  let rowsToCreate = sourceRows;
-
-  // Fallback jika tiket rilis lama belum menyimpan rincian AHSP
-  if (rowsToCreate.length === 0) {
-    const [koefUpah, koefMat] = await Promise.all([
-      tx.masterKoefisien.findFirst({
-        where: { divisiId, kategoriKomponen: "UPAH", isActive: true },
-        orderBy: { namaKomponen: "asc" },
-      }),
-      tx.masterKoefisien.findFirst({
-        where: { divisiId, kategoriKomponen: "MATERIAL", isActive: true },
-        orderBy: { namaKomponen: "asc" },
-      }),
-    ]);
-
-    const fallback: SourceAhspRow[] = [];
-    if (koefMat) {
-      fallback.push({
-        masterKoefisienId: koefMat.id,
-        namaKomponen: koefMat.namaKomponen,
-        kategoriKomponen: "MATERIAL",
-        satuan: koefMat.satuan,
-        nilaiKoefisien: Number(koefMat.nilaiKoefisienDefault) || 1,
-        hargaAcuanSatuan: 0,
-        marginPersen: 8,
-        subtotal: 0,
-      });
-    }
-    if (koefUpah) {
-      const upahHarga = Number(koefUpah.hargaAcuanDefault ?? 150000);
-      const koef = Number(koefUpah.nilaiKoefisienDefault) || 0.25;
-      fallback.push({
-        masterKoefisienId: koefUpah.id,
-        namaKomponen: koefUpah.namaKomponen,
-        kategoriKomponen: "UPAH",
-        satuan: koefUpah.satuan,
-        nilaiKoefisien: koef,
-        hargaAcuanSatuan: upahHarga,
-        marginPersen: 8,
-        subtotal: Math.round(koef * upahHarga),
-      });
-    }
-    rowsToCreate = fallback;
+  const induk = await tx.masterHargaCabang.findFirst({
+    where: {
+      id: params.masterHargaCabangId,
+      cabangId: params.cabangId,
+      statusHarga: "AKTIF",
+    },
+    include: {
+      cabang: { select: { id: true, kodeCabang: true, namaCabang: true } },
+      divisi: { select: { id: true, kodeDivisi: true, namaDivisi: true } },
+      masterItem: true,
+      pengajuanTerakhir: {
+        select: {
+          nomorTiket: true,
+          isTermasukBongkaran: true,
+          rincianAHSP: {
+            include: {
+              surveiTokoList: {
+                include: { lampiranList: true },
+                orderBy: { urutanToko: "asc" },
+              },
+            },
+          },
+        },
+      },
+    },
+  });
+  if (!induk) {
+    throw new DomainError("Slot harga aktif cabang tidak ditemukan.", 404);
   }
 
-  if (rowsToCreate.length === 0) return;
+  let wilayahCabangId: string | null = null;
+  let namaWilayah: string | null = null;
+  let hargaAktif = induk.hargaFinalInduk.toNumber();
+  let berlakuSejak = induk.berlakuSejak;
+  let nomorTiketTerakhir = induk.pengajuanTerakhir?.nomorTiket ?? null;
+  let isTermasukBongkaran = Boolean(induk.pengajuanTerakhir?.isTermasukBongkaran);
+  let baseRincian = induk.pengajuanTerakhir?.rincianAHSP ?? [];
 
-  await tx.rincianAhspPengajuan.createMany({
-    data: rowsToCreate.map((r) => {
-      const isUpah = r.kategoriKomponen === "UPAH";
-      return {
-        pengajuanHargaId,
+  if (params.cakupanHarga === "KHUSUS_WILAYAH" && params.masterHargaWilayahId) {
+    const wil = await tx.masterHargaWilayah.findFirst({
+      where: {
+        id: params.masterHargaWilayahId,
+        masterHargaCabangId: induk.id,
+        statusHarga: "AKTIF",
+      },
+      include: {
+        wilayahCabang: { select: { id: true, namaWilayah: true } },
+        pengajuanTerakhir: {
+          select: {
+            nomorTiket: true,
+            isTermasukBongkaran: true,
+            rincianAHSP: {
+              include: {
+                surveiTokoList: {
+                  include: { lampiranList: true },
+                  orderBy: { urutanToko: "asc" },
+                },
+              },
+            },
+          },
+        },
+      },
+    });
+    if (!wil) {
+      throw new DomainError(
+        `Slot harga wilayah untuk "${induk.masterItem.namaItem}" tidak ditemukan atau tidak aktif.`,
+        404
+      );
+    }
+    wilayahCabangId = wil.wilayahCabangId;
+    namaWilayah = wil.wilayahCabang.namaWilayah;
+    hargaAktif = wil.hargaFinalWilayah.toNumber();
+    berlakuSejak = wil.berlakuSejak;
+    nomorTiketTerakhir = wil.pengajuanTerakhir?.nomorTiket ?? nomorTiketTerakhir;
+    if (wil.pengajuanTerakhir) {
+      isTermasukBongkaran = Boolean(wil.pengajuanTerakhir.isTermasukBongkaran);
+      if (wil.pengajuanTerakhir.rincianAHSP.length > 0) {
+        baseRincian = wil.pengajuanTerakhir.rincianAHSP;
+      }
+    }
+  }
+
+  return {
+    induk,
+    wilayahCabangId,
+    namaWilayah,
+    hargaAktif,
+    berlakuSejak,
+    nomorTiketTerakhir,
+    isTermasukBongkaran,
+    baseRincian,
+  };
+}
+
+/**
+ * Mengambil template survei tahunan untuk 1 slot harga (memuat `DRAFT` jika sudah pernah disimpan,
+ * atau resep AHSP baseline dari `pengajuanTerakhir`).
+ */
+export async function getTemplateSurveiTahunan(params: {
+  cabangId: string;
+  cakupanHarga: "INDUK_CABANG" | "KHUSUS_WILAYAH";
+  masterHargaCabangId: string;
+  masterHargaWilayahId?: string | null;
+}): Promise<TemplateSurveiTahunanData> {
+  const slot = await resolveSlotTarget(prisma, params);
+
+  const [draft, masterTokoList] = await Promise.all([
+    prisma.pengajuanHarga.findFirst({
+      where: {
+        cabangId: params.cabangId,
+        divisiId: slot.induk.divisiId,
+        masterItemId: slot.induk.masterItemId,
+        cakupanHarga: params.cakupanHarga,
+        wilayahCabangId: slot.wilayahCabangId,
+        status: "DRAFT",
+      },
+      include: {
+        rincianAHSP: {
+          include: {
+            surveiTokoList: {
+              include: { lampiranList: true },
+              orderBy: { urutanToko: "asc" },
+            },
+          },
+        },
+      },
+    }),
+    prisma.masterToko.findMany({
+      where: { cabangId: params.cabangId, isActive: true },
+      select: { id: true, namaToko: true, alamat: true },
+      orderBy: { namaToko: "asc" },
+    }),
+  ]);
+
+  let sourceRows: SourceAhspRow[] = [];
+  if (draft && draft.rincianAHSP.length > 0) {
+    sourceRows = draft.rincianAHSP.map((r) => ({
+      id: r.id,
+      masterKoefisienId: r.masterKoefisienId,
+      namaKomponen: r.namaKomponen,
+      kategoriKomponen: r.kategoriKomponen,
+      satuan: r.satuan,
+      nilaiKoefisien: r.nilaiKoefisien.toNumber(),
+      hargaAcuanSatuan: r.hargaAcuanSatuan.toNumber(),
+      marginPersen: r.marginPersen.toNumber(),
+      subtotal: r.subtotal.toNumber(),
+      surveiTokoAwal: mapSurveiDbKeInput(r.surveiTokoList),
+    }));
+  } else if (slot.baseRincian.length > 0) {
+    sourceRows = slot.baseRincian.map((r) => ({
+      id: r.id,
+      masterKoefisienId: r.masterKoefisienId,
+      namaKomponen: r.namaKomponen,
+      kategoriKomponen: r.kategoriKomponen,
+      satuan: r.satuan,
+      nilaiKoefisien: r.nilaiKoefisien.toNumber(),
+      hargaAcuanSatuan: r.hargaAcuanSatuan.toNumber(),
+      marginPersen: r.marginPersen.toNumber(),
+      subtotal: r.subtotal.toNumber(),
+      surveiTokoAwal: [],
+    }));
+  } else {
+    sourceRows = await fallbackAhspRows(prisma, slot.induk.divisiId);
+  }
+
+  const m = slot.induk.masterItem;
+  const spesifikasi = [m.jenisCor, m.merk, m.ukuran, m.tipe, m.warna]
+    .filter(Boolean)
+    .join(", ");
+
+  return {
+    slotKey:
+      params.cakupanHarga === "INDUK_CABANG"
+        ? `INDUK:${slot.induk.id}`
+        : `WILAYAH:${params.masterHargaWilayahId}`,
+    cakupanHarga: params.cakupanHarga,
+    masterHargaCabangId: slot.induk.id,
+    masterHargaWilayahId: params.masterHargaWilayahId ?? null,
+    namaWilayah: slot.namaWilayah,
+    item: {
+      id: m.id,
+      kodeItem: m.kodeItem,
+      kodeMaster: m.kodeMaster,
+      namaItem: m.namaItem,
+      kategori: m.kategori,
+      satuan: m.satuan,
+      spesifikasi,
+    },
+    cabang: slot.induk.cabang,
+    divisi: slot.induk.divisi,
+    hargaAktif: slot.hargaAktif,
+    marginTotalPersen: slot.induk.marginTotalPersen.toNumber(),
+    nomorTiketTerakhir: slot.nomorTiketTerakhir,
+    draftTiketId: draft?.id ?? null,
+    draftNomorTiket: draft?.nomorTiket ?? null,
+    catatanDraft: draft?.catatanReview ?? "",
+    komponen: sourceRows.map((r, idx) => ({
+      id: r.id ?? `row-${idx}`,
+      masterKoefisienId: r.masterKoefisienId,
+      kategori: r.kategoriKomponen as KategoriKoefisien,
+      namaKomponen: r.namaKomponen,
+      satuan: r.satuan,
+      nilaiKoefisien: r.nilaiKoefisien,
+      hargaAcuanSatuan: r.hargaAcuanSatuan,
+      marginPersen: r.marginPersen,
+      surveiTokoAwal: r.surveiTokoAwal ?? [],
+    })),
+    masterTokoList,
+  };
+}
+
+/**
+ * Menyimpan hasil survei 3–10 toko BM Manager sebagai `DRAFT` (bisa parsial & dicicil per item),
+ * atau langsung mengajukan ke `PENDING_SB_SPECIALIST` (`ajukanLangsung: true`) bila semua
+ * komponen MATERIAL/ALAT sudah memiliki minimal 3 toko valid.
+ */
+export async function simpanDraftSurveiTahunan(params: {
+  cabangId: string;
+  pembuatUserId: string;
+  cakupanHarga: "INDUK_CABANG" | "KHUSUS_WILAYAH";
+  masterHargaCabangId: string;
+  masterHargaWilayahId?: string | null;
+  komponenInput: InputHargaKomponenWilayah[];
+  catatan?: string;
+  ajukanLangsung?: boolean;
+  sekarang?: Date;
+}) {
+  const sekarang = params.sekarang ?? new Date();
+  const infoPeriode = getInfoPeriodeSurveiNovember(sekarang);
+  const catatanTrim =
+    (params.catatan || "").trim() || `Survei ulang tahunan ${infoPeriode.tahun}`;
+
+  return prisma.$transaction(async (tx) => {
+    const slot = await resolveSlotTarget(tx, {
+      cabangId: params.cabangId,
+      cakupanHarga: params.cakupanHarga,
+      masterHargaCabangId: params.masterHargaCabangId,
+      masterHargaWilayahId: params.masterHargaWilayahId,
+    });
+
+    const nonDraftActive = await tx.pengajuanHarga.findFirst({
+      where: {
+        cabangId: params.cabangId,
+        divisiId: slot.induk.divisiId,
+        masterItemId: slot.induk.masterItemId,
+        cakupanHarga: params.cakupanHarga,
+        wilayahCabangId: slot.wilayahCabangId,
+        status: { notIn: ["DRAFT", "DITOLAK", "RELEASED"] },
+      },
+      select: { nomorTiket: true },
+    });
+    if (nonDraftActive) {
+      throw new DomainError(
+        `Item ini sedang diproses pada tiket ${nonDraftActive.nomorTiket}.`,
+        409
+      );
+    }
+
+    const existingDraft = await tx.pengajuanHarga.findFirst({
+      where: {
+        cabangId: params.cabangId,
+        divisiId: slot.induk.divisiId,
+        masterItemId: slot.induk.masterItemId,
+        cakupanHarga: params.cakupanHarga,
+        wilayahCabangId: slot.wilayahCabangId,
+        status: "DRAFT",
+      },
+      include: { rincianAHSP: true },
+    });
+
+    let sourceRows: SourceAhspRow[] = [];
+    if (existingDraft && existingDraft.rincianAHSP.length > 0) {
+      sourceRows = existingDraft.rincianAHSP.map((r) => ({
+        id: r.id,
         masterKoefisienId: r.masterKoefisienId,
         namaKomponen: r.namaKomponen,
         kategoriKomponen: r.kategoriKomponen,
         satuan: r.satuan,
-        nilaiKoefisien: r.nilaiKoefisien,
-        hargaAcuanSatuan: isUpah ? r.hargaAcuanSatuan : 0,
-        marginPersen: r.marginPersen,
-        subtotal: isUpah ? r.subtotal : 0,
+        nilaiKoefisien: r.nilaiKoefisien.toNumber(),
+        hargaAcuanSatuan: r.hargaAcuanSatuan.toNumber(),
+        marginPersen: r.marginPersen.toNumber(),
+        subtotal: r.subtotal.toNumber(),
+      }));
+    } else if (slot.baseRincian.length > 0) {
+      sourceRows = slot.baseRincian.map((r) => ({
+        id: r.id,
+        masterKoefisienId: r.masterKoefisienId,
+        namaKomponen: r.namaKomponen,
+        kategoriKomponen: r.kategoriKomponen,
+        satuan: r.satuan,
+        nilaiKoefisien: r.nilaiKoefisien.toNumber(),
+        hargaAcuanSatuan: r.hargaAcuanSatuan.toNumber(),
+        marginPersen: r.marginPersen.toNumber(),
+        subtotal: r.subtotal.toNumber(),
+      }));
+    } else {
+      sourceRows = await fallbackAhspRows(tx, slot.induk.divisiId);
+    }
+
+    const inputByRincianId = new Map<string, StoreSurveiWilayahInput[]>();
+    const inputByKoefId = new Map<string, StoreSurveiWilayahInput[]>();
+    for (const row of params.komponenInput || []) {
+      if (row.rincianId) inputByRincianId.set(row.rincianId, row.surveyToko ?? []);
+      if (row.masterKoefisienId) inputByKoefId.set(row.masterKoefisienId, row.surveyToko ?? []);
+    }
+
+    const marginDefault = slot.induk.marginTotalPersen.toNumber() || 15;
+    let totalHarga = 0;
+    let materialLengkap = 0;
+    let totalMaterial = 0;
+    const surveiRataList: number[] = [];
+
+    const composedRows = sourceRows.map((r) => {
+      const kat = r.kategoriKomponen as KategoriKoefisien;
+      const isEditable = isKomponenHargaEditableWilayah(kat);
+      const rawStores =
+        (r.id ? inputByRincianId.get(r.id) : undefined) ??
+        inputByKoefId.get(r.masterKoefisienId) ??
+        [];
+
+      const cleanStores = rawStores
+        .map((s) => ({
+          ...s,
+          namaToko: (s.namaToko ?? "").trim(),
+          hargaSatuan: Number(s.hargaSatuan) || 0,
+        }))
+        .filter((s) => s.namaToko.length > 0 && s.hargaSatuan > 0)
+        .slice(0, MAX_TOKO_SURVEI);
+
+      if (isEditable) {
+        totalMaterial++;
+        if (cleanStores.length >= MIN_TOKO_SURVEI) materialLengkap++;
+        if (params.ajukanLangsung && cleanStores.length < MIN_TOKO_SURVEI) {
+          throw new DomainError(
+            `Komponen "${r.namaKomponen}" wajib memiliki minimal ${MIN_TOKO_SURVEI} toko survei valid sebelum diajukan.`,
+            400
+          );
+        }
+      }
+
+      const { rataRata } = hitungRataRataTokoSurvei(cleanStores);
+      const hargaAcuanSatuan = isEditable ? rataRata : r.hargaAcuanSatuan;
+      const marginPersen = Number.isFinite(r.marginPersen) ? r.marginPersen : marginDefault;
+      const subHpp = bulat2(r.nilaiKoefisien * hargaAcuanSatuan);
+      const subTotal = bulat2(subHpp * (1 + marginPersen / 100));
+
+      totalHarga += subTotal;
+      if (isEditable && rataRata > 0) surveiRataList.push(rataRata);
+
+      return {
+        ...r,
+        hargaAcuanSatuan,
+        marginPersen,
+        subtotal: subTotal,
+        cleanStores,
       };
-    }),
-  });
+    });
+
+    const ahspCalc = hitungAhsp(
+      composedRows.map((r) => ({
+        kategori: r.kategoriKomponen as KategoriKoefisien,
+        koefisien: r.nilaiKoefisien,
+        hargaAcuan: r.hargaAcuanSatuan,
+      })),
+      { upah: marginDefault, material: marginDefault, bongkaran: marginDefault }
+    );
+
+    const targetStatus = params.ajukanLangsung ? "PENDING_SB_SPECIALIST" : "DRAFT";
+    const kodePaket = buatKodePaket(slot.induk.cabang.kodeCabang, sekarang);
+    const hargaFinal = params.ajukanLangsung ? ahspCalc.hargaFinal : bulat2(totalHarga);
+    const rataSurvei =
+      surveiRataList.length > 0
+        ? Math.round(surveiRataList.reduce((a, b) => a + b, 0) / surveiRataList.length)
+        : null;
+
+    let tiketId = existingDraft?.id ?? "";
+    let nomorTiket = existingDraft?.nomorTiket ?? "";
+
+    if (existingDraft) {
+      await tx.pengajuanHarga.update({
+        where: { id: existingDraft.id },
+        data: {
+          status: targetStatus,
+          kodePaket: params.ajukanLangsung ? kodePaket : existingDraft.kodePaket,
+          hargaDitetapkanSNB: hargaFinal,
+          rataRataSurveiMaterial: rataSurvei,
+          marginAwalPersen: marginDefault,
+          marginSNBPersen: marginDefault,
+          catatanReview: catatanTrim,
+        },
+      });
+      await tx.rincianAhspPengajuan.deleteMany({
+        where: { pengajuanHargaId: existingDraft.id },
+      });
+    } else {
+      nomorTiket = await buatNomorTiketUnik(tx, 0);
+      const created = await tx.pengajuanHarga.create({
+        data: {
+          nomorTiket,
+          kodePaket,
+          divisiId: slot.induk.divisiId,
+          cabangId: params.cabangId,
+          wilayahCabangId: slot.wilayahCabangId,
+          masterItemId: slot.induk.masterItemId,
+          pembuatUserId: params.pembuatUserId,
+          cakupanHarga: params.cakupanHarga,
+          status: targetStatus,
+          isTermasukBongkaran: slot.isTermasukBongkaran,
+          hargaDitetapkanSNB: hargaFinal,
+          rataRataSurveiMaterial: rataSurvei,
+          marginAwalPersen: marginDefault,
+          marginSNBPersen: marginDefault,
+          catatanReview: catatanTrim,
+        },
+        select: { id: true, nomorTiket: true },
+      });
+      tiketId = created.id;
+      nomorTiket = created.nomorTiket;
+    }
+
+    for (const r of composedRows) {
+      const createdRincian = await tx.rincianAhspPengajuan.create({
+        data: {
+          pengajuanHargaId: tiketId,
+          masterKoefisienId: r.masterKoefisienId,
+          namaKomponen: r.namaKomponen,
+          kategoriKomponen: r.kategoriKomponen,
+          satuan: r.satuan,
+          nilaiKoefisien: r.nilaiKoefisien,
+          hargaAcuanSatuan: r.hargaAcuanSatuan,
+          marginPersen: r.marginPersen,
+          subtotal: r.subtotal,
+        },
+        select: { id: true },
+      });
+
+      for (let i = 0; i < r.cleanStores.length; i++) {
+        const s = r.cleanStores[i];
+        const tgl = s.tanggalSurvei ? new Date(s.tanggalSurvei) : sekarang;
+        const createdStore = await tx.surveiTokoItem.create({
+          data: {
+            rincianAhspId: createdRincian.id,
+            urutanToko: i + 1,
+            namaToko: s.namaToko,
+            alamatToko: (s.alamatToko ?? s.alamat ?? "").trim() || null,
+            hargaSatuanSurvei: s.hargaSatuan,
+            tanggalSurvei: Number.isNaN(tgl.getTime()) ? sekarang : tgl,
+            catatanSurvei: (s.catatanSurvei ?? s.catatan ?? "").trim() || null,
+          },
+          select: { id: true },
+        });
+
+        const lamps = (s.lampiranList ?? []).filter((l) => (l.url || l.fileUrl)?.trim());
+        if (lamps.length > 0) {
+          await tx.lampiranSurvei.createMany({
+            data: lamps.map((l) => ({
+              surveiTokoId: createdStore.id,
+              jenisLampiran: (l.jenisLampiran || l.tipe || "NOTA_PEMBELIAN") as
+                | "NOTA_PEMBELIAN"
+                | "FOTO_MATERIAL"
+                | "GEO_TAGGING"
+                | "PRICELIST",
+              namaFile: l.namaFile || "lampiran",
+              fileUrl: (l.fileUrl || l.url || "").trim(),
+              ukuranFile: l.ukuranFile ?? null,
+            })),
+          });
+        }
+      }
+    }
+
+    if (params.ajukanLangsung) {
+      const labelWilayah = slot.namaWilayah ? ` (${slot.namaWilayah})` : " (Induk Cabang)";
+      await tx.approvalAuditLog.create({
+        data: {
+          pengajuanHargaId: tiketId,
+          userId: params.pembuatUserId,
+          roleActor: "BM_MANAGER",
+          action: "SURVEI_ULANG_TAHUNAN",
+          catatan: `Survei tahunan ${infoPeriode.tahun} diajukan langsung ke S&B Specialist: ${slot.induk.masterItem.namaItem} - ${slot.induk.divisi.namaDivisi}${labelWilayah} [Paket ${kodePaket}]. ${catatanTrim}`,
+        },
+      });
+    }
+
+    return {
+      tiketId,
+      nomorTiket,
+      status: targetStatus,
+      siapAjukan: totalMaterial === 0 || materialLengkap === totalMaterial,
+      hargaEstimasi: hargaFinal,
+      totalMaterial,
+      materialLengkap,
+    };
+  }, TX_OPTIONS);
 }
 
 /**
- * Mengajukan paket survei ulang periode November secara massal (status `SIAP_SURVEI`) ke
- * Building Coordinator dalam 1 kodePaket. Dibatasi hanya dapat dipanggil pada bulan November (WIB).
+ * Mengajukan paket survei ulang tahunan (massal) langsung ke **S&B Controlling Specialist**
+ * (`PENDING_SB_SPECIALIST`). Hanya menerima slot yang sudah memiliki draft survei lengkap
+ * (minimal 3 toko valid per komponen MATERIAL/ALAT) atau item tanpa komponen MATERIAL/ALAT.
  */
 export async function ajukanSurveiUlangTahunanMassal(params: {
   cabangId: string;
@@ -370,15 +1040,9 @@ export async function ajukanSurveiUlangTahunanMassal(params: {
 }) {
   const sekarang = params.sekarang ?? new Date();
   const infoPeriode = getInfoPeriodeSurveiNovember(sekarang);
-  if (!infoPeriode.aktif) {
-    throw new DomainError(
-      `Pengajuan survei ulang tahunan hanya dibuka pada bulan November. Periode berikutnya: ${infoPeriode.labelPeriodeBerikutnya}.`,
-      400
-    );
-  }
 
   if (!Array.isArray(params.slots) || params.slots.length === 0) {
-    throw new DomainError("Minimal 1 item harga aktif harus dipilih untuk survei ulang.", 400);
+    throw new DomainError("Minimal 1 item harga aktif harus dipilih untuk diajukan.", 400);
   }
 
   const deduped = new Map<string, SlotSurveiUlangInput>();
@@ -401,7 +1065,7 @@ export async function ajukanSurveiUlangTahunanMassal(params: {
   }
 
   const catatanTrim =
-    (params.catatan || "").trim() || `Survei ulang November ${infoPeriode.tahun}`;
+    (params.catatan || "").trim() || `Survei ulang tahunan ${infoPeriode.tahun}`;
 
   return prisma.$transaction(async (tx) => {
     const cabang = await tx.cabang.findUnique({
@@ -432,107 +1096,28 @@ export async function ajukanSurveiUlangTahunanMassal(params: {
       namaWilayah: string | null;
     }> = [];
 
-    for (const slot of deduped.values()) {
-      const induk = await tx.masterHargaCabang.findFirst({
-        where: {
-          id: slot.masterHargaCabangId,
-          cabangId: params.cabangId,
-          statusHarga: "AKTIF",
-        },
-        include: {
-          masterItem: { select: { id: true, namaItem: true } },
-          divisi: { select: { id: true, namaDivisi: true } },
-          pengajuanTerakhir: {
-            select: {
-              isTermasukBongkaran: true,
-              rincianAHSP: {
-                select: {
-                  masterKoefisienId: true,
-                  namaKomponen: true,
-                  kategoriKomponen: true,
-                  satuan: true,
-                  nilaiKoefisien: true,
-                  hargaAcuanSatuan: true,
-                  marginPersen: true,
-                  subtotal: true,
-                },
-              },
-            },
-          },
-        },
+    for (const s of deduped.values()) {
+      const slot = await resolveSlotTarget(tx, {
+        cabangId: params.cabangId,
+        cakupanHarga: s.cakupanHarga,
+        masterHargaCabangId: s.masterHargaCabangId,
+        masterHargaWilayahId: s.masterHargaWilayahId,
       });
 
-      if (!induk) {
-        throw new DomainError("Slot harga aktif cabang tidak ditemukan.", 404);
-      }
-
-      let wilayahCabangId: string | null = null;
-      let namaWilayah: string | null = null;
-      let targetBerlakuSejak = induk.berlakuSejak;
-      let sourceRincianRaw = induk.pengajuanTerakhir?.rincianAHSP ?? [];
-      let isTermasukBongkaran = Boolean(induk.pengajuanTerakhir?.isTermasukBongkaran);
-
-      if (slot.cakupanHarga === "KHUSUS_WILAYAH" && slot.masterHargaWilayahId) {
-        const wil = await tx.masterHargaWilayah.findFirst({
-          where: {
-            id: slot.masterHargaWilayahId,
-            masterHargaCabangId: induk.id,
-            statusHarga: "AKTIF",
-          },
-          include: {
-            wilayahCabang: { select: { id: true, namaWilayah: true } },
-            pengajuanTerakhir: {
-              select: {
-                isTermasukBongkaran: true,
-                rincianAHSP: {
-                  select: {
-                    masterKoefisienId: true,
-                    namaKomponen: true,
-                    kategoriKomponen: true,
-                    satuan: true,
-                    nilaiKoefisien: true,
-                    hargaAcuanSatuan: true,
-                    marginPersen: true,
-                    subtotal: true,
-                  },
-                },
-              },
-            },
-          },
-        });
-
-        if (!wil) {
-          throw new DomainError(
-            `Slot harga wilayah untuk "${induk.masterItem.namaItem}" tidak ditemukan atau tidak aktif.`,
-            404
-          );
-        }
-
-        wilayahCabangId = wil.wilayahCabangId;
-        namaWilayah = wil.wilayahCabang.namaWilayah;
-        targetBerlakuSejak = wil.berlakuSejak;
-        if (wil.pengajuanTerakhir) {
-          isTermasukBongkaran = Boolean(wil.pengajuanTerakhir.isTermasukBongkaran);
-          if (wil.pengajuanTerakhir.rincianAHSP.length > 0) {
-            sourceRincianRaw = wil.pengajuanTerakhir.rincianAHSP;
-          }
-        }
-      }
-
       const slotKey =
-        slot.cakupanHarga === "INDUK_CABANG"
-          ? `INDUK:${induk.id}`
-          : `WILAYAH:${slot.masterHargaWilayahId}`;
+        s.cakupanHarga === "INDUK_CABANG"
+          ? `INDUK:${slot.induk.id}`
+          : `WILAYAH:${s.masterHargaWilayahId}`;
 
-      const evalNov = evaluasiSurveiNovember(targetBerlakuSejak, sekarang);
+      const evalNov = evaluasiSurveiNovember(slot.berlakuSejak, sekarang);
       if (!evalNov.perluSurveiUlang) {
         skipped.push({
           slotKey,
           nomorTiketProses: null,
-          alasan: `Sudah diperbarui pada November ${infoPeriode.tahun}`,
-          namaItem: induk.masterItem.namaItem,
-          namaDivisi: induk.divisi.namaDivisi,
-          namaWilayah,
+          alasan: `Sudah diperbarui pada tahun ${infoPeriode.tahun}`,
+          namaItem: slot.induk.masterItem.namaItem,
+          namaDivisi: slot.induk.divisi.namaDivisi,
+          namaWilayah: slot.namaWilayah,
         });
         continue;
       }
@@ -540,11 +1125,11 @@ export async function ajukanSurveiUlangTahunanMassal(params: {
       const existingInFlight = await tx.pengajuanHarga.findFirst({
         where: {
           cabangId: params.cabangId,
-          divisiId: induk.divisiId,
-          masterItemId: induk.masterItemId,
-          cakupanHarga: slot.cakupanHarga,
-          wilayahCabangId,
-          status: { notIn: ["DITOLAK", "RELEASED"] },
+          divisiId: slot.induk.divisiId,
+          masterItemId: slot.induk.masterItemId,
+          cakupanHarga: s.cakupanHarga,
+          wilayahCabangId: slot.wilayahCabangId,
+          status: { notIn: ["DRAFT", "DITOLAK", "RELEASED"] },
         },
         select: { nomorTiket: true },
       });
@@ -554,11 +1139,81 @@ export async function ajukanSurveiUlangTahunanMassal(params: {
           slotKey,
           nomorTiketProses: existingInFlight.nomorTiket,
           alasan: `Sedang diproses (${existingInFlight.nomorTiket})`,
-          namaItem: induk.masterItem.namaItem,
-          namaDivisi: induk.divisi.namaDivisi,
-          namaWilayah,
+          namaItem: slot.induk.masterItem.namaItem,
+          namaDivisi: slot.induk.divisi.namaDivisi,
+          namaWilayah: slot.namaWilayah,
         });
         continue;
+      }
+
+      const existingDraft = await tx.pengajuanHarga.findFirst({
+        where: {
+          cabangId: params.cabangId,
+          divisiId: slot.induk.divisiId,
+          masterItemId: slot.induk.masterItemId,
+          cakupanHarga: s.cakupanHarga,
+          wilayahCabangId: slot.wilayahCabangId,
+          status: "DRAFT",
+        },
+        include: {
+          rincianAHSP: {
+            include: { surveiTokoList: true },
+          },
+        },
+      });
+
+      if (existingDraft) {
+        const stats = hitungKelengkapanSurvei(existingDraft.rincianAHSP);
+        if (!stats.siapAjukan) {
+          throw new DomainError(
+            `Draft "${slot.induk.masterItem.namaItem}" belum lengkap (${stats.materialLengkap}/${stats.totalMaterial} komponen memenuhi min. ${MIN_TOKO_SURVEI} toko).`,
+            400
+          );
+        }
+
+        await tx.pengajuanHarga.update({
+          where: { id: existingDraft.id },
+          data: {
+            status: "PENDING_SB_SPECIALIST",
+            kodePaket,
+            catatanReview: catatanTrim,
+          },
+        });
+
+        const labelWilayah = slot.namaWilayah ? ` (${slot.namaWilayah})` : " (Induk Cabang)";
+        await tx.approvalAuditLog.create({
+          data: {
+            pengajuanHargaId: existingDraft.id,
+            userId: params.pembuatUserId,
+            roleActor: "BM_MANAGER",
+            action: "SURVEI_ULANG_TAHUNAN",
+            catatan: `Survei tahunan ${infoPeriode.tahun} diajukan ke S&B Specialist: ${slot.induk.masterItem.namaItem} - ${slot.induk.divisi.namaDivisi}${labelWilayah} [Paket ${kodePaket}]. ${catatanTrim}`,
+          },
+        });
+
+        created.push({
+          id: existingDraft.id,
+          nomorTiket: existingDraft.nomorTiket,
+          namaItem: slot.induk.masterItem.namaItem,
+          namaDivisi: slot.induk.divisi.namaDivisi,
+          namaWilayah: slot.namaWilayah,
+          cakupanHarga: s.cakupanHarga,
+        });
+        continue;
+      }
+
+      // Tanpa draft: hanya izinkan item murni tanpa komponen MATERIAL/ALAT
+      const statsBase = hitungKelengkapanSurvei(
+        slot.baseRincian.map((r) => ({
+          kategoriKomponen: r.kategoriKomponen,
+          surveiTokoList: [],
+        }))
+      );
+      if (statsBase.totalMaterial > 0) {
+        throw new DomainError(
+          `Isi survei minimal ${MIN_TOKO_SURVEI} toko terlebih dahulu untuk "${slot.induk.masterItem.namaItem}" sebelum mengajukan.`,
+          400
+        );
       }
 
       const nomorTiket = await buatNomorTiketUnik(tx, ticketOffset++);
@@ -566,54 +1221,56 @@ export async function ajukanSurveiUlangTahunanMassal(params: {
         data: {
           nomorTiket,
           kodePaket,
-          divisiId: induk.divisiId,
+          divisiId: slot.induk.divisiId,
           cabangId: params.cabangId,
-          wilayahCabangId,
-          masterItemId: induk.masterItemId,
+          wilayahCabangId: slot.wilayahCabangId,
+          masterItemId: slot.induk.masterItemId,
           pembuatUserId: params.pembuatUserId,
-          cakupanHarga: slot.cakupanHarga,
-          status: "SIAP_SURVEI",
-          isTermasukBongkaran,
-          marginAwalPersen: induk.marginTotalPersen,
+          cakupanHarga: s.cakupanHarga,
+          status: "PENDING_SB_SPECIALIST",
+          isTermasukBongkaran: slot.isTermasukBongkaran,
+          marginAwalPersen: slot.induk.marginTotalPersen,
+          marginSNBPersen: slot.induk.marginTotalPersen,
+          hargaDitetapkanSNB: slot.hargaAktif,
           catatanReview: catatanTrim,
         },
         select: { id: true, nomorTiket: true },
       });
 
-      await cloneAhspSiapSurvei(
-        tx,
-        tiketBaru.id,
-        induk.divisiId,
-        sourceRincianRaw.map((r) => ({
-          masterKoefisienId: r.masterKoefisienId,
-          namaKomponen: r.namaKomponen,
-          kategoriKomponen: r.kategoriKomponen,
-          satuan: r.satuan,
-          nilaiKoefisien: r.nilaiKoefisien.toNumber(),
-          hargaAcuanSatuan: r.hargaAcuanSatuan.toNumber(),
-          marginPersen: r.marginPersen.toNumber(),
-          subtotal: r.subtotal.toNumber(),
-        }))
-      );
+      if (slot.baseRincian.length > 0) {
+        await tx.rincianAhspPengajuan.createMany({
+          data: slot.baseRincian.map((r) => ({
+            pengajuanHargaId: tiketBaru.id,
+            masterKoefisienId: r.masterKoefisienId,
+            namaKomponen: r.namaKomponen,
+            kategoriKomponen: r.kategoriKomponen,
+            satuan: r.satuan,
+            nilaiKoefisien: r.nilaiKoefisien,
+            hargaAcuanSatuan: r.hargaAcuanSatuan,
+            marginPersen: r.marginPersen,
+            subtotal: r.subtotal,
+          })),
+        });
+      }
 
-      const labelWilayah = namaWilayah ? ` (${namaWilayah})` : " (Induk Cabang)";
+      const labelWilayah = slot.namaWilayah ? ` (${slot.namaWilayah})` : " (Induk Cabang)";
       await tx.approvalAuditLog.create({
         data: {
           pengajuanHargaId: tiketBaru.id,
           userId: params.pembuatUserId,
           roleActor: "BM_MANAGER",
           action: "SURVEI_ULANG_TAHUNAN",
-          catatan: `Survei ulang November ${infoPeriode.tahun}: ${induk.masterItem.namaItem} - ${induk.divisi.namaDivisi}${labelWilayah} [Paket ${kodePaket}]. ${catatanTrim}`,
+          catatan: `Survei tahunan ${infoPeriode.tahun} diajukan ke S&B Specialist: ${slot.induk.masterItem.namaItem} - ${slot.induk.divisi.namaDivisi}${labelWilayah} [Paket ${kodePaket}]. ${catatanTrim}`,
         },
       });
 
       created.push({
         id: tiketBaru.id,
         nomorTiket: tiketBaru.nomorTiket,
-        namaItem: induk.masterItem.namaItem,
-        namaDivisi: induk.divisi.namaDivisi,
-        namaWilayah,
-        cakupanHarga: slot.cakupanHarga,
+        namaItem: slot.induk.masterItem.namaItem,
+        namaDivisi: slot.induk.divisi.namaDivisi,
+        namaWilayah: slot.namaWilayah,
+        cakupanHarga: s.cakupanHarga,
       });
     }
 

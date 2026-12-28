@@ -6,7 +6,14 @@ import { requireRolePage } from "@/lib/auth/require-role";
 import { getDivisiKelola } from "@/lib/services/pustaka-service";
 import { getMasterSurveiData } from "@/lib/services/master-survei-service";
 
-type SP = { divisi?: string; cabang?: string; kategori?: string; q?: string };
+type SP = {
+  divisi?: string;
+  cabang?: string;
+  kategori?: string;
+  kategoriMaterial?: string;
+  q?: string;
+  page?: string;
+};
 
 export default async function MasterSurveiSnbPage({
   searchParams,
@@ -18,16 +25,19 @@ export default async function MasterSurveiSnbPage({
   const divisiList = await getDivisiKelola(user.divisiId);
   const divisiIds = divisiList.map((d) => d.id);
 
+  const parsedPage = Number.parseInt(sp.page ?? "1", 10);
   const data = await getMasterSurveiData({
     divisiIds,
     divisiId: sp.divisi || undefined,
     cabangId: sp.cabang || undefined,
     kategori: sp.kategori || undefined,
+    kategoriMaterial: sp.kategoriMaterial || undefined,
     q: sp.q || undefined,
+    page: Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1,
   });
 
-  const totalKomponen = data.komponenSurvei.length;
-  const sudahAdaSurvei = data.komponenSurvei.filter((k) => k.latestSurvei !== null).length;
+  const totalKomponen = data.totalKomponen;
+  const sudahAdaSurvei = data.totalSudahSurvei;
   const tokoAktifCount = data.masterTokoList.filter((t) => t.isActive).length;
 
   return (
@@ -115,6 +125,22 @@ export default async function MasterSurveiSnbPage({
               <option value="ALAT">Peralatan</option>
             </select>
 
+            {data.kategoriMaterialList.length > 0 && (
+              <select
+                name="kategoriMaterial"
+                defaultValue={sp.kategoriMaterial ?? ""}
+                aria-label="Filter Kategori Material"
+                className="px-3 py-2 rounded-xl border-2 border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-none focus:border-[#005BAC]"
+              >
+                <option value="">Semua Kategori Material</option>
+                {data.kategoriMaterialList.map((km) => (
+                  <option key={km} value={km}>
+                    {km}
+                  </option>
+                ))}
+              </select>
+            )}
+
             <select
               name="cabang"
               defaultValue={sp.cabang ?? ""}
@@ -137,7 +163,16 @@ export default async function MasterSurveiSnbPage({
             </button>
           </form>
 
-          <MasterSurveiClient data={data} />
+          <MasterSurveiClient
+            data={data}
+            activeFilters={{
+              divisi: sp.divisi,
+              cabang: sp.cabang,
+              kategori: sp.kategori,
+              kategoriMaterial: sp.kategoriMaterial,
+              q: sp.q,
+            }}
+          />
         </section>
       </div>
     </AppLayoutShell>

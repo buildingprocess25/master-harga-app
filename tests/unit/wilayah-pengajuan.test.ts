@@ -217,4 +217,16 @@ describe("Unit: Pengajuan Harga Wilayah Input 3 Toko", () => {
     expect(empat.validCount).toBe(4);
     expect(empat.rataRata).toBe(25000);
   });
+
+  it("makeThreeStores mempertahankan field harga (format API /api/pengajuan/[id]) dan hargaSatuanSurvei", () => {
+    const stores = makeThreeStores([
+      { noToko: 1, namaToko: "Toko 1", harga: 120000 },
+      { noToko: 2, namaToko: "Toko 2", harga: 125000 },
+      { noToko: 3, namaToko: "Toko 3", hargaSatuanSurvei: 130000 },
+    ]);
+    expect(stores.map((s) => s.hargaSatuan)).toEqual([120000, 125000, 130000]);
+    const hasil = hitungRataRataTokoSurvei(stores);
+    expect(hasil.validCount).toBe(3);
+    expect(hasil.rataRata).toBe(125000);
+  });
 });
