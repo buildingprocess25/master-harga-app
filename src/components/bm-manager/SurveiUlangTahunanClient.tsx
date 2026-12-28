@@ -68,10 +68,10 @@ export function SurveiUlangTahunanClient({
 
     const confirm = await Swal.fire({
       title: `Ajukan Survei Ulang (${activeSelectedRows.length} Item)?`,
-      html: `<p style="font-size:13px;color:#334155;margin-bottom:8px;">Pengajuan periode <strong>November ${tahunPeriode}</strong> (<strong>${ringkasan}</strong>) dikirim dalam 1 paket ke <strong>Building Coordinator</strong> (<code>SIAP_SURVEI</code>).</p>`,
+      html: `<p style="font-size:13px;color:#334155;margin-bottom:8px;">Pengajuan periode <strong>Tahun ${tahunPeriode}</strong> (<strong>${ringkasan}</strong>) dikirim dalam 1 paket ke <strong>Building Coordinator</strong> (<code>SIAP_SURVEI</code>).</p>`,
       input: "textarea",
       inputLabel: "Catatan untuk Building Coordinator (opsional)",
-      inputPlaceholder: `Survei ulang November ${tahunPeriode}`,
+      inputPlaceholder: `Survei ulang tahunan ${tahunPeriode}`,
       inputAttributes: { maxlength: "300" },
       icon: "question",
       showCancelButton: true,
@@ -131,7 +131,7 @@ export function SurveiUlangTahunanClient({
         <div className="flex flex-wrap items-center gap-2 text-[11px] font-bold">
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800 text-white">
             <CalendarClock className="w-3.5 h-3.5" />
-            Periode November {tahunPeriode}
+            Periode Tahun {tahunPeriode}
           </span>
           <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#ED1C24] text-white">
             Wajib Survei Nov {tahunPeriode}: {totalWajibSurvei}

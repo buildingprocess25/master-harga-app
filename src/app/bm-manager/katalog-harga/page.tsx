@@ -233,12 +233,12 @@ export default async function KatalogHargaBmPage({
                 <p className="text-sm font-bold text-slate-800">
                   {adaFilterAktif
                     ? "Tidak ada item yang cocok dengan filter"
-                    : `Semua harga aktif cabang sudah terbarui untuk November ${surveiUlang.tahunPeriode}`}
+                    : `Semua harga aktif cabang sudah terbarui untuk tahun ${surveiUlang.tahunPeriode}`}
                 </p>
                 <p className="text-xs text-slate-500 font-medium mt-1">
                   {adaFilterAktif
                     ? "Ubah kata kunci atau reset filter untuk melihat daftar survei ulang cabang."
-                    : "Seluruh item aktif telah memiliki harga rilis per November tahun ini."}
+                    : "Seluruh item aktif telah memiliki harga rilis pada tahun berjalan."}
                 </p>
               </div>
             ) : (

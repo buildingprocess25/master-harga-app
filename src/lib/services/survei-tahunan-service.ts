@@ -401,7 +401,7 @@ export async function ajukanSurveiUlangTahunanMassal(params: {
   }
 
   const catatanTrim =
-    (params.catatan || "").trim() || `Survei ulang November ${infoPeriode.tahun}`;
+    (params.catatan || "").trim() || `Survei ulang tahunan ${infoPeriode.tahun}`;
 
   return prisma.$transaction(async (tx) => {
     const cabang = await tx.cabang.findUnique({
