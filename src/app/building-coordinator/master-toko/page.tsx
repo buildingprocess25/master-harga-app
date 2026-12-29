@@ -153,7 +153,7 @@ export default function MasterTokoCabangPage() {
       user={user}
       breadcrumbs={[
         { label: "Building Coordinator", href: "/building-coordinator" },
-        { label: "Master Toko Lokal" },
+        { label: "Master Toko" },
       ]}
     >
       <div className="space-y-6">

@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import {
   ClipboardList,
   AlertCircle,
+  CalendarClock,
   Store,
   LayoutDashboard,
   PlusCircle,
@@ -85,7 +86,7 @@ export function AppSidebar({
             title: "Data Master Toko",
             items: [
               {
-                label: "Master Toko Lokal",
+                label: "Master Toko",
                 href: "/building-coordinator/master-toko",
                 icon: Store,
               },
@@ -120,6 +121,11 @@ export function AppSidebar({
                 label: "Katalog Harga Rilis",
                 href: "/bm-manager/katalog-harga",
                 icon: Tag,
+              },
+              {
+                label: "Survei Tahunan",
+                href: "/bm-manager/survei-tahunan",
+                icon: CalendarClock,
               },
             ],
           },
