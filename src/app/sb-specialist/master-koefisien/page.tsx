@@ -5,7 +5,12 @@ import { HeaderHalaman } from "@/components/pengajuan/HeaderHalaman";
 import { KelolaPustaka } from "@/components/sb-specialist/KelolaPustaka";
 import { LABEL_KATEGORI, URUTAN_KATEGORI } from "@/components/sb-specialist/worksheet-util";
 import { requireRolePage } from "@/lib/auth/require-role";
-import { daftarPustakaKoefisien, getDivisiKelola, getOpsiPustakaMaterial } from "@/lib/services/pustaka-service";
+import {
+  daftarPustakaKoefisien,
+  getDaftarCabangPustaka,
+  getDivisiKelola,
+  getOpsiPustakaMaterial,
+} from "@/lib/services/pustaka-service";
 import { cn } from "@/lib/utils";
 
 type SP = { divisi?: string; kategori?: string; q?: string; nonaktif?: string };
@@ -19,10 +24,11 @@ export default async function PustakaKoefisienPage({ searchParams }: { searchPar
   const q = sp.q?.trim() || undefined;
   const termasukNonaktif = sp.nonaktif === "1";
 
-  const [rows, opsiMaterial] = divisiId
+  const [rows, opsiMaterial, cabangList] = divisiId
     ? await Promise.all([
         daftarPustakaKoefisien({ divisiId, kategori, q, termasukNonaktif }),
         getOpsiPustakaMaterial(divisiId),
+        getDaftarCabangPustaka(),
       ])
     : [
         [],
@@ -32,6 +38,7 @@ export default async function PustakaKoefisienPage({ searchParams }: { searchPar
           merekList: [],
           satuanList: [],
         },
+        [],
       ];
   const aktifRows = rows.filter((r) => r.isActive);
   const upahCount = aktifRows.filter((r) => r.kategori === "UPAH").length;
@@ -132,7 +139,12 @@ export default async function PustakaKoefisienPage({ searchParams }: { searchPar
         </div>
 
         {divisiId ? (
-          <KelolaPustaka rows={rows} divisiId={divisiId} opsiMaterial={opsiMaterial} />
+          <KelolaPustaka
+            rows={rows}
+            divisiId={divisiId}
+            opsiMaterial={opsiMaterial}
+            cabangList={cabangList}
+          />
         ) : (
           <p className="py-10 text-center text-xs text-slate-500">Belum ada divisi aktif yang dapat dikelola.</p>
         )}
