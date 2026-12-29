@@ -45,32 +45,63 @@ export async function getDaftarCabangPustaka(): Promise<CabangPustakaOption[]> {
   });
 }
 
+export const UKURAN_HALAMAN_PUSTAKA = 50;
+
 export async function daftarPustakaKoefisien(params: {
   divisiId: string;
   kategori?: string;
   q?: string;
   termasukNonaktif?: boolean;
+  page?: number;
+  pageSize?: number;
 }) {
   const q = params.q?.trim();
+  const searchOr = q
+    ? [
+        { namaKomponen: { contains: q, mode: "insensitive" as const } },
+        { itemMaterial: { contains: q, mode: "insensitive" as const } },
+        { kategoriMaterial: { contains: q, mode: "insensitive" as const } },
+        { subKategori: { contains: q, mode: "insensitive" as const } },
+        { merek: { contains: q, mode: "insensitive" as const } },
+        { spesifikasi: { contains: q, mode: "insensitive" as const } },
+      ]
+    : undefined;
+
+  const where = {
+    divisiId: params.divisiId,
+    ...(params.termasukNonaktif ? {} : { isActive: true }),
+    ...(params.kategori ? { kategoriKomponen: params.kategori } : {}),
+    ...(searchOr ? { OR: searchOr } : {}),
+  };
+
+  const activeStatsWhere = {
+    divisiId: params.divisiId,
+    isActive: true,
+    ...(params.kategori ? { kategoriKomponen: params.kategori } : {}),
+    ...(searchOr ? { OR: searchOr } : {}),
+  };
+
+  const [total, groupedStats] = await Promise.all([
+    prisma.masterKoefisien.count({ where }),
+    prisma.masterKoefisien.groupBy({
+      by: ["kategoriKomponen"],
+      where: activeStatsWhere,
+      _count: { _all: true },
+    }),
+  ]);
+
+  const ukuranHalaman = Math.max(
+    1,
+    Math.min(100, Math.floor(params.pageSize ?? UKURAN_HALAMAN_PUSTAKA))
+  );
+  const jumlahHalaman = Math.max(1, Math.ceil(total / ukuranHalaman));
+  const halaman = Math.min(Math.max(1, Math.floor(params.page ?? 1)), jumlahHalaman);
+
   const rows = await prisma.masterKoefisien.findMany({
-    where: {
-      divisiId: params.divisiId,
-      ...(params.termasukNonaktif ? {} : { isActive: true }),
-      ...(params.kategori ? { kategoriKomponen: params.kategori } : {}),
-      ...(q
-        ? {
-            OR: [
-              { namaKomponen: { contains: q, mode: "insensitive" } },
-              { itemMaterial: { contains: q, mode: "insensitive" } },
-              { kategoriMaterial: { contains: q, mode: "insensitive" } },
-              { subKategori: { contains: q, mode: "insensitive" } },
-              { merek: { contains: q, mode: "insensitive" } },
-              { spesifikasi: { contains: q, mode: "insensitive" } },
-            ],
-          }
-        : {}),
-    },
+    where,
     orderBy: [{ isActive: "desc" }, { kategoriKomponen: "asc" }, { namaKomponen: "asc" }],
+    skip: (halaman - 1) * ukuranHalaman,
+    take: ukuranHalaman,
     include: {
       _count: { select: { rincianAHSP: true } },
       hargaPerCabang: {
@@ -87,33 +118,58 @@ export async function daftarPustakaKoefisien(params: {
       },
     },
   });
-  return rows.map((k) => {
-    const hargaCabangMap: Record<string, number> = {};
-    for (const h of k.hargaPerCabang) {
-      hargaCabangMap[h.cabangId] = h.hargaAcuan.toNumber();
-    }
-    return {
-      id: k.id,
-      kategori: k.kategoriKomponen as KategoriKoefisien,
-      kategoriMaterial: k.kategoriMaterial ?? null,
-      subKategori: k.subKategori ?? null,
-      itemMaterial: k.itemMaterial ?? null,
-      merek: k.merek ?? null,
-      spesifikasi: k.spesifikasi ?? null,
-      namaKomponen: k.namaKomponen,
-      satuan: k.satuan,
-      nilaiKoefisienDefault: k.nilaiKoefisienDefault.toNumber(),
-      hargaAcuanDefault: k.hargaAcuanDefault?.toNumber() ?? null,
-      hargaCabangMap,
-      wajibSurveiToko: k.wajibSurveiToko,
-      isActive: k.isActive,
-      dipakai: k._count.rincianAHSP,
-      updatedAt: k.updatedAt.toISOString(),
-    };
-  });
+
+  let upahCount = 0;
+  let materialCount = 0;
+  let alatCount = 0;
+  let aktifTotal = 0;
+  for (const g of groupedStats) {
+    const c = g._count._all;
+    aktifTotal += c;
+    if (g.kategoriKomponen === "UPAH") upahCount += c;
+    else if (g.kategoriKomponen === "MATERIAL") materialCount += c;
+    else if (g.kategoriKomponen === "ALAT") alatCount += c;
+  }
+
+  return {
+    rows: rows.map((k) => {
+      const hargaCabangMap: Record<string, number> = {};
+      for (const h of k.hargaPerCabang) {
+        hargaCabangMap[h.cabangId] = h.hargaAcuan.toNumber();
+      }
+      return {
+        id: k.id,
+        kategori: k.kategoriKomponen as KategoriKoefisien,
+        kategoriMaterial: k.kategoriMaterial ?? null,
+        subKategori: k.subKategori ?? null,
+        itemMaterial: k.itemMaterial ?? null,
+        merek: k.merek ?? null,
+        spesifikasi: k.spesifikasi ?? null,
+        namaKomponen: k.namaKomponen,
+        satuan: k.satuan,
+        nilaiKoefisienDefault: k.nilaiKoefisienDefault.toNumber(),
+        hargaAcuanDefault: k.hargaAcuanDefault?.toNumber() ?? null,
+        hargaCabangMap,
+        wajibSurveiToko: k.wajibSurveiToko,
+        isActive: k.isActive,
+        dipakai: k._count.rincianAHSP,
+        updatedAt: k.updatedAt.toISOString(),
+      };
+    }),
+    total,
+    halaman,
+    jumlahHalaman,
+    ukuranHalaman,
+    stats: {
+      aktifTotal,
+      upahCount,
+      materialCount,
+      alatCount,
+    },
+  };
 }
 
-export type BarisPustaka = Awaited<ReturnType<typeof daftarPustakaKoefisien>>[number];
+export type BarisPustaka = Awaited<ReturnType<typeof daftarPustakaKoefisien>>["rows"][number];
 
 export interface OpsiPustakaMaterial {
   kategoriMaterialList: string[];

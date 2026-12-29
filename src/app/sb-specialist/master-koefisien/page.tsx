@@ -13,7 +13,7 @@ import {
 } from "@/lib/services/pustaka-service";
 import { cn } from "@/lib/utils";
 
-type SP = { divisi?: string; kategori?: string; q?: string; nonaktif?: string };
+type SP = { divisi?: string; kategori?: string; q?: string; nonaktif?: string; page?: string };
 
 export default async function PustakaKoefisienPage({ searchParams }: { searchParams: Promise<SP> }) {
   const user = await requireRolePage(["SB_SPECIALIST"]);
@@ -23,15 +23,23 @@ export default async function PustakaKoefisienPage({ searchParams }: { searchPar
   const kategori = sp.kategori && (URUTAN_KATEGORI as string[]).includes(sp.kategori) ? sp.kategori : undefined;
   const q = sp.q?.trim() || undefined;
   const termasukNonaktif = sp.nonaktif === "1";
+  const pageNum = Math.max(1, Number.parseInt(sp.page ?? "1", 10) || 1);
 
-  const [rows, opsiMaterial, cabangList] = divisiId
+  const [pustaka, opsiMaterial, cabangList] = divisiId
     ? await Promise.all([
-        daftarPustakaKoefisien({ divisiId, kategori, q, termasukNonaktif }),
+        daftarPustakaKoefisien({ divisiId, kategori, q, termasukNonaktif, page: pageNum }),
         getOpsiPustakaMaterial(divisiId),
         getDaftarCabangPustaka(),
       ])
     : [
-        [],
+        {
+          rows: [],
+          total: 0,
+          halaman: 1,
+          jumlahHalaman: 1,
+          ukuranHalaman: 50,
+          stats: { aktifTotal: 0, upahCount: 0, materialCount: 0, alatCount: 0 },
+        },
         {
           kategoriMaterialList: [],
           subKategoriList: [],
@@ -40,10 +48,7 @@ export default async function PustakaKoefisienPage({ searchParams }: { searchPar
         },
         [],
       ];
-  const aktifRows = rows.filter((r) => r.isActive);
-  const upahCount = aktifRows.filter((r) => r.kategori === "UPAH").length;
-  const materialCount = aktifRows.filter((r) => r.kategori === "MATERIAL").length;
-  const alatCount = aktifRows.filter((r) => r.kategori === "ALAT").length;
+  const { aktifTotal, upahCount, materialCount, alatCount } = pustaka.stats;
 
   const href = (ubah: Partial<SP>) => {
     const p = new URLSearchParams();
@@ -67,7 +72,7 @@ export default async function PustakaKoefisienPage({ searchParams }: { searchPar
               Komponen Aktif
             </span>
             <span className="mt-1 text-2xl font-black font-mono text-slate-900 block">
-              {aktifRows.length}
+              {aktifTotal}
             </span>
           </div>
           <div className="rounded-2xl border-2 border-[#005BAC] bg-white p-4 shadow-2xs">
@@ -102,7 +107,7 @@ export default async function PustakaKoefisienPage({ searchParams }: { searchPar
             {[undefined, ...URUTAN_KATEGORI].map((k) => (
               <Link
                 key={k ?? "semua"}
-                href={href({ kategori: k })}
+                href={href({ kategori: k, page: undefined })}
                 aria-current={kategori === k ? "page" : undefined}
                 className={cn(
                   "px-3 py-1.5 rounded-md transition-colors",
@@ -140,10 +145,22 @@ export default async function PustakaKoefisienPage({ searchParams }: { searchPar
 
         {divisiId ? (
           <KelolaPustaka
-            rows={rows}
+            rows={pustaka.rows}
             divisiId={divisiId}
             opsiMaterial={opsiMaterial}
             cabangList={cabangList}
+            pagination={{
+              total: pustaka.total,
+              halaman: pustaka.halaman,
+              jumlahHalaman: pustaka.jumlahHalaman,
+              ukuranHalaman: pustaka.ukuranHalaman,
+            }}
+            pageHrefQuery={{
+              divisi: divisiId,
+              kategori,
+              q,
+              nonaktif: termasukNonaktif ? "1" : undefined,
+            }}
           />
         ) : (
           <p className="py-10 text-center text-xs text-slate-500">Belum ada divisi aktif yang dapat dikelola.</p>

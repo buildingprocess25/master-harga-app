@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import CreatableSelect from "react-select/creatable";
 import {
@@ -68,22 +69,39 @@ const DEFAULT_OPSI_MATERIAL: OpsiPustakaMaterial = {
 };
 
 /** Tabel Pustaka Koefisien Baku + dialog tambah/ubah + aktif/nonaktif (S&B Specialist). */
+export interface PustakaPagination {
+  total: number;
+  halaman: number;
+  jumlahHalaman: number;
+  ukuranHalaman: number;
+}
+
+export interface PustakaPageQuery {
+  divisi?: string;
+  kategori?: string;
+  q?: string;
+  nonaktif?: string;
+}
+
 export function KelolaPustaka({
   rows,
   divisiId,
   opsiMaterial = DEFAULT_OPSI_MATERIAL,
   cabangList = [],
+  pagination,
+  pageHrefQuery = {},
 }: {
   rows: BarisPustaka[];
   divisiId: string;
   opsiMaterial?: OpsiPustakaMaterial;
   cabangList?: CabangPustakaOption[];
+  pagination?: PustakaPagination;
+  pageHrefQuery?: PustakaPageQuery;
 }) {
   const router = useRouter();
   const [form, setForm] = useState<FormState | null>(null);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
-  const [halaman, setHalaman] = useState(1);
   const [regionalFilter, setRegionalFilter] = useState("");
   const [cabangFilter, setCabangFilter] = useState("");
 
@@ -105,11 +123,23 @@ export function KelolaPustaka({
     return cabangOptionsForRegional;
   }, [cabangList, cabangFilter, cabangOptionsForRegional]);
 
-  const jumlahHalaman = Math.max(1, Math.ceil(rows.length / UKURAN_HALAMAN));
-  const halamanAktif = Math.min(halaman, jumlahHalaman);
-  const awal = (halamanAktif - 1) * UKURAN_HALAMAN;
-  const rowsTampil = rows.slice(awal, awal + UKURAN_HALAMAN);
+  const totalItems = pagination?.total ?? rows.length;
+  const halamanAktif = pagination?.halaman ?? 1;
+  const jumlahHalaman = pagination?.jumlahHalaman ?? 1;
+  const ukuranHalaman = pagination?.ukuranHalaman ?? UKURAN_HALAMAN;
+  const awal = (halamanAktif - 1) * ukuranHalaman;
+  const rowsTampil = rows;
   const adaHargaDefault = rowsTampil.some((r) => !isKategoriSurveiMaterial(r.kategori));
+
+  const buildPageHref = (targetPage: number) => {
+    const p = new URLSearchParams();
+    if (pageHrefQuery.divisi) p.set("divisi", pageHrefQuery.divisi);
+    if (pageHrefQuery.kategori) p.set("kategori", pageHrefQuery.kategori);
+    if (pageHrefQuery.q) p.set("q", pageHrefQuery.q);
+    if (pageHrefQuery.nonaktif) p.set("nonaktif", pageHrefQuery.nonaktif);
+    if (targetPage > 1) p.set("page", String(targetPage));
+    return `/sb-specialist/master-koefisien${p.size ? `?${p}` : ""}`;
+  };
 
   const bukaBaru = () =>
     setForm({
@@ -466,28 +496,36 @@ export function KelolaPustaka({
           {jumlahHalaman > 1 && (
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-slate-200 text-xs text-slate-600">
               <span>
-                Menampilkan {awal + 1}–{Math.min(awal + UKURAN_HALAMAN, rows.length)} dari {rows.length} komponen
+                Menampilkan {awal + 1}–{Math.min(awal + rowsTampil.length, totalItems)} dari {totalItems} komponen
               </span>
               <div className="inline-flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={halamanAktif <= 1}
-                  onClick={() => setHalaman((p) => Math.max(1, p - 1))}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white font-bold text-slate-700 hover:border-[#005BAC] hover:text-[#005BAC] disabled:opacity-40 cursor-pointer"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" /> Sebelumnya
-                </button>
+                {halamanAktif > 1 ? (
+                  <Link
+                    href={buildPageHref(halamanAktif - 1)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white font-bold text-slate-700 hover:border-[#005BAC] hover:text-[#005BAC]"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" /> Sebelumnya
+                  </Link>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-slate-200 bg-slate-100 font-bold text-slate-400 cursor-not-allowed">
+                    <ChevronLeft className="w-3.5 h-3.5" /> Sebelumnya
+                  </span>
+                )}
                 <span className="font-bold text-slate-800">
                   {halamanAktif} / {jumlahHalaman}
                 </span>
-                <button
-                  type="button"
-                  disabled={halamanAktif >= jumlahHalaman}
-                  onClick={() => setHalaman((p) => Math.min(jumlahHalaman, p + 1))}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white font-bold text-slate-700 hover:border-[#005BAC] hover:text-[#005BAC] disabled:opacity-40 cursor-pointer"
-                >
-                  Berikutnya <ChevronRight className="w-3.5 h-3.5" />
-                </button>
+                {halamanAktif < jumlahHalaman ? (
+                  <Link
+                    href={buildPageHref(halamanAktif + 1)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white font-bold text-slate-700 hover:border-[#005BAC] hover:text-[#005BAC]"
+                  >
+                    Berikutnya <ChevronRight className="w-3.5 h-3.5" />
+                  </Link>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-slate-200 bg-slate-100 font-bold text-slate-400 cursor-not-allowed">
+                    Berikutnya <ChevronRight className="w-3.5 h-3.5" />
+                  </span>
+                )}
               </div>
             </div>
           )}
