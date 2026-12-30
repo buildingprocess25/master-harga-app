@@ -6,6 +6,7 @@ import {
   ClipboardCheck,
   Vote,
   AlertTriangle,
+  CheckCircle2,
 } from "lucide-react";
 import { AppLayoutShell } from "@/components/global/AppLayoutShell";
 import {
@@ -21,8 +22,10 @@ import {
 } from "@/lib/regional-dashboard-util";
 
 export default function RegionalManagerDashboardPage() {
-  // Tab State: 'approval' | 'ditolak' | 'kuorum'
-  const [activeTab, setActiveTab] = useState<"approval" | "ditolak" | "kuorum">("approval");
+  // Tab State: 'approval' | 'ditolak' | 'kuorum' | 'riwayat'
+  const [activeTab, setActiveTab] = useState<
+    "approval" | "ditolak" | "kuorum" | "riwayat"
+  >("approval");
 
   // User & Data State
   const [user, setUser] = useState<UserSessionProfile | null>(null);
@@ -111,6 +114,7 @@ export default function RegionalManagerDashboardPage() {
     approval: itemsApprovalRaw,
     ditolakKontraktor: itemsDitolakRaw,
     kuorumAktif: itemsKuorumRaw,
+    riwayat: itemsRiwayatRaw,
     masukSnbCount,
     gagalKuorumCount,
   } = useMemo(() => kelompokkanTiketRegional(items), [items]);
@@ -131,6 +135,12 @@ export default function RegionalManagerDashboardPage() {
   const itemsKuorum = useMemo(
     () => applyFilters(itemsKuorumRaw),
     [itemsKuorumRaw, search, kategoriFilter, cabangFilter]
+  );
+
+  // 4. Tab Riwayat Final (RELEASED & DITOLAK)
+  const itemsRiwayat = useMemo(
+    () => applyFilters(itemsRiwayatRaw),
+    [itemsRiwayatRaw, search, kategoriFilter, cabangFilter]
   );
 
   const ringkasanPenolakan = useMemo(
@@ -247,10 +257,17 @@ export default function RegionalManagerDashboardPage() {
               icon: <Vote className="w-4 h-4" />,
               tone: "blue",
             },
+            {
+              key: "riwayat",
+              label: "Riwayat",
+              count: itemsRiwayatRaw.length,
+              icon: <CheckCircle2 className="w-4 h-4" />,
+              tone: "emerald",
+            },
           ]}
           activeTab={activeTab}
           onTabChange={(key) =>
-            setActiveTab(key as "approval" | "ditolak" | "kuorum")
+            setActiveTab(key as "approval" | "ditolak" | "kuorum" | "riwayat")
           }
           searchValue={search}
           onSearchChange={setSearch}
@@ -337,6 +354,23 @@ export default function RegionalManagerDashboardPage() {
             showCatatanReview={true}
             emptyTitle="Tidak Ada Data"
             emptyDescription="Belum ada penawaran kontraktor yang sedang berjalan."
+            onResetFilter={handleResetFilters}
+            getDetailHref={(item) => `/regional-manager/${item.id}`}
+          />
+        )}
+
+        {activeTab === "riwayat" && (
+          <PengajuanHargaTable
+            items={itemsRiwayat}
+            loading={isLoading}
+            title="Riwayat Pengajuan"
+            showTanggal={true}
+            showCabang={true}
+            showStatus={true}
+            showHarga={true}
+            showCatatanReview={true}
+            emptyTitle="Belum Ada Riwayat"
+            emptyDescription="Belum ada pengajuan yang selesai atau ditolak."
             onResetFilter={handleResetFilters}
             getDetailHref={(item) => `/regional-manager/${item.id}`}
           />

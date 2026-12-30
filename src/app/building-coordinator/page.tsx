@@ -196,9 +196,14 @@ export default function BuildingCoordinatorDashboardPage() {
     [itemsDiprosesRaw, search, kategoriFilter, merkFilter]
   );
 
-  // 4. Data Selesai & Rilis
+  // 4. Data Selesai (Rilis, Ditolak, atau Gagal Kuorum)
   const itemsSelesaiRaw = useMemo(() => {
-    return branchScopedItems.filter((item) => item.status === "RELEASED");
+    return branchScopedItems.filter(
+      (item) =>
+        item.status === "RELEASED" ||
+        item.status === "DITOLAK" ||
+        item.status === "DITOLAK_KONTRAKTOR"
+    );
   }, [branchScopedItems]);
   const itemsSelesai = useMemo(
     () => applyFilters(itemsSelesaiRaw),

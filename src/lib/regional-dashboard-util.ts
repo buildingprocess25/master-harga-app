@@ -12,8 +12,8 @@ export function isPenolakanKontraktor(status?: string | null): boolean {
 }
 
 /**
- * Mengelompokkan tiket pada dashboard Regional Manager menjadi tiga kategori:
- * menunggu persetujuan layer regional, penolakan/banding kontraktor, dan penawaran kuorum berjalan.
+ * Mengelompokkan tiket pada dashboard Regional Manager menjadi empat kategori:
+ * menunggu persetujuan layer regional, penolakan/banding kontraktor, penawaran kuorum berjalan, dan riwayat final.
  */
 export function kelompokkanTiketRegional<T extends { status?: string | null }>(
   items: T[]
@@ -21,12 +21,14 @@ export function kelompokkanTiketRegional<T extends { status?: string | null }>(
   approval: T[];
   ditolakKontraktor: T[];
   kuorumAktif: T[];
+  riwayat: T[];
   masukSnbCount: number;
   gagalKuorumCount: number;
 } {
   const approval: T[] = [];
   const ditolakKontraktor: T[] = [];
   const kuorumAktif: T[] = [];
+  const riwayat: T[] = [];
   let masukSnbCount = 0;
   let gagalKuorumCount = 0;
 
@@ -41,6 +43,8 @@ export function kelompokkanTiketRegional<T extends { status?: string | null }>(
       gagalKuorumCount += 1;
     } else if (item.status === "PENDING_KONTRAKTOR") {
       kuorumAktif.push(item);
+    } else if (item.status === "RELEASED" || item.status === "DITOLAK") {
+      riwayat.push(item);
     }
   }
 
@@ -48,6 +52,7 @@ export function kelompokkanTiketRegional<T extends { status?: string | null }>(
     approval,
     ditolakKontraktor,
     kuorumAktif,
+    riwayat,
     masukSnbCount,
     gagalKuorumCount,
   };

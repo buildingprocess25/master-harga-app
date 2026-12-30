@@ -5,6 +5,8 @@ import {
   ClipboardCheck,
   Calculator,
   Vote,
+  Clock,
+  CheckCircle2,
 } from "lucide-react";
 import { AppLayoutShell } from "@/components/global/AppLayoutShell";
 import {
@@ -16,9 +18,13 @@ import { PengajuanHargaItem, UserSessionProfile } from "@/types";
 import { getStoredPengajuan } from "@/lib/pengajuanStorage";
 
 export default function SBSpecialistDashboardPage() {
-  // Tab State: 'validasi_spek' | 'approval_harga' | 'usulan_kontraktor'
+  // Tab State: 'validasi_spek' | 'approval_harga' | 'usulan_kontraktor' | 'diproses' | 'riwayat'
   const [activeTab, setActiveTab] = useState<
-    "validasi_spek" | "approval_harga" | "usulan_kontraktor"
+    | "validasi_spek"
+    | "approval_harga"
+    | "usulan_kontraktor"
+    | "diproses"
+    | "riwayat"
   >("validasi_spek");
 
   // User & Data State
@@ -133,6 +139,36 @@ export default function SBSpecialistDashboardPage() {
     [itemsBandingKontraktorRaw, search, kategoriFilter, cabangFilter]
   );
 
+  // 4. Tab Sedang Diproses di Role Lain
+  const itemsDiprosesRaw = useMemo(() => {
+    return items.filter(
+      (item) =>
+        item.status === "SIAP_SURVEI" ||
+        item.status === "RETURNED_TO_BC" ||
+        item.status === "PENDING_BM_MGR" ||
+        item.status === "PENDING_REGIONAL_MGR" ||
+        item.status === "PENDING_KONTRAKTOR"
+    );
+  }, [items]);
+  const itemsDiproses = useMemo(
+    () => applyFilters(itemsDiprosesRaw),
+    [itemsDiprosesRaw, search, kategoriFilter, cabangFilter]
+  );
+
+  // 5. Tab Riwayat Final
+  const itemsRiwayatRaw = useMemo(() => {
+    return items.filter(
+      (item) =>
+        item.status === "RELEASED" ||
+        item.status === "DITOLAK" ||
+        item.status === "DITOLAK_KONTRAKTOR"
+    );
+  }, [items]);
+  const itemsRiwayat = useMemo(
+    () => applyFilters(itemsRiwayatRaw),
+    [itemsRiwayatRaw, search, kategoriFilter, cabangFilter]
+  );
+
   // Ekstrak Opsi Filter Kategori & Cabang
   const kategoriOptions = useMemo(() => {
     const setKat = new Set<string>();
@@ -195,11 +231,30 @@ export default function SBSpecialistDashboardPage() {
               tone: "purple",
               alertBadge: true,
             },
+            {
+              key: "diproses",
+              label: "Diproses",
+              count: itemsDiprosesRaw.length,
+              icon: <Clock className="w-4 h-4" />,
+              tone: "blue",
+            },
+            {
+              key: "riwayat",
+              label: "Riwayat",
+              count: itemsRiwayatRaw.length,
+              icon: <CheckCircle2 className="w-4 h-4" />,
+              tone: "emerald",
+            },
           ]}
           activeTab={activeTab}
           onTabChange={(key) =>
             setActiveTab(
-              key as "validasi_spek" | "approval_harga" | "usulan_kontraktor"
+              key as
+                | "validasi_spek"
+                | "approval_harga"
+                | "usulan_kontraktor"
+                | "diproses"
+                | "riwayat"
             )
           }
           searchValue={search}
@@ -287,6 +342,40 @@ export default function SBSpecialistDashboardPage() {
             showCatatanReview={true}
             emptyTitle="Tidak Ada Banding Rekanan"
             emptyDescription="Tidak ada usulan keberatan atau banding harga yang masuk dari rekanan kontraktor cabang."
+            onResetFilter={handleResetFilters}
+            getDetailHref={(item) => `/sb-specialist/${item.id}`}
+          />
+        )}
+
+        {activeTab === "diproses" && (
+          <PengajuanHargaTable
+            items={itemsDiproses}
+            loading={isLoading}
+            title="Daftar Pengajuan Sedang Diproses"
+            showTanggal={true}
+            showCabang={true}
+            showStatus={true}
+            showHarga={true}
+            showCatatanReview={true}
+            emptyTitle="Tidak Ada Pengajuan Diproses"
+            emptyDescription="Belum ada pengajuan yang sedang berjalan di tahap survei, approval, atau kuorum."
+            onResetFilter={handleResetFilters}
+            getDetailHref={(item) => `/sb-specialist/${item.id}`}
+          />
+        )}
+
+        {activeTab === "riwayat" && (
+          <PengajuanHargaTable
+            items={itemsRiwayat}
+            loading={isLoading}
+            title="Riwayat Pengajuan Selesai"
+            showTanggal={true}
+            showCabang={true}
+            showStatus={true}
+            showHarga={true}
+            showCatatanReview={true}
+            emptyTitle="Belum Ada Riwayat"
+            emptyDescription="Belum ada pengajuan yang selesai atau ditolak."
             onResetFilter={handleResetFilters}
             getDetailHref={(item) => `/sb-specialist/${item.id}`}
           />
