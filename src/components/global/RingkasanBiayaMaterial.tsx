@@ -208,7 +208,7 @@ export function RingkasanBiayaMaterial({
           <Info className="w-3.5 h-3.5 text-[#005BAC] shrink-0" />
           <span>
             Nilai <strong>Rata-Rata Acuan Pasar ({formatRupiah(average)})</strong>{" "}
-            dihitung otomatis dari {count || orderedStores.length} toko survei fisik.
+            dihitung otomatis dari {count || orderedStores.length} toko survei.
           </span>
         </div>
       </div>

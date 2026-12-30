@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 import { RincianSurvei3TokoCard } from "@/components/global/RincianSurvei3TokoCard";
+import { ModalContentSkeleton } from "@/components/global/LoadingSkeletons";
 import { hitungAhsp } from "@/lib/kalkulasi-ahsp";
 import {
   MAX_TOKO_SURVEI,
@@ -24,7 +25,7 @@ import {
   makeThreeStores,
   type StoreSurveiWilayahInput,
 } from "@/lib/wilayah-ahsp";
-import { cn, formatRupiah } from "@/lib/utils";
+import { cn, formatNamaDivisiRingkas, formatRupiah } from "@/lib/utils";
 import type {
   KomponenTemplateSurveiTahunan,
   SlotSurveiUlangItem,
@@ -298,7 +299,7 @@ export function ModalSurveiTahunan({
               )}
             </div>
             <p className="text-[11px] text-slate-600 mt-1">
-              {slot.kategori} · {slot.namaDivisi} · Satuan {slot.satuan}
+              {slot.kategori} · {formatNamaDivisiRingkas(slot.namaDivisi)} · Satuan {slot.satuan}
             </p>
           </div>
           <button
@@ -315,10 +316,7 @@ export function ModalSurveiTahunan({
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-5 space-y-4 bg-slate-50">
           {loading ? (
-            <div className="py-16 flex flex-col items-center justify-center gap-2 text-slate-600 text-xs font-semibold">
-              <Loader2 className="w-6 h-6 animate-spin text-[#005BAC]" />
-              <span>Memuat komponen AHSP...</span>
-            </div>
+            <ModalContentSkeleton rows={4} />
           ) : error ? (
             <div className="p-4 rounded-xl border-2 border-[#ED1C24] bg-white text-[#990F14] text-xs font-bold flex items-center gap-2">
               <AlertCircle className="w-4 h-4 shrink-0" />

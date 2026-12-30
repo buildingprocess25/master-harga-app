@@ -189,6 +189,17 @@ export function getInisialDivisi(
   return k.replace(/^DIV-/i, "");
 }
 
+/**
+ * Menghapus penjelasan dalam tanda kurung pada nama divisi
+ * (mis. "Building (Konstruksi & Sipil)" -> "Building").
+ */
+export function formatNamaDivisiRingkas(namaDivisi?: string | null): string {
+  const raw = (namaDivisi || "").trim();
+  if (!raw) return "-";
+  const cleaned = raw.replace(/\s*\([^)]*\)/g, "").trim();
+  return cleaned || raw;
+}
+
 export function labelMitraUntukDivisi(
   kodeDivisi?: string | null,
   namaDivisi?: string | null

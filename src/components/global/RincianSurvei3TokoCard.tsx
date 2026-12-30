@@ -664,7 +664,7 @@ export function RincianSurvei3TokoCard({
         <div className="flex items-start gap-2 p-3 text-xs text-slate-800 bg-slate-100 border-t-2 border-slate-200">
           <Info className="w-4 h-4 text-amber-600 shrink-0 mt-0.5" />
           <p className="leading-relaxed">
-            <strong>Standar Multi-Lampiran Survei:</strong> Anda dapat mengunggah beberapa berkas sekaligus untuk setiap toko (Nota Pembelian, Foto Plang/Tampak Depan Toko, dan Foto Sampel Fisik Barang). Pastikan foto jelas dan memiliki Geo-Tag radius cabang.
+            <strong>Standar Survei:</strong> Pastikan foto jelas dan memiliki Geo-Tag.
           </p>
         </div>
 

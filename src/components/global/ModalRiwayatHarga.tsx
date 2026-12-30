@@ -19,6 +19,7 @@ import {
   type RingkasanRiwayatHarga,
 } from "@/lib/riwayat-harga-util";
 import { formatRupiah } from "@/lib/utils";
+import { ModalContentSkeleton } from "@/components/global/LoadingSkeletons";
 
 interface DetailRiwayatResponse {
   entitas: EntitasRiwayatHargaKey;
@@ -240,10 +241,7 @@ export function ModalRiwayatHarga({
         {/* Body */}
         <div className="flex-1 overflow-y-auto p-5 bg-slate-50 space-y-4">
           {loading ? (
-            <div className="py-14 flex flex-col items-center justify-center gap-2 text-slate-600 text-xs font-bold">
-              <Loader2 className="w-6 h-6 animate-spin text-[#005BAC]" />
-              <span>Memuat histori harga...</span>
-            </div>
+            <ModalContentSkeleton rows={4} />
           ) : error ? (
             <div className="p-4 rounded-xl bg-white border-2 border-[#ED1C24] text-xs font-bold text-[#990F14]">
               {error}

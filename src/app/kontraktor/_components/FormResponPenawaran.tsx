@@ -141,7 +141,7 @@ export function FormResponPenawaran({
 
       await Swal.fire({
         title: "Respon Terkirim",
-        text: json.message || "Respon perusahaan Anda telah berhasil dicatat.",
+        text: json.message || "Respon berhasil dicatat.",
         icon: "success",
         confirmButtonColor: "#005BAC",
       });

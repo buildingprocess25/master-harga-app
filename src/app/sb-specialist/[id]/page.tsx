@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 import { AppLayoutShell } from "@/components/global/AppLayoutShell";
+import { DetailPengajuanSkeleton } from "@/components/global/LoadingSkeletons";
 import { PengajuanTimelineBar } from "@/components/global/PengajuanTimelineBar";
 import { DetailSpesifikasi } from "@/components/global/DetailSpesifikasi";
 import {
@@ -750,15 +751,7 @@ export default function SBSpecialistDetailPage() {
   if (isLoading) {
     return (
       <AppLayoutShell user={user}>
-        <div className="bg-white border-2 border-slate-300 rounded-2xl p-12 text-center shadow-2xs">
-          <div className="w-10 h-10 border-4 border-[#005BAC] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <h3 className="text-base font-bold text-slate-800">
-            Memuat Rincian Pengajuan...
-          </h3>
-          <p className="text-xs text-slate-500 mt-1">
-            Mengambil data spesifikasi dan resep AHSP.
-          </p>
-        </div>
+        <DetailPengajuanSkeleton />
       </AppLayoutShell>
     );
   }

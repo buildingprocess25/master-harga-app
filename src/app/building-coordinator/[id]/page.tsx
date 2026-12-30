@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 import { AppLayoutShell } from "@/components/global/AppLayoutShell";
+import { DetailPengajuanSkeleton } from "@/components/global/LoadingSkeletons";
 import { PengajuanTimelineBar } from "@/components/global/PengajuanTimelineBar";
 import { DetailSpesifikasi } from "@/components/global/DetailSpesifikasi";
 import { RingkasanBiayaMaterial } from "@/components/global/RingkasanBiayaMaterial";
@@ -542,10 +543,7 @@ export default function BuildingCoordinatorSurveyDetailPage() {
   if (loading) {
     return (
       <AppLayoutShell user={user}>
-        <div className="bg-white border-2 border-slate-300 rounded-2xl p-12 text-center shadow-2xs">
-          <div className="inline-block animate-spin w-8 h-8 border-4 border-[#005BAC] border-t-transparent rounded-full mb-3" />
-          <p className="text-xs font-bold text-slate-600">Memuat data survei lapangan...</p>
-        </div>
+        <DetailPengajuanSkeleton />
       </AppLayoutShell>
     );
   }

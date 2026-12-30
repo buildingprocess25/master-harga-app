@@ -99,10 +99,23 @@ export interface TemplateSurveiTahunanData {
     kategori: string;
     satuan: string;
     spesifikasi: string;
+    jenisCor?: string | null;
+    ukuran?: string | null;
+    merk?: string | null;
+    warna?: string | null;
+    tipe?: string | null;
+    permukaan?: string | null;
+    tebal?: string | null;
+    toleransi?: string | null;
+    lokasi?: string | null;
+    deskripsiOtomatis?: string | null;
   };
   cabang: { id: string; kodeCabang: string; namaCabang: string };
   divisi: { id: string; kodeDivisi: string; namaDivisi: string };
   hargaAktif: number;
+  berlakuSejak: string;
+  sedangDiproses: boolean;
+  nomorTiketProses: string | null;
   marginTotalPersen: number;
   nomorTiketTerakhir: string | null;
   draftTiketId: string | null;
@@ -400,10 +413,17 @@ export async function getDaftarSurveiUlangCabang(
   const filtered = semuaSlot
     .filter((s) => cocokFilterSlot(s, filter))
     .sort((a, b) => {
-      if (a.sedangDiproses !== b.sedangDiproses) return a.sedangDiproses ? 1 : -1;
-      if (a.draftSiapAjukan !== b.draftSiapAjukan) return a.draftSiapAjukan ? -1 : 1;
-      if (a.berlakuSejak !== b.berlakuSejak) return a.berlakuSejak.localeCompare(b.berlakuSejak);
-      return a.namaItem.localeCompare(b.namaItem, "id-ID");
+      const cmpKode = a.kodeItem.localeCompare(b.kodeItem, "id", { numeric: true });
+      if (cmpKode !== 0) return cmpKode;
+      const cmpMaster = a.kodeMaster.localeCompare(b.kodeMaster, "id", { numeric: true });
+      if (cmpMaster !== 0) return cmpMaster;
+      const cmpDivisi = a.namaDivisi.localeCompare(b.namaDivisi, "id");
+      if (cmpDivisi !== 0) return cmpDivisi;
+      return a.cakupanHarga === b.cakupanHarga
+        ? 0
+        : a.cakupanHarga === "INDUK_CABANG"
+          ? -1
+          : 1;
     });
 
   const halamanRaw = Math.max(1, Math.floor(page) || 1);
@@ -650,7 +670,7 @@ export async function getTemplateSurveiTahunan(params: {
 }): Promise<TemplateSurveiTahunanData> {
   const slot = await resolveSlotTarget(prisma, params);
 
-  const [draft, masterTokoList] = await Promise.all([
+  const [draft, inFlight, masterTokoList] = await Promise.all([
     prisma.pengajuanHarga.findFirst({
       where: {
         cabangId: params.cabangId,
@@ -670,6 +690,18 @@ export async function getTemplateSurveiTahunan(params: {
           },
         },
       },
+    }),
+    prisma.pengajuanHarga.findFirst({
+      where: {
+        cabangId: params.cabangId,
+        divisiId: slot.induk.divisiId,
+        masterItemId: slot.induk.masterItemId,
+        cakupanHarga: params.cakupanHarga,
+        wilayahCabangId: slot.wilayahCabangId,
+        status: { notIn: ["DRAFT", "DITOLAK", "RELEASED"] },
+      },
+      select: { nomorTiket: true },
+      orderBy: { tanggalPengajuan: "desc" },
     }),
     prisma.masterToko.findMany({
       where: { cabangId: params.cabangId, isActive: true },
@@ -757,10 +789,23 @@ export async function getTemplateSurveiTahunan(params: {
       kategori: m.kategori,
       satuan: m.satuan,
       spesifikasi,
+      jenisCor: m.jenisCor,
+      ukuran: m.ukuran,
+      merk: m.merk,
+      warna: m.warna,
+      tipe: m.tipe,
+      permukaan: m.permukaan,
+      tebal: m.tebal,
+      toleransi: m.toleransi,
+      lokasi: m.lokasi,
+      deskripsiOtomatis: m.deskripsiOtomatis,
     },
     cabang: slot.induk.cabang,
     divisi: slot.induk.divisi,
     hargaAktif: slot.hargaAktif,
+    berlakuSejak: slot.berlakuSejak.toISOString(),
+    sedangDiproses: Boolean(inFlight),
+    nomorTiketProses: inFlight?.nomorTiket ?? null,
     marginTotalPersen: slot.induk.marginTotalPersen.toNumber(),
     nomorTiketTerakhir: slot.nomorTiketTerakhir,
     draftTiketId: draft?.id ?? null,

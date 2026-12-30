@@ -26,6 +26,7 @@ import type {
 } from "@/lib/services/master-harga-service";
 import { setStatusHargaCabangAction } from "@/app/sb-specialist/actions";
 import { DetailHargaRilisContent } from "@/components/katalog/DetailHargaRilisContent";
+import { SkeletonBar } from "@/components/global/LoadingSkeletons";
 import { ModalRiwayatHarga } from "@/components/global/ModalRiwayatHarga";
 import {
   bangunKolomTampilanMatriks,
@@ -639,7 +640,30 @@ export function TabelMatriksCabang({
                 </tr>
               </thead>
               <tbody>
-                {data.rows.map((row) => {
+                {loading
+                  ? Array.from({ length: 6 }).map((_, sIdx) => (
+                      <tr key={`skeleton-${sIdx}`}>
+                        <td className="sticky left-0 z-10 bg-white border-b border-r-2 border-slate-200 px-4 py-3.5 min-w-[290px] max-w-[340px]">
+                          <div className="space-y-2">
+                            <div className="flex items-center gap-2">
+                              <SkeletonBar className="h-4 w-10 rounded" />
+                              <SkeletonBar className="h-3.5 w-16" />
+                            </div>
+                            <SkeletonBar className="h-3.5 w-4/5" />
+                            <SkeletonBar className="h-2.5 w-1/2" />
+                          </div>
+                        </td>
+                        {displayColumns.map((col) => (
+                          <td
+                            key={`${sIdx}-${col.key}`}
+                            className="border-b border-slate-200 px-3.5 py-3.5 text-right"
+                          >
+                            <SkeletonBar className="h-4 w-20 ml-auto" />
+                          </td>
+                        ))}
+                      </tr>
+                    ))
+                  : data.rows.map((row) => {
                   const hasDisparitas =
                     sorotDisparitas &&
                     row.selisihPersen !== null &&
