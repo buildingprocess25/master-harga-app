@@ -125,7 +125,7 @@ export default function BMManagerPage() {
       console.warn("API route handler fetch warning, menggunakan penyimpanan lokal:", err);
     }
 
-    const stored = getStoredPengajuan();
+    const stored = getStoredPengajuan().filter((i) => i.status !== "DRAFT");
     setItems(stored);
     setIsLoading(false);
   };
@@ -174,6 +174,10 @@ export default function BMManagerPage() {
   // Filtered Items untuk Tab "Pengajuan Spesifikasi" (Ketat hanya cabang B&M Manager)
   const filteredMaterials = useMemo(() => {
     return items.filter((item) => {
+      if (item.status === "DRAFT") {
+        return false;
+      }
+
       // Pembatasan cabang: Hanya cabang operasional B&M Manager
       if (!isBranchMatch(item, userCabang)) {
         return false;

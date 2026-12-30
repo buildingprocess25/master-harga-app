@@ -181,7 +181,7 @@ export function PengajuanHargaTable({
             title="Alihkan tampilan grup pengajuan harian"
           >
             <Layers className="w-3.5 h-3.5" />
-            <span>{isGrouped ? "Grup Paket" : "Semua Baris"}</span>
+            <span>{isGrouped ? "Grup" : "Semua"}</span>
           </button>
 
           {enableExport && (

@@ -77,6 +77,8 @@ export async function GET(request: NextRequest) {
 
     if (status && status !== "ALL") {
       where.status = status as StatusPengajuanHarga;
+    } else {
+      where.status = { not: "DRAFT" };
     }
 
     if (cakupan && cakupan !== "ALL") {
