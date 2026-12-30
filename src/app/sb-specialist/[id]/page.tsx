@@ -1455,6 +1455,7 @@ export default function SBSpecialistDetailPage() {
               deadlineVoting={item.deadlineVoting}
               kodeDivisi={item.kodeDivisi}
               namaDivisi={item.namaDivisi}
+              showUsulanBanding
             />
             {isKeputusanBandingTersedia && (
               <KeputusanBanding

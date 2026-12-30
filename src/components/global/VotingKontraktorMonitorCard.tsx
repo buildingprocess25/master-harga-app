@@ -18,6 +18,7 @@ export interface VotingKontraktorMonitorCardProps {
   deadlineVoting?: string;
   kodeDivisi?: string | null;
   namaDivisi?: string | null;
+  showUsulanBanding?: boolean;
   className?: string;
 }
 
@@ -26,6 +27,7 @@ export function VotingKontraktorMonitorCard({
   deadlineVoting,
   kodeDivisi,
   namaDivisi,
+  showUsulanBanding = false,
   className = "",
 }: VotingKontraktorMonitorCardProps) {
   const isRekanan =
@@ -156,7 +158,7 @@ export function VotingKontraktorMonitorCard({
           </div>
           <div className="bg-white border-2 border-rose-600 p-3 rounded-xl shadow-2xs">
             <span className="text-[10px] text-rose-700 font-bold uppercase tracking-wider block mb-0.5">
-              Tolak / Banding
+              {showUsulanBanding ? "Tolak / Banding" : "Tolak"}
             </span>
             <span className="text-xl font-black text-rose-600 font-mono">
               {tolakCount}
@@ -189,16 +191,22 @@ export function VotingKontraktorMonitorCard({
                 <th className="py-2.5 pl-3 w-10">No</th>
                 <th className="py-2.5">Nama Kontraktor</th>
                 <th className="py-2.5 w-36">Status Respon</th>
-                <th className="py-2.5 w-28">Tanggal Vote</th>
-                <th className="py-2.5 text-right w-36">Usulan Banding</th>
-                <th className="py-2.5 pr-3 text-center w-20">Aksi</th>
+                <th className={cn("py-2.5 w-28", !showUsulanBanding && "pr-3")}>
+                  Tanggal Vote
+                </th>
+                {showUsulanBanding && (
+                  <>
+                    <th className="py-2.5 text-right w-36">Usulan Banding</th>
+                    <th className="py-2.5 pr-3 text-center w-20">Aksi</th>
+                  </>
+                )}
               </tr>
             </thead>
             <tbody className="divide-y-2 divide-slate-100 text-slate-800">
               {votingList.length === 0 ? (
                 <tr>
                   <td
-                    colSpan={6}
+                    colSpan={showUsulanBanding ? 6 : 4}
                     className="py-6 text-center text-slate-400 font-medium"
                   >
                     Belum ada penawaran kontraktor.
@@ -226,10 +234,17 @@ export function VotingKontraktorMonitorCard({
                             <span>Setuju</span>
                           </span>
                         ) : isTolak ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-600 text-white shadow-2xs">
-                            <Scale className="w-3.5 h-3.5" />
-                            <span>Usulan Banding</span>
-                          </span>
+                          showUsulanBanding ? (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-amber-600 text-white shadow-2xs">
+                              <Scale className="w-3.5 h-3.5" />
+                              <span>Usulan Banding</span>
+                            </span>
+                          ) : (
+                            <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-rose-600 text-white shadow-2xs">
+                              <XCircle className="w-3.5 h-3.5" />
+                              <span>Tolak</span>
+                            </span>
+                          )
                         ) : isTimeout ? (
                           <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-slate-600 text-white shadow-2xs">
                             <XCircle className="w-3.5 h-3.5" />
@@ -242,25 +257,34 @@ export function VotingKontraktorMonitorCard({
                           </span>
                         )}
                       </td>
-                      <td className="py-3 text-slate-600 font-mono font-medium">
+                      <td
+                        className={cn(
+                          "py-3 text-slate-600 font-mono font-medium",
+                          !showUsulanBanding && "pr-3"
+                        )}
+                      >
                         {formatTanggal(kontraktor.tanggalVote)}
                       </td>
-                      <td className="py-3 text-right font-mono font-black tabular-nums text-slate-900">
-                        {kontraktor.hargaBanding
-                          ? formatRupiah(kontraktor.hargaBanding)
-                          : "-"}
-                      </td>
-                      <td className="py-3 pr-3 text-center">
-                        {isTolak && (
-                          <button
-                            type="button"
-                            onClick={() => handleLihatDetailBanding(kontraktor)}
-                            className="px-2.5 py-1 rounded-lg border-2 border-[#005BAC] bg-white text-[#005BAC] hover:bg-[#005BAC] hover:text-white text-[11px] font-bold cursor-pointer transition-colors"
-                          >
-                            Rincian
-                          </button>
-                        )}
-                      </td>
+                      {showUsulanBanding && (
+                        <>
+                          <td className="py-3 text-right font-mono font-black tabular-nums text-slate-900">
+                            {kontraktor.hargaBanding
+                              ? formatRupiah(kontraktor.hargaBanding)
+                              : "-"}
+                          </td>
+                          <td className="py-3 pr-3 text-center">
+                            {isTolak && (
+                              <button
+                                type="button"
+                                onClick={() => handleLihatDetailBanding(kontraktor)}
+                                className="px-2.5 py-1 rounded-lg border-2 border-[#005BAC] bg-white text-[#005BAC] hover:bg-[#005BAC] hover:text-white text-[11px] font-bold cursor-pointer transition-colors"
+                              >
+                                Rincian
+                              </button>
+                            )}
+                          </td>
+                        </>
+                      )}
                     </tr>
                   );
                 })

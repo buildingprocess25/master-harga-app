@@ -443,6 +443,7 @@ export default function RegionalManagerDetailPage() {
                 deadlineVoting={item.deadlineVoting}
                 kodeDivisi={item.kodeDivisi}
                 namaDivisi={item.namaDivisi}
+                showUsulanBanding
               />
             )}
           </div>
