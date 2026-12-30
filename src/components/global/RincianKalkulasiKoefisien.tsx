@@ -713,21 +713,21 @@ export function RincianKalkulasiKoefisien({
 
     return (
       <div className="mb-4 bg-white rounded-xl border-2 border-slate-300 overflow-hidden shadow-2xs">
-        <div className="bg-slate-100 px-4 py-3 border-b-2 border-slate-300 flex flex-wrap items-center justify-between gap-3">
+        <div className="bg-[#005BAC] px-4 py-3 border-b-2 border-[#004585] text-white flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <div
               className={`w-2.5 h-4 rounded-xs ${
-                kategori === "UPAH" ? "bg-[#005BAC]" : "bg-amber-600"
+                kategori === "UPAH" ? "bg-white" : "bg-amber-400"
               }`}
             />
-            <span className="text-xs font-black text-slate-900 tracking-wide uppercase">
+            <span className="text-xs font-black text-white tracking-wide uppercase">
               {title}
             </span>
           </div>
 
           <div className="flex items-center gap-3 flex-wrap">
             {canShowMargin && (
-              <div className="flex items-center gap-1.5 bg-white border-2 border-amber-500 px-2.5 py-1 rounded-lg">
+              <div className="flex items-center gap-1.5 bg-white border-2 border-amber-400 px-2.5 py-1 rounded-lg">
                 <span className="text-[11px] font-bold text-slate-900">
                   Margin {kategori === "UPAH" ? "Upah" : "Bongkaran"}:
                 </span>
@@ -761,7 +761,7 @@ export function RincianKalkulasiKoefisien({
                   setHargaBaru(isUpah ? "175000" : "0");
                   setKoefBaru("1.0000");
                 }}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border-2 border-[#005BAC] text-[#005BAC] hover:bg-[#005BAC] hover:text-white rounded-lg text-xs font-bold transition-all cursor-pointer shadow-2xs"
+                className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white border-2 border-white text-[#005BAC] hover:bg-slate-100 rounded-lg text-xs font-bold transition-all cursor-pointer shadow-2xs"
               >
                 <Plus className="w-3.5 h-3.5" />
                 <span>
@@ -806,10 +806,10 @@ export function RincianKalkulasiKoefisien({
   // Render Grup Material Terpadu (Tampilan Bahan & Peralatan dipisah, sistem tetap 1 gabungan Material)
   const renderMaterialUnifiedGroup = () => (
     <div className="mb-4 bg-white rounded-xl border-2 border-slate-300 overflow-hidden shadow-2xs">
-      <div className="bg-slate-100 px-4 py-3 border-b-2 border-slate-300 flex flex-wrap items-center justify-between gap-3">
+      <div className="bg-[#005BAC] px-4 py-3 border-b-2 border-[#004585] text-white flex flex-wrap items-center justify-between gap-3">
         <div className="flex items-center gap-2.5">
-          <div className="w-2.5 h-4 rounded-xs bg-emerald-600" />
-          <span className="text-xs font-black text-slate-900 tracking-wide uppercase">
+          <div className="w-2.5 h-4 rounded-xs bg-emerald-400" />
+          <span className="text-xs font-black text-white tracking-wide uppercase">
             {isBmMaterialOnly
               ? "Komponen Material (Bahan & Peralatan)"
               : "B. Material"}
@@ -817,7 +817,7 @@ export function RincianKalkulasiKoefisien({
         </div>
 
         {!isBmMaterialOnly && canShowMargin && (
-          <div className="flex items-center gap-1.5 bg-white border-2 border-amber-500 px-2.5 py-1 rounded-lg">
+          <div className="flex items-center gap-1.5 bg-white border-2 border-amber-400 px-2.5 py-1 rounded-lg">
             <span className="text-[11px] font-bold text-slate-900">
               Margin Material:
             </span>

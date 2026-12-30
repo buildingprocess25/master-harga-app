@@ -15,6 +15,7 @@ import {
   Plus,
   Trash2,
   FileCheck,
+  Store,
 } from "lucide-react";
 import Swal from "sweetalert2";
 import { AppLayoutShell } from "@/components/global/AppLayoutShell";
@@ -355,22 +356,77 @@ export default function RegionalManagerDetailPage() {
               </div>
             )}
 
-            {/* Hasil Survei Toko Fisik BC */}
-            {item.surveiTokoList && item.surveiTokoList.length > 0 && (
-              <RincianSurvei3TokoCard
-                surveiList={item.surveiTokoList}
-                materialName={item.namaItem || item.item}
-                readonly={true}
-              />
-            )}
-
-            {/* Ringkasan Biaya Material */}
-            {item.surveiTokoList && item.surveiTokoList.length > 0 && (
-              <RingkasanBiayaMaterial
-                surveiList={item.surveiTokoList}
-                namaMaterial={item.namaItem || item.item}
-              />
-            )}
+            {/* Hasil Survei Toko Fisik BC per Komponen */}
+            {(() => {
+              const komponenDenganSurvei = (item.koefisienItems || []).filter(
+                (k) => (k.surveiTokoList || []).length > 0
+              );
+              if (komponenDenganSurvei.length > 0) {
+                return (
+                  <div className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-2xs space-y-4">
+                    <h3 className="text-xs font-black text-slate-800 uppercase tracking-wide flex items-center gap-2 pb-3 border-b-2 border-slate-200">
+                      <Store className="w-4 h-4 text-slate-600" />
+                      <span>Hasil Survei Harga Bahan &amp; Peralatan (3 Toko)</span>
+                    </h3>
+                    <div className="space-y-4">
+                      {komponenDenganSurvei.map((k, idx) => (
+                        <div
+                          key={k.id || `${k.namaKomponen}-${idx}`}
+                          className="rounded-xl border-2 border-slate-300 bg-white overflow-hidden shadow-2xs"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#005BAC] px-4 py-3 text-white">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-black uppercase shrink-0 ${
+                                  k.kategori === "ALAT" ? "bg-indigo-900 text-white" : "bg-white text-[#005BAC]"
+                                }`}
+                              >
+                                {k.kategori}
+                              </span>
+                              <span className="text-xs font-black text-white truncate">
+                                {k.namaKomponen}
+                              </span>
+                            </div>
+                            <span className="text-[11px] font-semibold text-blue-100 whitespace-nowrap">
+                              Koefisien: <strong className="font-mono text-white">{k.koefisien}</strong> · Satuan:{" "}
+                              <strong className="font-mono text-white">{k.satuan}</strong>
+                            </span>
+                          </div>
+                          <div className="p-4 bg-slate-50 space-y-3">
+                            <RingkasanBiayaMaterial
+                              surveiList={k.surveiTokoList || []}
+                              namaMaterial={k.namaKomponen}
+                            />
+                            <RincianSurvei3TokoCard
+                              surveiList={k.surveiTokoList || []}
+                              materialName={k.namaKomponen}
+                              satuan={k.satuan}
+                              readonly={true}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+              if (item.surveiTokoList && item.surveiTokoList.length > 0) {
+                return (
+                  <>
+                    <RincianSurvei3TokoCard
+                      surveiList={item.surveiTokoList}
+                      materialName={item.namaItem || item.item}
+                      readonly={true}
+                    />
+                    <RingkasanBiayaMaterial
+                      surveiList={item.surveiTokoList}
+                      namaMaterial={item.namaItem || item.item}
+                    />
+                  </>
+                );
+              }
+              return null;
+            })()}
 
             {/* Tabel AHSP (Read-Only, Margin Tersembunyi) */}
             <RincianKalkulasiKoefisien

@@ -521,6 +521,20 @@ function mapSurveiDbKeInput(
   }));
 }
 
+function buatSurveiReferensiEksisting(hargaAcuan: number): StoreSurveiWilayahInput[] {
+  if (!Number.isFinite(hargaAcuan) || hargaAcuan <= 0) return [];
+  const hargaBulat = Math.round(hargaAcuan);
+  return [1, 2, 3].map((urutan) => ({
+    urutanToko: urutan,
+    namaToko: `Survei Nasional - Referensi ${urutan}`,
+    alamatToko: "",
+    volumeAcuan: 1,
+    hargaSatuan: hargaBulat,
+    catatanSurvei: "Referensi harga survei cabang eksisting",
+    lampiranList: [],
+  }));
+}
+
 async function resolveSlotTarget(
   tx: Tx | typeof prisma,
   params: {
@@ -679,18 +693,44 @@ export async function getTemplateSurveiTahunan(params: {
       surveiTokoAwal: mapSurveiDbKeInput(r.surveiTokoList),
     }));
   } else if (slot.baseRincian.length > 0) {
-    sourceRows = slot.baseRincian.map((r) => ({
-      id: r.id,
-      masterKoefisienId: r.masterKoefisienId,
-      namaKomponen: r.namaKomponen,
-      kategoriKomponen: r.kategoriKomponen,
-      satuan: r.satuan,
-      nilaiKoefisien: r.nilaiKoefisien.toNumber(),
-      hargaAcuanSatuan: r.hargaAcuanSatuan.toNumber(),
-      marginPersen: r.marginPersen.toNumber(),
-      subtotal: r.subtotal.toNumber(),
-      surveiTokoAwal: [],
-    }));
+    const koefIds = Array.from(new Set(slot.baseRincian.map((r) => r.masterKoefisienId)));
+    const hargaKoefRows = await prisma.masterHargaKoefisienCabang.findMany({
+      where: {
+        cabangId: params.cabangId,
+        masterKoefisienId: { in: koefIds },
+      },
+      select: {
+        masterKoefisienId: true,
+        hargaAcuan: true,
+      },
+    });
+    const hargaKoefMap = new Map(
+      hargaKoefRows.map((h) => [h.masterKoefisienId, h.hargaAcuan.toNumber()])
+    );
+
+    sourceRows = slot.baseRincian.map((r) => {
+      const hargaAcuanCabang =
+        hargaKoefMap.get(r.masterKoefisienId) ?? r.hargaAcuanSatuan.toNumber();
+      const surveiTokoAwal =
+        r.surveiTokoList.length > 0
+          ? mapSurveiDbKeInput(r.surveiTokoList)
+          : isKomponenHargaEditableWilayah(r.kategoriKomponen as KategoriKoefisien) &&
+              hargaAcuanCabang > 0
+            ? buatSurveiReferensiEksisting(hargaAcuanCabang)
+            : [];
+      return {
+        id: r.id,
+        masterKoefisienId: r.masterKoefisienId,
+        namaKomponen: r.namaKomponen,
+        kategoriKomponen: r.kategoriKomponen,
+        satuan: r.satuan,
+        nilaiKoefisien: r.nilaiKoefisien.toNumber(),
+        hargaAcuanSatuan: hargaAcuanCabang,
+        marginPersen: r.marginPersen.toNumber(),
+        subtotal: r.subtotal.toNumber(),
+        surveiTokoAwal,
+      };
+    });
   } else {
     sourceRows = await fallbackAhspRows(prisma, slot.induk.divisiId);
   }

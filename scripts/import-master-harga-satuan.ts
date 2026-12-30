@@ -10,7 +10,8 @@
  *   - RincianAhspPengajuan (per cabang memakai MasterHargaKoefisienCabang,
  *     fallback harga kolom Excel jika kosong di DB)
  *   - MasterHargaCabang (aktif di 46 cabang nasional, kecualikan UJI-*,
- *     berlakuSejak = 2025-11-01 agar langsung muncul di Survei Tahunan)
+ *     berlakuSejak = 2025-11-01 agar langsung muncul di Survei Tahunan
+ *     dengan harga survei cabang eksisting siap diajukan ke approval)
  *
  * Contoh Penggunaan:
  *   pnpm exec tsx scripts/import-master-harga-satuan.ts --reset --dry-run
@@ -129,6 +130,10 @@ function parseArgs(argv: string[]): CliArgs {
 
 function cleanSpace(val: string): string {
   return val.replace(/\s+/g, " ").trim();
+}
+
+function bersihkanNamaItem(raw: string): string {
+  return cleanSpace(raw.replace(/\s*\([^)]*lampirkan[^)]*\)/gi, ""));
 }
 
 function normKey(val: string): string {
@@ -312,7 +317,7 @@ function parseReadyItemBlocks(rows: Array<{ rowNum: number; cells: Record<string
         rowNum,
         kodeItem: cleanSpace(b).toUpperCase(),
         jenisPekerjaan: currentJenis || "PEKERJAAN SIPIL",
-        namaItem: cleanSpace(c),
+        namaItem: bersihkanNamaItem(c),
         satuan: cleanSpace(d).toUpperCase(),
         divs: { "DIV-BLD": false, "DIV-MNT": false, "DIV-ENG": false },
         comps: [],
@@ -615,7 +620,7 @@ async function main() {
       masterItemId: string;
       pembuatUserId: string;
       cakupanHarga: "INDUK_CABANG";
-      status: "RELEASED";
+      status: "RELEASED" | "DRAFT";
       isTermasukBongkaran: boolean;
       rataRataSurveiMaterial: number;
       marginAwalPersen: number;
@@ -624,6 +629,8 @@ async function main() {
       catatanReview: string;
       tanggalPengajuan: Date;
     }> = [];
+
+    const draftPengajuanRows: typeof pengajuanRows = [];
 
     const rincianRows: Array<{
       id: string;
@@ -637,6 +644,22 @@ async function main() {
       marginPersen: number;
       subtotal: number;
     }> = [];
+
+    const draftRincianRows: typeof rincianRows = [];
+
+    const draftSurveiRows: Array<{
+      id: string;
+      rincianAhspId: string;
+      urutanToko: number;
+      namaToko: string;
+      alamatToko: string;
+      volumeAcuan: number;
+      hargaSatuanSurvei: number;
+      tanggalSurvei: Date;
+      catatanSurvei: string;
+    }> = [];
+
+    const now = new Date();
 
     const hargaCabangRows: Array<{
       id: string;
@@ -664,8 +687,10 @@ async function main() {
             .toLowerCase()
             .replace(/[^a-z0-9-]/g, "");
           const pengId = `ph-base-${slug}`;
+          const draftPengId = `ph-draft-${slug}`;
           const mhcId = `mhc-base-${slug}`;
           const nomorTiket = `BASE-${it.kodeItem}-${shortDiv}-${cab.kodeCabang}`;
+          const draftNomorTiket = `DRF-THN-${it.kodeItem}-${shortDiv}-${cab.kodeCabang}`;
 
           let subUpah = 0;
           let subMat = 0;
@@ -678,6 +703,7 @@ async function main() {
             if (hargaSatuan === undefined || hargaSatuan <= 0) {
               hargaSatuan = comp.hargaExcel ?? (dbKoef.hargaAcuanDefault ?? 0);
             }
+            const hargaBulat = Math.round(hargaSatuan);
             const subtotal = Math.round(comp.koefisienFinal * hargaSatuan * 100) / 100;
             const margin = MARGIN_BY_KATEGORI[comp.kategori];
 
@@ -693,10 +719,40 @@ async function main() {
               kategoriKomponen: comp.kategori,
               satuan: dbKoef.satuan,
               nilaiKoefisien: comp.koefisienFinal,
-              hargaAcuanSatuan: Math.round(hargaSatuan),
+              hargaAcuanSatuan: hargaBulat,
               marginPersen: margin,
               subtotal,
             });
+
+            const draftRincianId = `ra-draft-${slug}-${idx + 1}`;
+            draftRincianRows.push({
+              id: draftRincianId,
+              pengajuanHargaId: draftPengId,
+              masterKoefisienId: dbKoef.id,
+              namaKomponen: dbKoef.namaKomponen,
+              kategoriKomponen: comp.kategori,
+              satuan: dbKoef.satuan,
+              nilaiKoefisien: comp.koefisienFinal,
+              hargaAcuanSatuan: hargaBulat,
+              marginPersen: margin,
+              subtotal,
+            });
+
+            if (comp.kategori === "MATERIAL" || comp.kategori === "ALAT") {
+              for (const urutan of [1, 2, 3]) {
+                draftSurveiRows.push({
+                  id: `st-draft-${slug}-${idx + 1}-${urutan}`,
+                  rincianAhspId: draftRincianId,
+                  urutanToko: urutan,
+                  namaToko: `Survei Nasional - Referensi ${urutan}`,
+                  alamatToko: "",
+                  volumeAcuan: 1,
+                  hargaSatuanSurvei: hargaBulat,
+                  tanggalSurvei: now,
+                  catatanSurvei: "Referensi harga survei cabang eksisting",
+                });
+              }
+            }
           }
 
           const rawSubtotal = subUpah + subMat + subAlat;
@@ -725,6 +781,24 @@ async function main() {
             tanggalPengajuan: BERLAKU_SEJAK,
           });
 
+          draftPengajuanRows.push({
+            id: draftPengId,
+            nomorTiket: draftNomorTiket,
+            divisiId: div.id,
+            cabangId: cab.id,
+            masterItemId,
+            pembuatUserId: fallbackUser.id,
+            cakupanHarga: "INDUK_CABANG",
+            status: "DRAFT",
+            isTermasukBongkaran: false,
+            rataRataSurveiMaterial: Math.round(rawSubtotal),
+            marginAwalPersen: marginTotalPersen,
+            marginSNBPersen: marginTotalPersen,
+            hargaDitetapkanSNB: hargaFinalInduk,
+            catatanReview: "Draft survei tahunan siap ajukan (referensi harga survei nasional eksisting).",
+            tanggalPengajuan: now,
+          });
+
           hargaCabangRows.push({
             id: mhcId,
             masterItemId,
@@ -740,24 +814,44 @@ async function main() {
       }
     }
 
-    // 4. Bulk insert PengajuanHarga, RincianAhspPengajuan, MasterHargaCabang
-    console.log(`[3/5] Menyimpan ${pengajuanRows.length} baseline pengajuan_harga...`);
+    // 4. Bulk insert PengajuanHarga (RELEASED + DRAFT), RincianAhspPengajuan, SurveiTokoItem, MasterHargaCabang
+    console.log(`[3/6] Menyimpan ${pengajuanRows.length} baseline RELEASED + ${draftPengajuanRows.length} DRAFT pengajuan_harga...`);
     for (let i = 0; i < pengajuanRows.length; i += 300) {
       await prisma.pengajuanHarga.createMany({
         data: pengajuanRows.slice(i, i + 300),
         skipDuplicates: true,
       });
     }
+    for (let i = 0; i < draftPengajuanRows.length; i += 300) {
+      await prisma.pengajuanHarga.createMany({
+        data: draftPengajuanRows.slice(i, i + 300),
+        skipDuplicates: true,
+      });
+    }
 
-    console.log(`[4/5] Menyimpan ${rincianRows.length} baris rincian_ahsp_pengajuan...`);
+    console.log(`[4/6] Menyimpan ${rincianRows.length} baseline + ${draftRincianRows.length} draft rincian_ahsp_pengajuan...`);
     for (let i = 0; i < rincianRows.length; i += 1000) {
       await prisma.rincianAhspPengajuan.createMany({
         data: rincianRows.slice(i, i + 1000),
         skipDuplicates: true,
       });
     }
+    for (let i = 0; i < draftRincianRows.length; i += 1000) {
+      await prisma.rincianAhspPengajuan.createMany({
+        data: draftRincianRows.slice(i, i + 1000),
+        skipDuplicates: true,
+      });
+    }
 
-    console.log(`[5/5] Menyimpan ${hargaCabangRows.length} baris master_harga_cabang...`);
+    console.log(`[5/6] Menyimpan ${draftSurveiRows.length} baris survei_toko_item (referensi 3 toko)...`);
+    for (let i = 0; i < draftSurveiRows.length; i += 1000) {
+      await prisma.surveiTokoItem.createMany({
+        data: draftSurveiRows.slice(i, i + 1000),
+        skipDuplicates: true,
+      });
+    }
+
+    console.log(`[6/6] Menyimpan ${hargaCabangRows.length} baris master_harga_cabang...`);
     for (let i = 0; i < hargaCabangRows.length; i += 500) {
       await prisma.masterHargaCabang.createMany({
         data: hargaCabangRows.slice(i, i + 500),
@@ -765,20 +859,24 @@ async function main() {
       });
     }
 
-    const [cItem, cPeng, cRinc, cMhc, cKoef] = await Promise.all([
+    const [cItem, cPengReleased, cPengDraft, cRinc, cSurvei, cMhc, cKoef] = await Promise.all([
       prisma.masterItem.count(),
-      prisma.pengajuanHarga.count(),
+      prisma.pengajuanHarga.count({ where: { status: "RELEASED" } }),
+      prisma.pengajuanHarga.count({ where: { status: "DRAFT" } }),
       prisma.rincianAhspPengajuan.count(),
+      prisma.surveiTokoItem.count(),
       prisma.masterHargaCabang.count(),
       prisma.masterKoefisien.count(),
     ]);
 
     console.log("\n=== RINGKASAN DATABASE SETELAH IMPORT ===");
-    console.log(`MasterItem            : ${cItem}`);
-    console.log(`MasterHargaCabang     : ${cMhc}`);
-    console.log(`PengajuanHarga        : ${cPeng} (RELEASED)`);
-    console.log(`RincianAhspPengajuan  : ${cRinc}`);
-    console.log(`MasterKoefisien (aman): ${cKoef}`);
+    console.log(`MasterItem                : ${cItem}`);
+    console.log(`MasterHargaCabang         : ${cMhc}`);
+    console.log(`PengajuanHarga (RELEASED) : ${cPengReleased}`);
+    console.log(`PengajuanHarga (DRAFT)    : ${cPengDraft} (Siap Ajukan)`);
+    console.log(`RincianAhspPengajuan      : ${cRinc}`);
+    console.log(`SurveiTokoItem            : ${cSurvei}`);
+    console.log(`MasterKoefisien (aman)    : ${cKoef}`);
   } finally {
     await prisma.$disconnect();
   }
