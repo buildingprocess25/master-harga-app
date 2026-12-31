@@ -141,6 +141,12 @@ export function AppHeader({
                   type="button"
                   onClick={onToggleSidebarCollapse}
                   className="hidden md:flex p-2 rounded-xl border-2 border-slate-300 bg-white text-slate-700 hover:bg-slate-100 hover:text-[#005BAC] hover:border-[#005BAC] cursor-pointer transition-colors"
+                  aria-label={
+                    isSidebarCollapsed
+                      ? "Perluas Menu Sidebar"
+                      : "Ciutkan Menu Sidebar"
+                  }
+                  aria-expanded={!isSidebarCollapsed}
                   title={
                     isSidebarCollapsed
                       ? "Perluas Menu Sidebar"
@@ -152,24 +158,29 @@ export function AppHeader({
               )}
 
               {/* Logo Brand Mini jika Sidebar Ciut */}
-              {isSidebarCollapsed && (
-                <Link
-                  href="/"
-                  className="hidden md:flex items-center gap-2 pr-2 border-r-2 border-slate-200 shrink-0"
-                >
-                  <Image
-                    src="/alfamart-logo.png"
-                    alt="Alfamart"
-                    width={85}
-                    height={26}
-                    className="h-6 w-auto object-contain"
-                    priority
-                  />
-                  <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#005BAC] text-white">
-                    PRICING
-                  </span>
-                </Link>
-              )}
+              <Link
+                href="/"
+                tabIndex={isSidebarCollapsed ? 0 : -1}
+                aria-hidden={!isSidebarCollapsed}
+                className={cn(
+                  "hidden md:flex items-center gap-2 shrink-0 overflow-hidden whitespace-nowrap transition-[max-width,opacity,padding,margin,border-color] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)]",
+                  isSidebarCollapsed
+                    ? "max-w-[180px] opacity-100 pr-2 border-r-2 border-slate-200"
+                    : "max-w-0 opacity-0 pr-0 border-r-0 border-transparent pointer-events-none -mr-3"
+                )}
+              >
+                <Image
+                  src="/alfamart-logo.png"
+                  alt="Alfamart"
+                  width={85}
+                  height={26}
+                  className="h-6 w-auto object-contain shrink-0"
+                  priority
+                />
+                <span className="text-[10px] font-black uppercase tracking-wider px-1.5 py-0.5 rounded bg-[#005BAC] text-white shrink-0">
+                  PRICING
+                </span>
+              </Link>
 
               {/* Navigasi Breadcrumbs */}
               <nav

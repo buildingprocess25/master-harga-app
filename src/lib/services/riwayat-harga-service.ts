@@ -1,6 +1,7 @@
 import prisma from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
 import { DomainError, type Tx } from "@/lib/services/transisi-tiket";
+import { buildPaginationMeta } from "@/lib/pagination";
 import {
   hitungDeltaPerubahanHarga,
   ringkasRiwayatHarga,
@@ -246,14 +247,22 @@ export interface DetailRiwayatHargaResult {
   hargaSaatIni: number | null;
   ringkasan: RingkasanRiwayatHarga;
   items: EntriRiwayatHargaItem[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
 }
 
 export async function getDetailRiwayatHarga(params: {
   entitas: EntitasRiwayatHargaKey;
   targetId: string;
   allowedCabangIds?: string[];
+  page?: number;
+  limit?: number;
 }): Promise<DetailRiwayatHargaResult> {
-  const { entitas, targetId, allowedCabangIds } = params;
+  const { entitas, targetId, allowedCabangIds, page = 1, limit = 20 } = params;
 
   let judul = "";
   let subjudul = "";
@@ -366,9 +375,36 @@ export async function getDetailRiwayatHarga(params: {
     where = { entitas: "HARGA_WILAYAH", masterHargaWilayahId: hw.id };
   }
 
+  const [total, latestRow, oldestRow] = await Promise.all([
+    prisma.riwayatPerubahanHarga.count({ where }),
+    prisma.riwayatPerubahanHarga.findFirst({
+      where,
+      orderBy: { createdAt: "desc" },
+      select: {
+        hargaSebelum: true,
+        hargaSesudah: true,
+        selisihNominal: true,
+        selisihPersen: true,
+        createdAt: true,
+      },
+    }),
+    prisma.riwayatPerubahanHarga.findFirst({
+      where,
+      orderBy: { createdAt: "asc" },
+      select: {
+        hargaSebelum: true,
+        hargaSesudah: true,
+      },
+    }),
+  ]);
+
+  const meta = buildPaginationMeta(page, Math.min(100, Math.max(1, limit)), total);
+
   const rows = await prisma.riwayatPerubahanHarga.findMany({
     where,
     orderBy: { createdAt: "desc" },
+    skip: meta.skip,
+    take: meta.limit,
     include: {
       pengajuanHarga: { select: { nomorTiket: true } },
       diubahOleh: { select: { fullName: true } },
@@ -396,7 +432,33 @@ export async function getDetailRiwayatHarga(params: {
     };
   });
 
-  const ringkasan = ringkasRiwayatHarga(items);
+  const ringkasan: RingkasanRiwayatHarga = latestRow
+    ? {
+        totalPerubahan: total,
+        hargaAwal:
+          oldestRow?.hargaSebelum?.toNumber() ??
+          oldestRow?.hargaSesudah.toNumber() ??
+          null,
+        hargaSebelumnya: latestRow.hargaSebelum?.toNumber() ?? null,
+        hargaSaatIni: latestRow.hargaSesudah.toNumber(),
+        selisihNominalTerakhir: latestRow.selisihNominal.toNumber(),
+        selisihPersenTerakhir: latestRow.selisihPersen.toNumber(),
+        arahTrend: tentukanArahTrend(
+          latestRow.hargaSebelum?.toNumber() ?? null,
+          latestRow.selisihNominal.toNumber()
+        ),
+        terakhirDiubah: latestRow.createdAt.toISOString(),
+      }
+    : {
+        totalPerubahan: 0,
+        hargaAwal: null,
+        hargaSebelumnya: null,
+        hargaSaatIni: null,
+        selisihNominalTerakhir: 0,
+        selisihPersenTerakhir: 0,
+        arahTrend: "TETAP",
+        terakhirDiubah: null,
+      };
 
   return {
     entitas,
@@ -407,5 +469,11 @@ export async function getDetailRiwayatHarga(params: {
     hargaSaatIni,
     ringkasan,
     items,
+    pagination: {
+      page: meta.page,
+      limit: meta.limit,
+      total: meta.total,
+      totalPages: meta.totalPages,
+    },
   };
 }

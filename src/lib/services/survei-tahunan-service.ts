@@ -1,4 +1,6 @@
 import prisma from "@/lib/prisma";
+import { Prisma } from "@/generated/prisma/client";
+import { buildPaginationMeta } from "@/lib/pagination";
 import { UKURAN_HALAMAN_KATALOG, type FilterKatalog } from "@/lib/services/master-harga-service";
 import { DomainError, TX_OPTIONS, type Tx } from "@/lib/services/transisi-tiket";
 import { buatNomorTiketUnik } from "@/lib/services/wilayah-pengajuan-service";
@@ -182,15 +184,55 @@ export async function getDaftarSurveiUlangCabang(
   cabangId: string,
   filter: FilterKatalog = {},
   page = 1,
-  sekarang: Date = new Date()
+  sekarang: Date = new Date(),
+  pageSize: number = UKURAN_HALAMAN_KATALOG
 ): Promise<HasilDaftarSurveiUlang> {
   const infoPeriode = getInfoPeriodeSurveiNovember(sekarang);
 
+  const safePageSize = Math.min(100, Math.max(1, Math.floor(pageSize) || UKURAN_HALAMAN_KATALOG));
+  const masterItemWhere: Prisma.MasterItemWhereInput = {};
+  if (filter.kategori && filter.kategori !== "all") {
+    masterItemWhere.kategori = filter.kategori;
+  }
+  if (filter.kelompok === "SIP" || filter.kelompok === "ME") {
+    masterItemWhere.kodeItem = { startsWith: `${filter.kelompok}-`, mode: "insensitive" };
+  }
+  if (filter.q && filter.q.trim()) {
+    const q = filter.q.trim();
+    masterItemWhere.OR = [
+      { namaItem: { contains: q, mode: "insensitive" } },
+      { kodeItem: { contains: q, mode: "insensitive" } },
+      { kodeMaster: { contains: q, mode: "insensitive" } },
+      { merk: { contains: q, mode: "insensitive" } },
+    ];
+  }
+
+  const cabangWhere: Prisma.MasterHargaCabangWhereInput = {
+    cabangId,
+    statusHarga: "AKTIF",
+    ...(filter.divisiId ? { divisiId: filter.divisiId } : {}),
+    ...(Object.keys(masterItemWhere).length > 0 ? { masterItem: masterItemWhere } : {}),
+  };
+
   const [cabangRows, activeTickets] = await Promise.all([
     prisma.masterHargaCabang.findMany({
-      where: { cabangId, statusHarga: "AKTIF" },
+      where: cabangWhere,
       include: {
-        masterItem: true,
+        masterItem: {
+          select: {
+            id: true,
+            kodeItem: true,
+            kodeMaster: true,
+            namaItem: true,
+            kategori: true,
+            satuan: true,
+            jenisCor: true,
+            merk: true,
+            ukuran: true,
+            tipe: true,
+            warna: true,
+          },
+        },
         divisi: { select: { id: true, kodeDivisi: true, namaDivisi: true } },
         pengajuanTerakhir: {
           select: {
@@ -426,24 +468,20 @@ export async function getDaftarSurveiUlangCabang(
           : 1;
     });
 
-  const halamanRaw = Math.max(1, Math.floor(page) || 1);
-  const totalItems = filtered.length;
-  const jumlahHalaman = Math.max(1, Math.ceil(totalItems / UKURAN_HALAMAN_KATALOG));
-  const halaman = Math.min(halamanRaw, jumlahHalaman);
-  const start = (halaman - 1) * UKURAN_HALAMAN_KATALOG;
+  const meta = buildPaginationMeta(page, safePageSize, filtered.length);
 
   return {
-    rows: filtered.slice(start, start + UKURAN_HALAMAN_KATALOG),
+    rows: filtered.slice(meta.skip, meta.skip + meta.limit),
     isPeriodeNovember: true,
     tahunPeriode: infoPeriode.tahun,
     labelPeriodeBerikutnya: infoPeriode.labelPeriodeBerikutnya,
-    totalItems,
+    totalItems: meta.total,
     totalPerluSurveiTanpaProses,
     totalWajibSurvei: semuaSlot.length,
     totalSedangDiproses,
     totalDraftSiapAjukan,
-    halaman,
-    jumlahHalaman,
+    halaman: meta.page,
+    jumlahHalaman: meta.totalPages,
   };
 }
 

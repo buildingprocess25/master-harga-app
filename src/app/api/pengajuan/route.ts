@@ -2,6 +2,8 @@ import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth/session";
 import { buatDeskripsiOtomatis } from "@/lib/services/master-item-service";
+import { buildPaginationMeta, parsePaginationParams } from "@/lib/pagination";
+import { CACHE_TAGS, cachedQuery, invalidateCacheTags } from "@/lib/cache";
 import { buatKodePaket, parseNilaiDanSatuan } from "@/lib/utils";
 import { CakupanHarga, StatusPengajuanHarga, PengajuanHargaItem } from "@/types";
 
@@ -55,13 +57,7 @@ export async function GET(request: NextRequest) {
       searchParams.get("includeFilters") === "1" ||
       searchParams.get("includeFilters") === "true";
 
-    const parsedPage = Number.parseInt(searchParams.get("page") || "1", 10);
-    const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
-    const parsedLimit = Number.parseInt(searchParams.get("limit") || "25", 10);
-    const limit =
-      Number.isFinite(parsedLimit) && parsedLimit > 0
-        ? Math.min(100, parsedLimit)
-        : 25;
+    const { page, limit } = parsePaginationParams(searchParams);
 
     const validStatuses = new Set<string>([
       "DRAFT",
@@ -167,7 +163,7 @@ export async function GET(request: NextRequest) {
       ];
     }
 
-    const [total, statusGroups, filterRows] = await Promise.all([
+    const [total, statusGroups, filterOptions] = await Promise.all([
       prisma.pengajuanHarga.count({ where }),
       prisma.pengajuanHarga.groupBy({
         by: ["status"],
@@ -175,24 +171,52 @@ export async function GET(request: NextRequest) {
         _count: { _all: true },
       }),
       includeFilters
-        ? Promise.all([
-            prisma.cabang.findMany({
-              where: { isActive: true },
-              select: { namaCabang: true },
-              orderBy: { namaCabang: "asc" },
-            }),
-            prisma.masterItem.findMany({
-              distinct: ["kategori"],
-              select: { kategori: true },
-              orderBy: { kategori: "asc" },
-            }),
-            prisma.masterItem.findMany({
-              distinct: ["merk"],
-              select: { merk: true },
-              orderBy: { merk: "asc" },
-            }),
-          ])
-        : Promise.resolve(null),
+        ? cachedQuery({
+            key: "pengajuan:filter-options",
+            ttlMs: 5 * 60_000,
+            tags: [CACHE_TAGS.REF_CABANG, CACHE_TAGS.REF_FILTER_OPTIONS],
+            loader: async () => {
+              const [cabangRows, kategoriRows, merkRows] = await Promise.all([
+                prisma.cabang.findMany({
+                  where: { isActive: true },
+                  select: { namaCabang: true },
+                  orderBy: { namaCabang: "asc" },
+                }),
+                prisma.masterItem.findMany({
+                  distinct: ["kategori"],
+                  select: { kategori: true },
+                  orderBy: { kategori: "asc" },
+                }),
+                prisma.masterItem.findMany({
+                  distinct: ["merk"],
+                  select: { merk: true },
+                  orderBy: { merk: "asc" },
+                }),
+              ]);
+              return {
+                cabang: Array.from(
+                  new Set(
+                    cabangRows
+                      .map((c) => c.namaCabang.replace(/^(cabang\s*)+/i, "").trim())
+                      .filter(Boolean)
+                  )
+                ),
+                kategori: Array.from(
+                  new Set(
+                    kategoriRows
+                      .map((m) => (m.kategori || "").trim())
+                      .filter(Boolean)
+                  )
+                ),
+                merk: Array.from(
+                  new Set(
+                    merkRows.map((m) => (m.merk || "").trim()).filter(Boolean)
+                  )
+                ),
+              };
+            },
+          })
+        : Promise.resolve(undefined),
     ]);
 
     const statusCounts: Record<string, number> = {};
@@ -200,42 +224,35 @@ export async function GET(request: NextRequest) {
       statusCounts[g.status] = g._count._all;
     }
 
-    const filterOptions = filterRows
-      ? {
-          cabang: Array.from(
-            new Set(
-              filterRows[0]
-                .map((c) => c.namaCabang.replace(/^(cabang\s*)+/i, "").trim())
-                .filter(Boolean)
-            )
-          ),
-          kategori: Array.from(
-            new Set(filterRows[1].map((m) => (m.kategori || "").trim()).filter(Boolean))
-          ),
-          merk: Array.from(
-            new Set(filterRows[2].map((m) => (m.merk || "").trim()).filter(Boolean))
-          ),
-        }
-      : undefined;
-
-    const totalPages = Math.max(1, Math.ceil(total / limit));
-    const safePage = Math.min(page, totalPages);
+    const paginationMeta = buildPaginationMeta(page, limit, total);
+    const { page: safePage, totalPages, skip } = paginationMeta;
 
     const items = await prisma.pengajuanHarga.findMany({
       where,
       orderBy: { tanggalPengajuan: "desc" },
-      skip: (safePage - 1) * limit,
+      skip,
       take: limit,
       include: {
         divisi: { select: { id: true, kodeDivisi: true, namaDivisi: true } },
         cabang: { select: { id: true, kodeCabang: true, namaCabang: true } },
         wilayahCabang: { select: { id: true, kodeWilayah: true, namaWilayah: true } },
-        masterItem: true,
-        pembuatUser: { select: { id: true, fullName: true, role: true } },
-        _count: {
+        masterItem: {
           select: {
-            rincianAHSP: true,
-            votingKontraktorList: true,
+            kodeItem: true,
+            kodeMaster: true,
+            namaItem: true,
+            kategori: true,
+            jenisCor: true,
+            merk: true,
+            tipe: true,
+            ukuran: true,
+            warna: true,
+            lokasi: true,
+            deskripsiOtomatis: true,
+            satuan: true,
+            tebal: true,
+            permukaan: true,
+            toleransi: true,
           },
         },
       },
@@ -959,6 +976,9 @@ export async function POST(request: NextRequest) {
     }, { maxWait: 10000, timeout: 30000 });
 
     const { created, skipped } = txResult;
+    if (created.length > 0) {
+      invalidateCacheTags(CACHE_TAGS.REF_FILTER_OPTIONS);
+    }
     const summaryMessage =
       created.length > 0 && skipped.length > 0
         ? `${created.length} tiket pengajuan berhasil dibuat, ${skipped.length} item/divisi dilewati karena sudah terdaftar.`

@@ -10,6 +10,8 @@ import {
   VotingKontraktorItem,
 } from "@/types";
 import { jenisMitraUntukDivisi, labelMitraUntukDivisi } from "@/lib/utils";
+import { paginateArray, type PaginationMeta } from "@/lib/pagination";
+import { CACHE_TAGS, invalidateCacheTags } from "@/lib/cache";
 
 /** SLA respon voting rekanan: 3 x 24 jam sejak putaran dibuka. */
 export const SLA_VOTING_JAM = 72;
@@ -401,6 +403,7 @@ async function rilisHargaResmi(tx: Tx, tiketId: string, actorUserId?: string | n
   });
 
   await syncHargaKoefisienCabangDariTiketRilis(tx, tiketSyncCtx, sekarang, actorUserId);
+  invalidateCacheTags(CACHE_TAGS.REF_KATALOG_OPTIONS);
 }
 
 function hitungSelisih(hargaWilayah: Prisma.Decimal, hargaInduk: Prisma.Decimal) {
@@ -872,13 +875,36 @@ export async function getPenawaranKontraktor(kontraktorId: string) {
   const rows = await prisma.votingKontraktor.findMany({
     where: { kontraktorCabang: { kontraktorId } },
     orderBy: [{ putaranVote: "desc" }, { createdAt: "desc" }],
-    include: {
-      kontraktorCabang: { include: { cabang: true } },
+    select: {
+      id: true,
+      pengajuanHargaId: true,
+      putaranVote: true,
+      statusVote: true,
+      hasRejectedOnce: true,
+      usulanHarga: true,
+      tanggalRespon: true,
+      kontraktorCabang: {
+        select: {
+          cabang: { select: { namaCabang: true } },
+        },
+      },
       pengajuanHarga: {
-        include: {
-          masterItem: true,
-          divisi: true,
-          wilayahCabang: true,
+        select: {
+          id: true,
+          nomorTiket: true,
+          status: true,
+          cakupanHarga: true,
+          hargaDitetapkanSNB: true,
+          deadlineVoting: true,
+          masterItem: {
+            select: {
+              namaItem: true,
+              kodeMaster: true,
+              satuan: true,
+            },
+          },
+          divisi: { select: { namaDivisi: true } },
+          wilayahCabang: { select: { namaWilayah: true } },
         },
       },
     },
@@ -915,12 +941,89 @@ export async function getPenawaranKontraktor(kontraktorId: string) {
   });
 }
 
+export async function getPenawaranKontraktorPaginated(params: {
+  kontraktorId: string;
+  tab?: "perlu-respon" | "riwayat";
+  query?: string;
+  page?: number;
+  limit?: number;
+}): Promise<{
+  items: Awaited<ReturnType<typeof getPenawaranKontraktor>>;
+  pagination: PaginationMeta;
+  counts: {
+    perluRespon: number;
+    riwayat: number;
+    sudahRespon: number;
+    resmi: number;
+  };
+}> {
+  const {
+    kontraktorId,
+    tab = "perlu-respon",
+    query = "",
+    page = 1,
+    limit = 25,
+  } = params;
+
+  const all = await getPenawaranKontraktor(kontraktorId);
+  const perluResponSet = new Set<string>();
+  const perluRespon: typeof all = [];
+  const riwayat: typeof all = [];
+  let sudahRespon = 0;
+  let resmi = 0;
+
+  for (const p of all) {
+    if (p.statusTiket === "PENDING_KONTRAKTOR" && p.statusVote === "MENUNGGU") {
+      perluRespon.push(p);
+      perluResponSet.add(p.votingId);
+    } else {
+      riwayat.push(p);
+    }
+    if (p.statusTiket === "PENDING_KONTRAKTOR" && p.statusVote !== "MENUNGGU") {
+      sudahRespon += 1;
+    }
+    if (p.statusTiket === "RELEASED") {
+      resmi += 1;
+    }
+  }
+
+  const q = query.trim().toLowerCase();
+  const baseList = tab === "riwayat" ? riwayat : perluRespon;
+  const filtered = q
+    ? baseList.filter(
+        (p) =>
+          p.nomorTiket.toLowerCase().includes(q) ||
+          p.namaItem.toLowerCase().includes(q) ||
+          p.namaCabang.toLowerCase().includes(q)
+      )
+    : baseList;
+
+  const paged = paginateArray(filtered, page, limit);
+
+  return {
+    items: paged.items,
+    pagination: paged.meta,
+    counts: {
+      perluRespon: perluRespon.length,
+      riwayat: riwayat.length,
+      sudahRespon,
+      resmi,
+    },
+  };
+}
+
 /** Relasi cabang PT rekanan yang sedang Parked, untuk pemberitahuan di portal rekanan. */
 export async function getCabangParkedKontraktor(kontraktorId: string) {
   const rows = await prisma.kontraktorCabang.findMany({
     where: { kontraktorId, statusKeaktifan: "NONAKTIF_SEMENTARA" },
     orderBy: { parkedAt: "desc" },
-    include: { cabang: true, divisi: true },
+    select: {
+      id: true,
+      parkedAt: true,
+      alasanParked: true,
+      cabang: { select: { namaCabang: true } },
+      divisi: { select: { namaDivisi: true } },
+    },
   });
   return rows.map((r) => ({
     relasiId: r.id,
@@ -1031,7 +1134,24 @@ export async function getDaftarRekananParked(cabangWewenang: string[] | "SEMUA")
       ...(cabangWewenang === "SEMUA" ? {} : { cabangId: { in: cabangWewenang } }),
     },
     orderBy: { parkedAt: "desc" },
-    include: { kontraktor: true, cabang: true, divisi: true },
+    select: {
+      id: true,
+      kontraktorId: true,
+      cabangId: true,
+      parkedAt: true,
+      alasanParked: true,
+      itemPemicuKode: true,
+      kontraktor: {
+        select: {
+          kodeVendor: true,
+          namaPerusahaan: true,
+          picName: true,
+          telepon: true,
+        },
+      },
+      cabang: { select: { namaCabang: true } },
+      divisi: { select: { namaDivisi: true } },
+    },
   });
 
   return rows.map((r) => ({
@@ -1059,7 +1179,16 @@ export async function getRiwayatUnpark(cabangWewenang: string[] | "SEMUA", limit
     },
     orderBy: { unparkedAt: "desc" },
     take: limit,
-    include: { kontraktor: true, cabang: true, divisi: true },
+    select: {
+      id: true,
+      statusKeaktifan: true,
+      unparkedAt: true,
+      unparkedBy: true,
+      unparkReason: true,
+      kontraktor: { select: { kodeVendor: true, namaPerusahaan: true } },
+      cabang: { select: { namaCabang: true } },
+      divisi: { select: { namaDivisi: true } },
+    },
   });
 
   const userIds = [...new Set(rows.map((r) => r.unparkedBy).filter((id): id is string => !!id))];

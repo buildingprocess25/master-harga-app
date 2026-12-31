@@ -7,14 +7,21 @@ import {
   Download,
   FileSpreadsheet,
   ChevronDown,
-  ChevronLeft,
   ChevronRight,
   Layers,
 } from "lucide-react";
 import Swal from "sweetalert2";
 import { PengajuanHargaItem } from "@/types";
+import {
+  DEFAULT_PAGE_SIZE,
+  PAGE_SIZE_OPTIONS,
+  buildPaginationMeta,
+  paginateArray,
+} from "@/lib/pagination";
 import { buatKodePaket, formatTanggal } from "@/lib/utils";
 import { exportToCSV, exportToExcel } from "@/lib/export-utils";
+import { triggerNavigationStart } from "@/components/global/NavigationProgressBar";
+import { TablePaginationFooter } from "@/components/global/TablePaginationFooter";
 
 import { CodeBadge } from "./atoms/CodeBadge";
 import { PriceCell } from "./atoms/PriceCell";
@@ -78,7 +85,7 @@ export function PengajuanHargaTable({
   exportFilename = "Daftar_Antrean_Harga",
   groupByPaket = true,
   pagination,
-  defaultPageSize = 25,
+  defaultPageSize = DEFAULT_PAGE_SIZE,
 }: PengajuanHargaTableProps) {
   const pathname = usePathname();
   const router = useRouter();
@@ -88,15 +95,28 @@ export function PengajuanHargaTable({
   const [clientLimit, setClientLimit] = useState(defaultPageSize);
 
   const isServerPaginated = Boolean(pagination);
-  const activeLimit = pagination ? pagination.limit : clientLimit;
-  const totalItems = pagination ? pagination.total : items.length;
+  const pageSizeOptions = pagination?.pageSizeOptions ?? PAGE_SIZE_OPTIONS;
+
+  const clientResult = useMemo(
+    () =>
+      isServerPaginated
+        ? null
+        : paginateArray(items, clientPage, clientLimit),
+    [isServerPaginated, items, clientPage, clientLimit]
+  );
+
+  const meta = pagination
+    ? buildPaginationMeta(pagination.page, pagination.limit, pagination.total)
+    : clientResult!.meta;
+
+  const activeLimit = meta.limit;
+  const totalItems = meta.total;
   const totalPages = pagination
     ? Math.max(1, pagination.totalPages)
-    : Math.max(1, Math.ceil(totalItems / activeLimit));
-  const activePage = pagination
-    ? Math.min(Math.max(1, pagination.page), totalPages)
-    : Math.min(Math.max(1, clientPage), totalPages);
-  const pageSizeOptions = pagination?.pageSizeOptions ?? [10, 25, 50, 100];
+    : meta.totalPages;
+  const activePage = Math.min(meta.page, totalPages);
+  const visibleItems = isServerPaginated ? items : clientResult!.items;
+  const rowOffset = (activePage - 1) * activeLimit;
 
   const handlePageChange = (nextPage: number) => {
     const safeNext = Math.min(Math.max(1, nextPage), totalPages);
@@ -115,14 +135,6 @@ export function PengajuanHargaTable({
       setClientPage(1);
     }
   };
-
-  const visibleItems = useMemo(() => {
-    if (isServerPaginated) return items;
-    const start = (activePage - 1) * activeLimit;
-    return items.slice(start, start + activeLimit);
-  }, [isServerPaginated, items, activePage, activeLimit]);
-
-  const rowOffset = (activePage - 1) * activeLimit;
 
   const paketGroups = useMemo(() => {
     const map = new Map<
@@ -350,7 +362,10 @@ export function PengajuanHargaTable({
                   return (
                     <tr
                       key={item.id || idx}
-                      onClick={() => router.push(detailLink)}
+                      onClick={() => {
+                        triggerNavigationStart();
+                        router.push(detailLink);
+                      }}
                       className={`bg-white hover:bg-slate-50 transition-colors cursor-pointer ${
                         isPendingBm ? "border-l-4 border-l-amber-500" : ""
                       }`}
@@ -520,69 +535,21 @@ export function PengajuanHargaTable({
         </table>
       </div>
 
-      {/* Pagination Footer (Solid Standard) */}
-      {!loading && totalItems > 0 && (
-        <div className="px-4 py-3 border-t-2 border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-3 text-xs font-semibold text-slate-700">
-            <span>
-              Menampilkan{" "}
-              <span className="font-mono font-bold text-slate-900">
-                {(rowOffset + 1).toLocaleString("id-ID")}
-              </span>
-              –
-              <span className="font-mono font-bold text-slate-900">
-                {Math.min(rowOffset + visibleItems.length, totalItems).toLocaleString("id-ID")}
-              </span>{" "}
-              dari{" "}
-              <span className="font-mono font-bold text-slate-900">
-                {totalItems.toLocaleString("id-ID")}
-              </span>{" "}
-              item
-            </span>
-
-            {(!pagination || Boolean(pagination.onLimitChange)) && (
-              <select
-                aria-label="Jumlah item per halaman"
-                value={activeLimit}
-                onChange={(e) => handleLimitChange(Number(e.target.value))}
-                className="h-8 px-2.5 rounded-lg border-2 border-slate-300 bg-white text-xs font-bold text-slate-800 focus:border-[#005BAC] focus:outline-none cursor-pointer"
-              >
-                {pageSizeOptions.map((size) => (
-                  <option key={size} value={size}>
-                    {size} / halaman
-                  </option>
-                ))}
-              </select>
-            )}
-          </div>
-
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              onClick={() => handlePageChange(activePage - 1)}
-              disabled={activePage <= 1 || loading}
-              className="h-8 px-3 rounded-lg border-2 border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-800 inline-flex items-center gap-1 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <ChevronLeft className="w-3.5 h-3.5" />
-              <span>Sebelumnya</span>
-            </button>
-
-            <span className="px-2.5 py-1 rounded-lg bg-[#005BAC] text-white text-xs font-black font-mono tabular-nums">
-              {activePage} / {totalPages}
-            </span>
-
-            <button
-              type="button"
-              onClick={() => handlePageChange(activePage + 1)}
-              disabled={activePage >= totalPages || loading}
-              className="h-8 px-3 rounded-lg border-2 border-slate-300 bg-white hover:bg-slate-100 text-xs font-bold text-slate-800 inline-flex items-center gap-1 cursor-pointer transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <span>Berikutnya</span>
-              <ChevronRight className="w-3.5 h-3.5" />
-            </button>
-          </div>
-        </div>
-      )}
+      <TablePaginationFooter
+        page={activePage}
+        limit={activeLimit}
+        total={totalItems}
+        totalPages={totalPages}
+        visibleCount={visibleItems.length}
+        loading={loading}
+        onPageChange={handlePageChange}
+        onLimitChange={
+          !pagination || Boolean(pagination.onLimitChange)
+            ? handleLimitChange
+            : undefined
+        }
+        pageSizeOptions={pageSizeOptions}
+      />
     </div>
   );
 }

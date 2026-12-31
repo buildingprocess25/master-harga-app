@@ -242,3 +242,59 @@ export function TablePageSkeleton() {
     </div>
   );
 }
+
+/** Skeleton area tabel + toolbar filter (dipakai di dalam `<Suspense>` saat header sudah tampil). */
+export function TableSectionSkeleton({ rows = 6 }: { rows?: number }) {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Memuat data tabel"
+      className="bg-white border-2 border-slate-300 rounded-2xl overflow-hidden"
+    >
+      <div className="px-4 py-3 bg-slate-50 border-b-2 border-slate-200 flex flex-wrap items-center gap-2">
+        <SkeletonBar className="h-9 w-56 rounded-lg" />
+        <SkeletonBar className="h-9 w-36 rounded-lg" />
+        <SkeletonBar className="h-9 w-36 rounded-lg" />
+      </div>
+      <div className="divide-y divide-slate-200">
+        {Array.from({ length: rows }).map((_, i) => (
+          <div
+            key={i}
+            className="px-4 py-3.5 flex flex-wrap items-center justify-between gap-4"
+          >
+            <SkeletonBar className="h-4 w-1/3" />
+            <SkeletonBar className="h-4 w-24" />
+            <SkeletonBar className="h-4 w-28" />
+            <SkeletonBar className="h-6 w-20 rounded-lg" />
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+/** Skeleton 3 kartu metrik + area tabel (dipakai di dalam `<Suspense>` saat header sudah tampil). */
+export function MetricsAndTableSkeleton({ rows = 6 }: { rows?: number }) {
+  return (
+    <div
+      role="status"
+      aria-busy="true"
+      aria-label="Memuat ringkasan dan tabel"
+      className="space-y-4"
+    >
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        {Array.from({ length: 3 }).map((_, i) => (
+          <div
+            key={i}
+            className="bg-white border-2 border-slate-300 rounded-2xl p-4 space-y-2"
+          >
+            <SkeletonBar className="h-3 w-28" />
+            <SkeletonBar className="h-7 w-20" />
+          </div>
+        ))}
+      </div>
+      <TableSectionSkeleton rows={rows} />
+    </div>
+  );
+}

@@ -61,7 +61,7 @@ export default function BMManagerPage() {
   });
 
   // Loading state & Server-side Pagination
-  const [isLoading, setIsLoading] = useState(false);
+  const [isLoading, setIsLoading] = useState(true);
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(25);
   const [total, setTotal] = useState(0);
