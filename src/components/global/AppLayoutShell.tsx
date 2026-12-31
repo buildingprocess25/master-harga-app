@@ -3,6 +3,7 @@
 import React, { useState, useEffect } from "react";
 import { AppSidebar } from "./AppSidebar";
 import { AppHeader } from "./AppHeader";
+import { useSidebarState } from "./SidebarContext";
 import { UserSessionProfile } from "@/types";
 
 interface BreadcrumbItem {
@@ -21,7 +22,7 @@ export function AppLayoutShell({
   user,
   breadcrumbs = [],
 }: AppLayoutShellProps) {
-  const [isCollapsed, setIsCollapsed] = useState(false);
+  const { isCollapsed, toggleCollapse } = useSidebarState();
   const [isOpenMobile, setIsOpenMobile] = useState(false);
   const [fetchedUser, setFetchedUser] = useState<UserSessionProfile | null>(null);
 
@@ -44,30 +45,6 @@ export function AppLayoutShell({
 
   const resolvedUser = user !== undefined ? user : fetchedUser;
 
-  // Baca preferensi collapse dari localStorage saat mount
-  useEffect(() => {
-    try {
-      const saved = localStorage.getItem("sparta_sidebar_collapsed");
-      if (saved !== null) {
-        setIsCollapsed(saved === "true");
-      }
-    } catch {
-      // Abaikan jika localStorage tidak tersedia
-    }
-  }, []);
-
-  const handleToggleCollapse = () => {
-    setIsCollapsed((prev) => {
-      const next = !prev;
-      try {
-        localStorage.setItem("sparta_sidebar_collapsed", String(next));
-      } catch {
-        // Abaikan
-      }
-      return next;
-    });
-  };
-
   const handleToggleMobile = () => {
     setIsOpenMobile((prev) => !prev);
   };
@@ -83,7 +60,6 @@ export function AppLayoutShell({
         user={resolvedUser}
         isCollapsed={isCollapsed}
         isOpenMobile={isOpenMobile}
-        onToggleCollapse={handleToggleCollapse}
         onCloseMobile={handleCloseMobile}
       />
 
@@ -96,7 +72,7 @@ export function AppLayoutShell({
           isSidebarOpen={isOpenMobile}
           isSidebarCollapsed={isCollapsed}
           onToggleSidebarMobile={handleToggleMobile}
-          onToggleSidebarCollapse={handleToggleCollapse}
+          onToggleSidebarCollapse={toggleCollapse}
         />
 
         {/* Canvas Area Konten Utama */}
