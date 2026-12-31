@@ -20,6 +20,7 @@ import {
 } from "@/lib/riwayat-harga-util";
 import { formatRupiah } from "@/lib/utils";
 import { ModalContentSkeleton } from "@/components/global/LoadingSkeletons";
+import { TablePaginationFooter } from "@/components/global/TablePaginationFooter";
 
 interface DetailRiwayatResponse {
   entitas: EntitasRiwayatHargaKey;
@@ -30,6 +31,12 @@ interface DetailRiwayatResponse {
   hargaSaatIni: number | null;
   ringkasan: RingkasanRiwayatHarga;
   items: EntriRiwayatHargaItem[];
+  pagination?: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
 }
 
 export interface ModalRiwayatHargaProps {
@@ -149,15 +156,25 @@ export function ModalRiwayatHarga({
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [detail, setDetail] = useState<DetailRiwayatResponse | null>(null);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(20);
+
+  useEffect(() => {
+    setPage(1);
+  }, [open, entitas, targetId]);
 
   useEffect(() => {
     if (!open || !targetId) return;
     let active = true;
     setLoading(true);
     setError(null);
-    setDetail(null);
 
-    const params = new URLSearchParams({ entitas, id: targetId });
+    const params = new URLSearchParams({
+      entitas,
+      id: targetId,
+      page: String(page),
+      limit: String(limit),
+    });
     fetch(`/api/riwayat-harga?${params.toString()}`)
       .then(async (res) => {
         const json = await res.json();
@@ -183,7 +200,7 @@ export function ModalRiwayatHarga({
     return () => {
       active = false;
     };
-  }, [open, entitas, targetId]);
+  }, [open, entitas, targetId, page, limit]);
 
   useEffect(() => {
     if (!open) return;
@@ -369,6 +386,23 @@ export function ModalRiwayatHarga({
                       ))}
                     </tbody>
                   </table>
+                  {detail.pagination && (
+                    <TablePaginationFooter
+                      page={detail.pagination.page}
+                      limit={detail.pagination.limit}
+                      total={detail.pagination.total}
+                      totalPages={detail.pagination.totalPages}
+                      visibleCount={detail.items.length}
+                      loading={loading}
+                      itemLabel="riwayat"
+                      pageSizeOptions={[10, 20, 50, 100]}
+                      onPageChange={setPage}
+                      onLimitChange={(nextLimit) => {
+                        setLimit(nextLimit);
+                        setPage(1);
+                      }}
+                    />
+                  )}
                 </div>
               )}
             </>

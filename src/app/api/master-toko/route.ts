@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth/session";
+import { buildPaginationMeta, parsePaginationParams } from "@/lib/pagination";
 
 export async function GET(request: NextRequest) {
   try {
@@ -26,6 +27,10 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const cabangParam = searchParams.get("cabangId");
     const search = searchParams.get("q")?.trim() || "";
+    const { page, limit } = parsePaginationParams(searchParams, {
+      defaultLimit: 100,
+      maxLimit: 100,
+    });
 
     const where: any = { isActive: true };
 
@@ -40,12 +45,18 @@ export async function GET(request: NextRequest) {
         { namaToko: { contains: search, mode: "insensitive" } },
         { alamat: { contains: search, mode: "insensitive" } },
         { kota: { contains: search, mode: "insensitive" } },
+        { kontakPic: { contains: search, mode: "insensitive" } },
       ];
     }
+
+    const total = await prisma.masterToko.count({ where });
+    const pagination = buildPaginationMeta(page, limit, total);
 
     const stores = await prisma.masterToko.findMany({
       where,
       orderBy: { namaToko: "asc" },
+      skip: pagination.skip,
+      take: pagination.limit,
       include: {
         cabang: { select: { namaCabang: true, kodeCabang: true } },
       },
@@ -54,6 +65,12 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       data: stores,
+      pagination: {
+        page: pagination.page,
+        limit: pagination.limit,
+        total: pagination.total,
+        totalPages: pagination.totalPages,
+      },
     });
   } catch (error: any) {
     console.error("GET MasterToko Error:", error);

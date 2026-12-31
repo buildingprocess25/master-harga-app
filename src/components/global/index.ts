@@ -18,4 +18,5 @@ export * from "./AppSidebar";
 export * from "./AppLayoutShell";
 export * from "./WorkspaceToolbar";
 export * from "./LoadingSkeletons";
+export * from "./TablePaginationFooter";
 export * from "./table";

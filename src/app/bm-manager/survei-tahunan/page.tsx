@@ -12,6 +12,7 @@ import {
   UKURAN_HALAMAN_KATALOG,
 } from "@/lib/services/master-harga-service";
 import { getDaftarSurveiUlangCabang } from "@/lib/services/survei-tahunan-service";
+import { parsePaginationParams } from "@/lib/pagination";
 
 type SP = Record<string, string | string[] | undefined>;
 
@@ -33,7 +34,13 @@ export default async function SurveiTahunanBmPage({
   const user = await requireRolePage(["BM_MANAGER", "PP_MANAGER"]);
   const sp = await searchParams;
   const filter = parseFilterKatalog(sp);
-  const pageParam = Number(Array.isArray(sp.page) ? sp.page[0] : sp.page) || 1;
+  const { page: pageParam, limit: limitParam } = parsePaginationParams(
+    {
+      page: Array.isArray(sp.page) ? sp.page[0] : sp.page,
+      limit: Array.isArray(sp.limit) ? sp.limit[0] : sp.limit,
+    },
+    { defaultLimit: UKURAN_HALAMAN_KATALOG, maxLimit: 100 }
+  );
 
   let resolvedCabangId = user.cabangId;
   let resolvedNamaCabang = user.namaCabang || "Cabang";
@@ -52,7 +59,13 @@ export default async function SurveiTahunanBmPage({
 
   const [surveiUlang, opsi] = await Promise.all([
     resolvedCabangId
-      ? getDaftarSurveiUlangCabang(resolvedCabangId, filter, pageParam)
+      ? getDaftarSurveiUlangCabang(
+          resolvedCabangId,
+          filter,
+          pageParam,
+          new Date(),
+          limitParam
+        )
       : Promise.resolve({
           rows: [],
           isPeriodeNovember: true,
@@ -75,10 +88,11 @@ export default async function SurveiTahunanBmPage({
   );
   const hrefHalaman = (n: number) => {
     const p = new URLSearchParams(qs);
+    if (limitParam !== UKURAN_HALAMAN_KATALOG) p.set("limit", String(limitParam));
     if (n > 1) p.set("page", String(n));
     return `/bm-manager/survei-tahunan${p.size ? `?${p}` : ""}`;
   };
-  const nomorAwal = (surveiUlang.halaman - 1) * UKURAN_HALAMAN_KATALOG + 1;
+  const nomorAwal = (surveiUlang.halaman - 1) * limitParam + 1;
 
   return (
     <AppLayoutShell

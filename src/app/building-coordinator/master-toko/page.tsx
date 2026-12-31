@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useCallback } from "react";
 import Link from "next/link";
 import {
   Store,
@@ -17,6 +17,7 @@ import {
 import Swal from "sweetalert2";
 import { AppLayoutShell } from "@/components/global/AppLayoutShell";
 import { CardGridSkeleton } from "@/components/global/LoadingSkeletons";
+import { TablePaginationFooter } from "@/components/global/TablePaginationFooter";
 import { UserSessionProfile } from "@/types";
 
 interface MasterTokoItem {
@@ -38,6 +39,11 @@ export default function MasterTokoCabangPage() {
   const [stores, setStores] = useState<MasterTokoItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(25);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
 
   // Modal Tambah Toko State
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -48,23 +54,52 @@ export default function MasterTokoCabangPage() {
   const [kontakPic, setKontakPic] = useState("");
   const [telepon, setTelepon] = useState("");
 
-  const fetchData = async () => {
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [search]);
+
+  useEffect(() => {
+    async function fetchUser() {
+      try {
+        const userRes = await fetch("/api/auth/me?role=BUILDING_COORDINATOR");
+        if (userRes.ok) {
+          const uJson = await userRes.json();
+          if (uJson.success && uJson.user) {
+            setUser(uJson.user);
+            setKota(uJson.user.namaCabang || "Tangerang");
+          }
+        }
+      } catch (err) {
+        console.error("Error fetching user session:", err);
+      }
+    }
+    fetchUser();
+  }, []);
+
+  const fetchData = useCallback(async () => {
     setIsLoading(true);
     try {
-      const userRes = await fetch("/api/auth/me?role=BUILDING_COORDINATOR");
-      if (userRes.ok) {
-        const uJson = await userRes.json();
-        if (uJson.success && uJson.user) {
-          setUser(uJson.user);
-          setKota(uJson.user.namaCabang || "Tangerang");
-        }
-      }
+      const qs = new URLSearchParams({
+        page: String(page),
+        limit: String(limit),
+      });
+      if (debouncedSearch) qs.set("q", debouncedSearch);
 
-      const storeRes = await fetch("/api/master-toko");
+      const storeRes = await fetch(`/api/master-toko?${qs.toString()}`, {
+        cache: "no-store",
+      });
       if (storeRes.ok) {
         const sJson = await storeRes.json();
         if (sJson.success && Array.isArray(sJson.data)) {
           setStores(sJson.data);
+          if (sJson.pagination) {
+            setTotal(sJson.pagination.total ?? sJson.data.length);
+            setTotalPages(Math.max(1, sJson.pagination.totalPages ?? 1));
+          } else {
+            setTotal(sJson.data.length);
+            setTotalPages(1);
+          }
         }
       }
     } catch (err) {
@@ -72,24 +107,15 @@ export default function MasterTokoCabangPage() {
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [page, limit, debouncedSearch]);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
   const userCabang = (user?.namaCabang || "Cikokol").replace(/^(cabang\s*)+/i, "").trim() || "Cikokol";
-
-  const filteredStores = stores.filter((s) => {
-    if (!search.trim()) return true;
-    const q = search.toLowerCase();
-    return (
-      s.namaToko.toLowerCase().includes(q) ||
-      s.alamat.toLowerCase().includes(q) ||
-      s.kota.toLowerCase().includes(q) ||
-      (s.kontakPic && s.kontakPic.toLowerCase().includes(q))
-    );
-  });
+  const rowOffset = (page - 1) * limit;
+  const filteredStores = stores;
 
   const handleAddStore = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -208,13 +234,16 @@ export default function MasterTokoCabangPage() {
               type="text"
               placeholder="Cari nama toko, alamat, kota, atau PIC..."
               value={search}
-              onChange={(e) => setSearch(e.target.value)}
+              onChange={(e) => {
+                setSearch(e.target.value);
+                setPage(1);
+              }}
               className="w-full pl-9 pr-3 py-2 text-xs font-semibold rounded-xl bg-white border-2 border-slate-300 text-slate-900 focus:border-[#005BAC] outline-none"
             />
           </div>
 
           <span className="text-xs font-bold text-slate-500">
-            Total {filteredStores.length} Toko Terdaftar
+            Total {total.toLocaleString("id-ID")} Toko Terdaftar
           </span>
         </div>
 
@@ -230,57 +259,76 @@ export default function MasterTokoCabangPage() {
             </p>
           </div>
         ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {filteredStores.map((toko, idx) => (
-              <div
-                key={toko.id}
-                className="bg-white border-2 border-slate-300 rounded-2xl p-4 shadow-2xs flex flex-col justify-between space-y-3"
-              >
-                <div>
-                  <div className="flex items-start justify-between gap-2 border-b-2 border-slate-100 pb-2.5">
-                    <div className="flex items-center gap-2">
-                      <span className="w-6 h-6 rounded-lg bg-blue-100 text-[#005BAC] font-black text-xs flex items-center justify-center shrink-0">
-                        {idx + 1}
-                      </span>
-                      <h3 className="font-black text-slate-900 text-sm truncate max-w-[200px]">
-                        {toko.namaToko}
-                      </h3>
-                    </div>
-                    <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-emerald-600 px-2 py-0.5 rounded-full">
-                      <CheckCircle2 className="w-3 h-3 stroke-[2.5]" />
-                      <span>Aktif</span>
-                    </span>
-                  </div>
-
-                  <div className="pt-2 space-y-2 text-xs text-slate-600 font-medium">
-                    <div className="flex items-start gap-2">
-                      <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
-                      <span className="text-slate-800 line-clamp-2">
-                        {toko.alamat}, {toko.kota}
+          <div className="space-y-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+              {filteredStores.map((toko, idx) => (
+                <div
+                  key={toko.id}
+                  className="bg-white border-2 border-slate-300 rounded-2xl p-4 shadow-2xs flex flex-col justify-between space-y-3"
+                >
+                  <div>
+                    <div className="flex items-start justify-between gap-2 border-b-2 border-slate-100 pb-2.5">
+                      <div className="flex items-center gap-2">
+                        <span className="w-6 h-6 rounded-lg bg-blue-100 text-[#005BAC] font-black text-xs flex items-center justify-center shrink-0">
+                          {rowOffset + idx + 1}
+                        </span>
+                        <h3 className="font-black text-slate-900 text-sm truncate max-w-[200px]">
+                          {toko.namaToko}
+                        </h3>
+                      </div>
+                      <span className="inline-flex items-center gap-1 text-[10px] font-bold text-white bg-emerald-600 px-2 py-0.5 rounded-full">
+                        <CheckCircle2 className="w-3 h-3 stroke-[2.5]" />
+                        <span>Aktif</span>
                       </span>
                     </div>
 
-                    {toko.kontakPic && (
-                      <div className="flex items-center gap-2">
-                        <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span>PIC: <strong className="text-slate-900">{toko.kontakPic}</strong></span>
+                    <div className="pt-2 space-y-2 text-xs text-slate-600 font-medium">
+                      <div className="flex items-start gap-2">
+                        <MapPin className="w-3.5 h-3.5 text-slate-400 shrink-0 mt-0.5" />
+                        <span className="text-slate-800 line-clamp-2">
+                          {toko.alamat}, {toko.kota}
+                        </span>
                       </div>
-                    )}
 
-                    {toko.telepon && (
-                      <div className="flex items-center gap-2">
-                        <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
-                        <span className="font-mono text-slate-700">{toko.telepon}</span>
-                      </div>
-                    )}
+                      {toko.kontakPic && (
+                        <div className="flex items-center gap-2">
+                          <User className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span>PIC: <strong className="text-slate-900">{toko.kontakPic}</strong></span>
+                        </div>
+                      )}
+
+                      {toko.telepon && (
+                        <div className="flex items-center gap-2">
+                          <Phone className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                          <span className="font-mono text-slate-700">{toko.telepon}</span>
+                        </div>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="pt-2 border-t-2 border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
+                    <span>Wilayah: <strong>{toko.cabang?.namaCabang || userCabang}</strong></span>
                   </div>
                 </div>
+              ))}
+            </div>
 
-                <div className="pt-2 border-t-2 border-slate-100 flex items-center justify-between text-[11px] text-slate-500">
-                  <span>Wilayah: <strong>{toko.cabang?.namaCabang || userCabang}</strong></span>
-                </div>
-              </div>
-            ))}
+            <div className="rounded-2xl border-2 border-slate-300 overflow-hidden shadow-2xs">
+              <TablePaginationFooter
+                page={page}
+                limit={limit}
+                total={total}
+                totalPages={totalPages}
+                visibleCount={stores.length}
+                loading={isLoading}
+                itemLabel="toko"
+                onPageChange={setPage}
+                onLimitChange={(nextLimit) => {
+                  setLimit(nextLimit);
+                  setPage(1);
+                }}
+              />
+            </div>
           </div>
         )}
       </div>

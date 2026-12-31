@@ -357,6 +357,7 @@ model MasterHargaCabang {
   @@unique([masterItemId, cabangId, divisiId], map: "uq_master_harga_cabang_item_cabang_divisi")
   @@index([cabangId, statusHarga], map: "idx_master_harga_cabang_status")
   @@index([cabangId, divisiId, statusHarga], map: "idx_master_harga_cabang_divisi_status")
+  @@index([masterItemId, statusHarga], map: "idx_master_harga_cabang_item_status")
   @@map("master_harga_cabang")
 }
 
@@ -424,6 +425,9 @@ model PengajuanHarga {
   @@index([cabangId, status], map: "idx_pengajuan_harga_cabang_status")
   @@index([status], map: "idx_pengajuan_harga_status")
   @@index([kodePaket], map: "idx_pengajuan_harga_kode_paket")
+  @@index([status, tanggalPengajuan(sort: Desc)], map: "idx_pengajuan_harga_status_tanggal")
+  @@index([cabangId, status, tanggalPengajuan(sort: Desc)], map: "idx_pengajuan_harga_cabang_status_tanggal")
+  @@index([masterItemId, cabangId, status], map: "idx_pengajuan_harga_item_cabang_status")
   @@map("pengajuan_harga")
 }
 
@@ -444,6 +448,7 @@ model RincianAhspPengajuan {
   surveiTokoList  SurveiTokoItem[]
 
   @@index([pengajuanHargaId], map: "idx_rincian_ahsp_pengajuan_id")
+  @@index([masterKoefisienId], map: "idx_rincian_ahsp_koefisien_id")
   @@map("rincian_ahsp_pengajuan")
 }
 
@@ -468,6 +473,7 @@ model SurveiTokoItem {
   lampiranList LampiranSurvei[]
 
   @@unique([rincianAhspId, urutanToko], map: "uq_survei_toko_item_rincian_urutan")
+  @@index([masterTokoId], map: "idx_survei_toko_item_master_toko_id")
   @@map("survei_toko_item")
 }
 
@@ -510,6 +516,7 @@ model VotingKontraktor {
 
   @@unique([pengajuanHargaId, kontraktorCabangId, putaranVote], map: "uq_voting_kontraktor_pengajuan_putaran")
   @@index([pengajuanHargaId, statusVote], map: "idx_voting_kontraktor_pengajuan_status")
+  @@index([kontraktorCabangId, statusVote, createdAt(sort: Desc)], map: "idx_voting_kontraktor_cabang_status_created")
   @@map("voting_kontraktor")
 }
 

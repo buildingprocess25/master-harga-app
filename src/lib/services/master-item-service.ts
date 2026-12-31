@@ -1,4 +1,6 @@
 import prisma from "@/lib/prisma";
+import { buildPaginationMeta, type PaginationMeta } from "@/lib/pagination";
+import { CACHE_TAGS, invalidateCacheTags } from "@/lib/cache";
 import { DomainError } from "@/lib/services/transisi-tiket";
 import { buatDeskripsiOtomatis, type SpesifikasiItem } from "@/lib/utils";
 
@@ -103,6 +105,83 @@ export async function daftarMasterItem(params: { divisiIds: string[]; divisiId?:
   }));
 }
 
+export async function daftarMasterItemPaginated(params: {
+  divisiIds: string[];
+  divisiId?: string;
+  kategori?: string;
+  q?: string;
+  page?: number;
+  limit?: number;
+}): Promise<{
+  items: BarisMasterItem[];
+  pagination: PaginationMeta;
+}> {
+  const q = params.q?.trim();
+  const divisi =
+    params.divisiId && params.divisiIds.includes(params.divisiId)
+      ? [params.divisiId]
+      : params.divisiIds;
+
+  const where = {
+    divisiId: { in: divisi },
+    ...(params.kategori ? { kategori: params.kategori } : {}),
+    ...(q
+      ? {
+          OR: [
+            { namaItem: { contains: q, mode: "insensitive" as const } },
+            { kodeItem: { contains: q, mode: "insensitive" as const } },
+            { kodeMaster: { contains: q, mode: "insensitive" as const } },
+            { merk: { contains: q, mode: "insensitive" as const } },
+          ],
+        }
+      : {}),
+  };
+
+  const total = await prisma.masterItem.count({ where });
+  const pagination = buildPaginationMeta(
+    params.page ?? 1,
+    Math.min(100, Math.max(1, params.limit ?? 25)),
+    total
+  );
+
+  const rows = await prisma.masterItem.findMany({
+    where,
+    orderBy: [{ kategori: "asc" }, { namaItem: "asc" }],
+    skip: pagination.skip,
+    take: pagination.limit,
+    include: {
+      divisi: { select: { namaDivisi: true } },
+      _count: { select: { hargaPerCabang: true, pengajuanHargaList: true } },
+    },
+  });
+
+  const items: BarisMasterItem[] = rows.map((m) => ({
+    id: m.id,
+    divisiId: m.divisiId,
+    namaDivisi: m.divisi.namaDivisi,
+    kodeItem: m.kodeItem,
+    kodeVarian: m.kodeVarian,
+    kodeMaster: m.kodeMaster,
+    kategori: m.kategori,
+    jenisCor: m.jenisCor,
+    namaItem: m.namaItem,
+    ukuran: m.ukuran,
+    merk: m.merk,
+    tipe: m.tipe,
+    warna: m.warna,
+    permukaan: m.permukaan,
+    tebal: m.tebal,
+    toleransi: m.toleransi,
+    lokasi: m.lokasi,
+    satuan: m.satuan,
+    deskripsiOtomatis: m.deskripsiOtomatis,
+    jumlahHargaCabang: m._count.hargaPerCabang,
+    jumlahPengajuan: m._count.pengajuanHargaList,
+  }));
+
+  return { items, pagination };
+}
+
 export type BarisMasterItem = Awaited<ReturnType<typeof daftarMasterItem>>[number];
 
 export async function daftarKategoriItem(divisiIds: string[]) {
@@ -139,6 +218,10 @@ export async function buatMasterItem(input: InputItemBaru, divisiUser: string | 
     data: { divisiId: input.divisiId, kodeItem, kodeVarian, kodeMaster, ...dataSpesifikasi(input) },
     select: { id: true, kodeMaster: true },
   });
+  invalidateCacheTags(
+    CACHE_TAGS.REF_FILTER_OPTIONS,
+    CACHE_TAGS.REF_KATALOG_OPTIONS
+  );
   return baru;
 }
 

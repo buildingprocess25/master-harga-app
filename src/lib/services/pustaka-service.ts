@@ -1,4 +1,5 @@
 import prisma from "@/lib/prisma";
+import { CACHE_TAGS, cachedQuery } from "@/lib/cache";
 import { DomainError } from "@/lib/services/transisi-tiket";
 import { validasiHarga, validasiKoefisien } from "@/lib/services/ahsp-service";
 import { catatRiwayatPerubahanHarga } from "@/lib/services/riwayat-harga-service";
@@ -15,10 +16,16 @@ import { KategoriKoefisien } from "@/types";
 
 /** Divisi yang boleh dikelola: S&B terikat divisi hanya divisinya, S&B HO semua divisi. */
 export async function getDivisiKelola(divisiUser: string | null | undefined) {
-  return prisma.divisi.findMany({
-    where: { isActive: true, ...(divisiUser ? { id: divisiUser } : {}) },
-    select: { id: true, namaDivisi: true },
-    orderBy: { namaDivisi: "asc" },
+  return cachedQuery({
+    key: `pustaka:divisi:${divisiUser || "ALL"}`,
+    ttlMs: 10 * 60_000,
+    tags: [CACHE_TAGS.REF_DIVISI],
+    loader: () =>
+      prisma.divisi.findMany({
+        where: { isActive: true, ...(divisiUser ? { id: divisiUser } : {}) },
+        select: { id: true, namaDivisi: true },
+        orderBy: { namaDivisi: "asc" },
+      }),
   });
 }
 
@@ -30,18 +37,24 @@ export interface CabangPustakaOption {
 }
 
 export async function getDaftarCabangPustaka(): Promise<CabangPustakaOption[]> {
-  return prisma.cabang.findMany({
-    where: {
-      isActive: true,
-      NOT: { kodeCabang: { startsWith: "UJI-" } },
-    },
-    select: {
-      id: true,
-      kodeCabang: true,
-      namaCabang: true,
-      regional: true,
-    },
-    orderBy: [{ regional: "asc" }, { namaCabang: "asc" }],
+  return cachedQuery({
+    key: "pustaka:cabang-aktif",
+    ttlMs: 10 * 60_000,
+    tags: [CACHE_TAGS.REF_CABANG],
+    loader: () =>
+      prisma.cabang.findMany({
+        where: {
+          isActive: true,
+          NOT: { kodeCabang: { startsWith: "UJI-" } },
+        },
+        select: {
+          id: true,
+          kodeCabang: true,
+          namaCabang: true,
+          regional: true,
+        },
+        orderBy: [{ regional: "asc" }, { namaCabang: "asc" }],
+      }),
   });
 }
 

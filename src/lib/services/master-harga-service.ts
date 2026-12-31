@@ -1,5 +1,6 @@
 import prisma from "@/lib/prisma";
 import { Prisma } from "@/generated/prisma/client";
+import { CACHE_TAGS, cachedQuery } from "@/lib/cache";
 import { getInisialDivisi } from "@/lib/utils";
 import type { TipeLampiranSurvei } from "@/types";
 import {
@@ -108,15 +109,36 @@ function buatWhere(f: FilterKatalog): Prisma.MasterHargaCabangWhereInput {
 }
 
 const INCLUDE_KATALOG = {
-  masterItem: { include: { divisi: true } },
-  cabang: true,
-  divisi: true,
+  masterItem: {
+    select: {
+      id: true,
+      kodeItem: true,
+      kodeMaster: true,
+      namaItem: true,
+      kategori: true,
+      satuan: true,
+      jenisCor: true,
+      merk: true,
+      ukuran: true,
+      tipe: true,
+      warna: true,
+      permukaan: true,
+      tebal: true,
+      toleransi: true,
+      lokasi: true,
+      deskripsiOtomatis: true,
+      divisiId: true,
+      divisi: { select: { id: true, kodeDivisi: true, namaDivisi: true } },
+    },
+  },
+  cabang: { select: { id: true, kodeCabang: true, namaCabang: true, regional: true } },
+  divisi: { select: { id: true, kodeDivisi: true, namaDivisi: true } },
   pengajuanTerakhir: { select: { nomorTiket: true } },
   masterHargaWilayah: {
     where: { statusHarga: "AKTIF" as const },
     orderBy: { wilayahCabang: { namaWilayah: "asc" as const } },
     include: {
-      wilayahCabang: true,
+      wilayahCabang: { select: { id: true, kodeWilayah: true, namaWilayah: true } },
       pengajuanTerakhir: { select: { nomorTiket: true } },
     },
   },
@@ -216,25 +238,44 @@ export async function getKatalogUntukEkspor(filter: FilterKatalog) {
 
 /** Opsi dropdown filter: hanya cabang/kategori yang relevan + seluruh divisi aktif. */
 export async function getOpsiFilterKatalog(cabangIds?: string[]) {
-  const [cabangList, divisiList, kategoriRows] = await Promise.all([
-    prisma.cabang.findMany({
-      where: { masterHargaList: { some: { statusHarga: "AKTIF" } }, ...(cabangIds ? { id: { in: cabangIds } } : {}) },
-      select: { id: true, namaCabang: true, regional: true },
-      orderBy: { namaCabang: "asc" },
-    }),
-    prisma.divisi.findMany({
-      where: { isActive: true },
-      select: { id: true, kodeDivisi: true, namaDivisi: true },
-      orderBy: { kodeDivisi: "asc" },
-    }),
-    prisma.masterItem.findMany({
-      where: { hargaPerCabang: { some: { statusHarga: "AKTIF" } } },
-      select: { kategori: true },
-      distinct: ["kategori"],
-      orderBy: { kategori: "asc" },
-    }),
-  ]);
-  return { cabangList, divisiList, kategoriList: kategoriRows.map((k) => k.kategori) };
+  const key = `katalog:opsi:${cabangIds ? [...cabangIds].sort().join(",") : "ALL"}`;
+  return cachedQuery({
+    key,
+    ttlMs: 5 * 60_000,
+    tags: [
+      CACHE_TAGS.REF_CABANG,
+      CACHE_TAGS.REF_DIVISI,
+      CACHE_TAGS.REF_KATALOG_OPTIONS,
+    ],
+    loader: async () => {
+      const [cabangList, divisiList, kategoriRows] = await Promise.all([
+        prisma.cabang.findMany({
+          where: {
+            masterHargaList: { some: { statusHarga: "AKTIF" } },
+            ...(cabangIds ? { id: { in: cabangIds } } : {}),
+          },
+          select: { id: true, namaCabang: true, regional: true },
+          orderBy: { namaCabang: "asc" },
+        }),
+        prisma.divisi.findMany({
+          where: { isActive: true },
+          select: { id: true, kodeDivisi: true, namaDivisi: true },
+          orderBy: { kodeDivisi: "asc" },
+        }),
+        prisma.masterItem.findMany({
+          where: { hargaPerCabang: { some: { statusHarga: "AKTIF" } } },
+          select: { kategori: true },
+          distinct: ["kategori"],
+          orderBy: { kategori: "asc" },
+        }),
+      ]);
+      return {
+        cabangList,
+        divisiList,
+        kategoriList: kategoriRows.map((k) => k.kategori),
+      };
+    },
+  });
 }
 
 /** Ringkasan teks filter aktif, dipakai di judul cetak dan nama berkas ekspor. */

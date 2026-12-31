@@ -2,6 +2,7 @@ import Link from "next/link";
 import {
   AlertTriangle,
   Ban,
+  ChevronLeft,
   ChevronRight,
   ClipboardList,
   Hammer,
@@ -14,6 +15,7 @@ import {
   getCabangParkedKontraktor,
   getPenawaranKontraktor,
 } from "@/lib/services/kuorum-service";
+import { paginateArray, parsePaginationParams } from "@/lib/pagination";
 import { cn, formatRupiah, formatTanggal } from "@/lib/utils";
 import { requireKontraktor } from "./_lib/require-kontraktor";
 import { SlaCountdown } from "@/components/kuorum/SlaCountdown";
@@ -24,12 +26,17 @@ type Tab = "perlu-respon" | "riwayat";
 export default async function KontraktorDashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ tab?: string; q?: string }>;
+  searchParams: Promise<{ tab?: string; q?: string; page?: string; limit?: string }>;
 }) {
   const user = await requireKontraktor();
-  const { tab: tabParam, q: qParam } = await searchParams;
+  const { tab: tabParam, q: qParam, page: pageParam, limit: limitParam } =
+    await searchParams;
   const tab: Tab = tabParam === "riwayat" ? "riwayat" : "perlu-respon";
   const query = (qParam || "").toLowerCase().trim();
+  const { page, limit } = parsePaginationParams({
+    page: pageParam,
+    limit: limitParam,
+  });
 
   let penawaran = await getPenawaranKontraktor(user.kontraktorId);
 
@@ -52,7 +59,7 @@ export default async function KontraktorDashboardPage({
   const riwayat = penawaran.filter((p) => !perluRespon.includes(p));
   const rawDaftar = tab === "perlu-respon" ? perluRespon : riwayat;
 
-  const daftar = query
+  const daftarFiltered = query
     ? rawDaftar.filter(
         (p) =>
           p.nomorTiket.toLowerCase().includes(query) ||
@@ -60,6 +67,21 @@ export default async function KontraktorDashboardPage({
           p.namaCabang.toLowerCase().includes(query)
       )
     : rawDaftar;
+
+  const { items: daftar, meta: pageMeta } = paginateArray(
+    daftarFiltered,
+    page,
+    limit
+  );
+
+  const buildPageHref = (nextPage: number) => {
+    const sp = new URLSearchParams();
+    if (tab === "riwayat") sp.set("tab", "riwayat");
+    if (query) sp.set("q", query);
+    if (limit !== 25) sp.set("limit", String(limit));
+    if (nextPage > 1) sp.set("page", String(nextPage));
+    return `/kontraktor${sp.size ? `?${sp.toString()}` : ""}`;
+  };
 
   const sudahRespon = penawaran.filter(
     (p) => p.statusTiket === "PENDING_KONTRAKTOR" && p.statusVote !== "MENUNGGU"
@@ -297,6 +319,59 @@ export default async function KontraktorDashboardPage({
                 })}
               </tbody>
             </table>
+          </div>
+        )}
+
+        {pageMeta.total > 0 && (
+          <div className="px-4 py-3 border-t-2 border-slate-200 bg-slate-50 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs text-slate-700 font-semibold">
+            <span>
+              Menampilkan{" "}
+              <span className="font-mono font-bold text-slate-900">
+                {pageMeta.startRow.toLocaleString("id-ID")}
+              </span>
+              –
+              <span className="font-mono font-bold text-slate-900">
+                {pageMeta.endRow.toLocaleString("id-ID")}
+              </span>{" "}
+              dari{" "}
+              <span className="font-mono font-bold text-slate-900">
+                {pageMeta.total.toLocaleString("id-ID")}
+              </span>{" "}
+              penawaran
+            </span>
+            <div className="flex items-center gap-2">
+              {pageMeta.page > 1 ? (
+                <Link
+                  href={buildPageHref(pageMeta.page - 1)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-800 hover:border-[#005BAC] hover:text-[#005BAC] font-bold"
+                >
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span>Sebelumnya</span>
+                </Link>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 border-slate-200 bg-slate-100 text-slate-400 font-bold">
+                  <ChevronLeft className="w-3.5 h-3.5" />
+                  <span>Sebelumnya</span>
+                </span>
+              )}
+              <span className="px-2.5 py-1 rounded-lg bg-[#005BAC] text-white text-xs font-black font-mono tabular-nums">
+                {pageMeta.page} / {pageMeta.totalPages}
+              </span>
+              {pageMeta.page < pageMeta.totalPages ? (
+                <Link
+                  href={buildPageHref(pageMeta.page + 1)}
+                  className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-slate-800 hover:border-[#005BAC] hover:text-[#005BAC] font-bold"
+                >
+                  <span>Berikutnya</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </Link>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg border-2 border-slate-200 bg-slate-100 text-slate-400 font-bold">
+                  <span>Berikutnya</span>
+                  <ChevronRight className="w-3.5 h-3.5" />
+                </span>
+              )}
+            </div>
           </div>
         )}
       </div>

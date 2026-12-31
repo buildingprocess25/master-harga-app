@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { requireRoleAction } from "@/lib/auth/require-role";
 import { getCabangWewenang } from "@/lib/services/kuorum-service";
 import { getDetailRiwayatHarga } from "@/lib/services/riwayat-harga-service";
+import { parsePaginationParams } from "@/lib/pagination";
 import type { EntitasRiwayatHargaKey } from "@/lib/riwayat-harga-util";
 import { DomainError } from "@/lib/services/transisi-tiket";
 import type { RoleUser } from "@/types";
@@ -43,10 +44,17 @@ export async function GET(request: NextRequest) {
       allowedCabangIds = wewenang === "SEMUA" ? undefined : wewenang;
     }
 
+    const { page, limit } = parsePaginationParams(sp, {
+      defaultLimit: 20,
+      maxLimit: 100,
+    });
+
     const data = await getDetailRiwayatHarga({
       entitas: entitasRaw as EntitasRiwayatHargaKey,
       targetId,
       allowedCabangIds,
+      page,
+      limit,
     });
 
     return NextResponse.json({ success: true, data });

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from "next/server";
 import prisma from "@/lib/prisma";
 import { getSessionUser } from "@/lib/auth/session";
+import { buildPaginationMeta, parsePaginationParams } from "@/lib/pagination";
 
 export async function GET(request: NextRequest) {
   try {
@@ -15,6 +16,10 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const divisiId = searchParams.get("divisiId");
     const search = searchParams.get("q")?.trim() || "";
+    const { page, limit } = parsePaginationParams(searchParams, {
+      defaultLimit: 50,
+      maxLimit: 100,
+    });
 
     const where: any = {};
     if (divisiId) {
@@ -30,10 +35,14 @@ export async function GET(request: NextRequest) {
       ];
     }
 
+    const total = await prisma.masterItem.count({ where });
+    const pagination = buildPaginationMeta(page, limit, total);
+
     const items = await prisma.masterItem.findMany({
       where,
       orderBy: { kodeItem: "asc" },
-      take: 50,
+      skip: pagination.skip,
+      take: pagination.limit,
       include: {
         divisi: {
           select: { kodeDivisi: true, namaDivisi: true },
@@ -44,6 +53,12 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       data: items,
+      pagination: {
+        page: pagination.page,
+        limit: pagination.limit,
+        total: pagination.total,
+        totalPages: pagination.totalPages,
+      },
     });
   } catch (error) {
     console.error("GET Master Item Error:", error);
