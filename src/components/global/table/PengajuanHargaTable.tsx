@@ -20,6 +20,7 @@ import {
 } from "@/lib/pagination";
 import { buatKodePaket, formatTanggal } from "@/lib/utils";
 import { exportToCSV, exportToExcel } from "@/lib/export-utils";
+import { triggerNavigationStart } from "@/components/global/NavigationProgressBar";
 import { TablePaginationFooter } from "@/components/global/TablePaginationFooter";
 
 import { CodeBadge } from "./atoms/CodeBadge";
@@ -361,7 +362,10 @@ export function PengajuanHargaTable({
                   return (
                     <tr
                       key={item.id || idx}
-                      onClick={() => router.push(detailLink)}
+                      onClick={() => {
+                        triggerNavigationStart();
+                        router.push(detailLink);
+                      }}
                       className={`bg-white hover:bg-slate-50 transition-colors cursor-pointer ${
                         isPendingBm ? "border-l-4 border-l-amber-500" : ""
                       }`}

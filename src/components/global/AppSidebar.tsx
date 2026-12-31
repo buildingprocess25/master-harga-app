@@ -1,6 +1,6 @@
 "use client";
 
-import React from "react";
+import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { usePathname } from "next/navigation";
@@ -27,6 +27,7 @@ import {
   FileText,
   ChevronLeft,
   ChevronRight,
+  Loader2,
   Sparkles,
   Table2,
 } from "lucide-react";
@@ -62,6 +63,11 @@ export function AppSidebar({
   onCloseMobile,
 }: AppSidebarProps) {
   const pathname = usePathname();
+  const [pendingHref, setPendingHref] = useState<string | null>(null);
+
+  useEffect(() => {
+    setPendingHref(null);
+  }, [pathname]);
 
   const getNavSections = (role?: RoleUser): NavSection[] => {
     switch (role) {
@@ -350,15 +356,23 @@ export function AppSidebar({
                     pathname.startsWith(item.href));
 
                 const Icon = item.icon;
+                const isPending = pendingHref === item.href && !isActive;
 
                 return (
                   <li key={iIdx}>
                     <Link
                       href={item.href}
-                      onClick={onCloseMobile}
+                      onClick={() => {
+                        if (item.href !== pathname) {
+                          setPendingHref(item.href);
+                        }
+                        onCloseMobile();
+                      }}
                       className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                         isActive
                           ? "bg-[#005BAC] text-white shadow-sm"
+                          : isPending
+                          ? "bg-slate-200 text-[#005BAC]"
                           : "text-slate-700 hover:bg-slate-100 hover:text-slate-900"
                       } ${isCollapsed ? "justify-center px-2" : ""}`}
                       title={isCollapsed ? item.label : undefined}
@@ -366,6 +380,9 @@ export function AppSidebar({
                       <Icon className="w-4 h-4 shrink-0" />
                       {!isCollapsed && (
                         <span className="flex-1 truncate">{item.label}</span>
+                      )}
+                      {!isCollapsed && isPending && (
+                        <Loader2 className="w-3.5 h-3.5 animate-spin text-[#005BAC] shrink-0" />
                       )}
 
                       {/* Badge Counter */}

@@ -1,13 +1,8 @@
+import { Suspense } from "react";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import {
-  ArrowLeft,
-  Building2,
-  Coins,
-  FileText,
-  Info,
-  MapPin,
-} from "lucide-react";
+import { ArrowLeft, Building2, Coins, FileText } from "lucide-react";
+import { DetailPengajuanSkeleton } from "@/components/global";
 import {
   evaluasiJikaKedaluwarsa,
   getDetailPenawaranKontraktor,
@@ -21,20 +16,21 @@ import { PengajuanTimelineBar } from "@/components/global/PengajuanTimelineBar";
 import { DetailSpesifikasi } from "@/components/global/DetailSpesifikasi";
 import { PengajuanHargaItem } from "@/types";
 
-export default async function DetailPenawaranPage({
-  params,
+async function DetailPenawaranContent({
+  id,
+  kontraktorId,
+  namaPerusahaanKontraktor,
 }: {
-  params: Promise<{ id: string }>;
+  id: string;
+  kontraktorId: string;
+  namaPerusahaanKontraktor?: string | null;
 }) {
-  const user = await requireKontraktor();
-  const { id } = await params;
-
   // Cek kepemilikan penawaran untuk PT kontraktor
-  const awal = await getDetailPenawaranKontraktor(id, user.kontraktorId);
+  const awal = await getDetailPenawaranKontraktor(id, kontraktorId);
   if (!awal) notFound();
   const evaluasi = await evaluasiJikaKedaluwarsa(id);
   const detail = evaluasi
-    ? await getDetailPenawaranKontraktor(id, user.kontraktorId)
+    ? await getDetailPenawaranKontraktor(id, kontraktorId)
     : awal;
   if (!detail) notFound();
 
@@ -44,7 +40,6 @@ export default async function DetailPenawaranPage({
     detail.statusTiket === "PENDING_KONTRAKTOR" &&
     voteAktif.statusVote === "MENUNGGU";
 
-  // Bentuk item untuk PengajuanTimelineBar dan DetailSpesifikasi
   const timelineItem: PengajuanHargaItem = {
     id: detail.tiketId,
     noTiket: detail.nomorTiket,
@@ -83,29 +78,18 @@ export default async function DetailPenawaranPage({
   };
 
   return (
-    <div className="space-y-6 max-w-6xl mx-auto pb-12">
-      {/* Navigasi Atas & Status Ringkas */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-2 border-b-2 border-slate-200">
-        <Link
-          href="/kontraktor"
-          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-[#005BAC] transition-colors"
-        >
-          <ArrowLeft className="w-4 h-4" />
-          <span>Kembali ke Daftar Penawaran</span>
-        </Link>
-
-        <div className="flex items-center gap-2">
-          <span className="text-xs font-bold text-slate-500">Cabang:</span>
-          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-[#005BAC] text-white">
-            <Building2 className="w-3.5 h-3.5" />
-            <span>{detail.namaCabang}</span>
+    <>
+      <div className="flex items-center justify-end gap-2">
+        <span className="text-xs font-bold text-slate-500">Cabang:</span>
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-xs font-bold bg-[#005BAC] text-white">
+          <Building2 className="w-3.5 h-3.5" />
+          <span>{detail.namaCabang}</span>
+        </span>
+        {voteAktif.putaran > 1 && (
+          <span className="inline-flex items-center px-2 py-1 rounded-lg text-xs font-bold bg-purple-700 text-white">
+            Putaran {voteAktif.putaran}
           </span>
-          {voteAktif.putaran > 1 && (
-            <span className="inline-flex items-center px-2 py-1 rounded-lg text-xs font-bold bg-purple-700 text-white">
-              Putaran {voteAktif.putaran}
-            </span>
-          )}
-        </div>
+        )}
       </div>
 
       {/* Stepper Timeline Siklus Hidup */}
@@ -133,20 +117,26 @@ export default async function DetailPenawaranPage({
         </div>
 
         <div className="flex items-center gap-3 flex-wrap">
-          {detail.statusTiket === "PENDING_KONTRAKTOR" && detail.deadlineVoting && (
-            <div className="bg-white border-2 border-slate-300 px-3.5 py-2 rounded-xl">
-              <span className="text-[10px] text-slate-500 font-bold uppercase block mb-1">
-                Batas Waktu Respon
-              </span>
-              <SlaCountdown deadline={detail.deadlineVoting} />
-            </div>
-          )}
+          {detail.statusTiket === "PENDING_KONTRAKTOR" &&
+            detail.deadlineVoting && (
+              <div className="bg-white border-2 border-slate-300 px-3.5 py-2 rounded-xl">
+                <span className="text-[10px] text-slate-500 font-bold uppercase block mb-1">
+                  Batas Waktu Respon
+                </span>
+                <SlaCountdown deadline={detail.deadlineVoting} />
+              </div>
+            )}
 
           <div className="bg-white border-2 border-slate-300 px-3.5 py-2 rounded-xl text-right">
             <span className="text-[10px] text-slate-500 font-bold uppercase block mb-1">
               Status Tiket
             </span>
-            <span className={cn("inline-block px-2.5 py-0.5 rounded-lg text-xs font-black shadow-2xs", status.badge)}>
+            <span
+              className={cn(
+                "inline-block px-2.5 py-0.5 rounded-lg text-xs font-black shadow-2xs",
+                status.badge
+              )}
+            >
               {status.label}
             </span>
           </div>
@@ -163,7 +153,7 @@ export default async function DetailPenawaranPage({
             Respon Perusahaan Anda
           </h3>
           <span className="text-xs font-semibold text-slate-600">
-            {user.namaPerusahaanKontraktor}
+            {namaPerusahaanKontraktor}
           </span>
         </div>
 
@@ -181,7 +171,8 @@ export default async function DetailPenawaranPage({
               voteAktif.statusVote !== "MENUNGGU" && (
                 <p className="text-xs text-slate-600 bg-slate-50 border-2 border-slate-200 rounded-xl p-3">
                   Respon perusahaan Anda sudah tersimpan. Keputusan kuorum akan
-                  ditetapkan setelah rekanan lainnya merespons atau batas waktu berakhir.
+                  ditetapkan setelah rekanan lainnya merespons atau batas waktu
+                  berakhir.
                 </p>
               )}
           </div>
@@ -209,6 +200,38 @@ export default async function DetailPenawaranPage({
           </div>
         </div>
       )}
+    </>
+  );
+}
+
+export default async function DetailPenawaranPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const user = await requireKontraktor();
+  const { id } = await params;
+
+  return (
+    <div className="space-y-6 max-w-6xl mx-auto pb-12">
+      {/* Navigasi Atas — Tampil Instan */}
+      <div className="flex items-center justify-between gap-4 pb-2 border-b-2 border-slate-200">
+        <Link
+          href="/kontraktor"
+          className="inline-flex items-center gap-2 text-xs font-bold text-slate-600 hover:text-[#005BAC] transition-colors"
+        >
+          <ArrowLeft className="w-4 h-4" />
+          <span>Kembali ke Daftar Penawaran</span>
+        </Link>
+      </div>
+
+      <Suspense key={id} fallback={<DetailPengajuanSkeleton />}>
+        <DetailPenawaranContent
+          id={id}
+          kontraktorId={user.kontraktorId}
+          namaPerusahaanKontraktor={user.namaPerusahaanKontraktor}
+        />
+      </Suspense>
     </div>
   );
 }

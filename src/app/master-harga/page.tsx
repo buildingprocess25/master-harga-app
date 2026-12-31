@@ -1,3 +1,5 @@
+import { Suspense } from "react";
+import { MetricsAndTableSkeleton } from "@/components/global";
 import { KontenKatalog, SearchParams } from "@/components/katalog/KontenKatalog";
 import { requireInternal } from "./_lib/require-internal";
 
@@ -7,5 +9,12 @@ export default async function KatalogMasterHargaPage({
   searchParams: Promise<SearchParams>;
 }) {
   await requireInternal();
-  return <KontenKatalog sp={await searchParams} basePath="/master-harga" />;
+  const sp = await searchParams;
+  const suspenseKey = JSON.stringify(sp);
+
+  return (
+    <Suspense key={suspenseKey} fallback={<MetricsAndTableSkeleton />}>
+      <KontenKatalog sp={sp} basePath="/master-harga" />
+    </Suspense>
+  );
 }
