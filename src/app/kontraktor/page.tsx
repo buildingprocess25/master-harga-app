@@ -169,7 +169,7 @@ export default async function KontraktorDashboardPage({
               href={`/kontraktor?tab=riwayat${query ? `&q=${query}` : ""}`}
               aktif={tab === "riwayat"}
               jumlah={riwayat.length}
-              label="Riwayat Keputusan"
+              label="Riwayat"
             />
           </div>
 

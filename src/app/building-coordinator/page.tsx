@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import {
   ClipboardList,
   AlertCircle,
@@ -17,209 +17,213 @@ import { ModalCatatanApprover } from "@/components/building-coordinator/ModalCat
 import { PengajuanHargaItem, UserSessionProfile } from "@/types";
 import { getStoredPengajuan } from "@/lib/pengajuanStorage";
 
+type BcTabKey = "siap_survei" | "revisi" | "diproses" | "selesai";
+
+const TAB_STATUS_MAP: Record<BcTabKey, string> = {
+  siap_survei: "SIAP_SURVEI",
+  revisi: "RETURNED_TO_BC",
+  diproses:
+    "PENDING_BM_MGR,PENDING_SB_SPECIALIST,PENDING_REGIONAL_MGR,PENDING_KONTRAKTOR,USULAN_KONTRAKTOR",
+  selesai: "RELEASED,DITOLAK,DITOLAK_KONTRAKTOR",
+};
+
+const TAB_META: Record<
+  BcTabKey,
+  {
+    title: string;
+    showHarga: boolean;
+    showCatatanReview: boolean;
+    emptyTitle: string;
+    emptyDescription: string;
+  }
+> = {
+  siap_survei: {
+    title: "Daftar Material Menunggu Survei Fisik 3 Toko",
+    showHarga: false,
+    showCatatanReview: false,
+    emptyTitle: "Tidak Ada Material Menunggu Survei",
+    emptyDescription:
+      "Semua material di cabang ini sudah disurvei atau belum diverifikasi oleh S&B Specialist.",
+  },
+  revisi: {
+    title: "Daftar Pengajuan Perlu Perbaikan Survei dari B&M Manager",
+    showHarga: true,
+    showCatatanReview: true,
+    emptyTitle: "Tidak Ada Tiket Revisi Survei",
+    emptyDescription:
+      "Tidak ada data survei toko yang dikembalikan oleh B&M Manager untuk diperbaiki.",
+  },
+  diproses: {
+    title: "Daftar Pengajuan Harga Sedang Diproses (Layer 1 - 4 Approval)",
+    showHarga: true,
+    showCatatanReview: false,
+    emptyTitle: "Belum Ada Pengajuan Diproses",
+    emptyDescription:
+      "Tidak ada survei harga yang sedang berjalan dalam rantai verifikasi bertingkat.",
+  },
+  selesai: {
+    title: "Daftar Harga Resmi Selesai & Rilis Master Katalog",
+    showHarga: true,
+    showCatatanReview: false,
+    emptyTitle: "Belum Ada Harga Selesai",
+    emptyDescription:
+      "Belum ada material yang telah menyelesaikan seluruh kuorum rekanan dan disahkan.",
+  },
+};
+
 export default function BuildingCoordinatorDashboardPage() {
-  // Tab State: 'siap_survei' | 'revisi' | 'diproses' | 'selesai'
-  const [activeTab, setActiveTab] = useState<
-    "siap_survei" | "revisi" | "diproses" | "selesai"
-  >("siap_survei");
+  const [activeTab, setActiveTab] = useState<BcTabKey>("siap_survei");
 
   // User & Data State
   const [user, setUser] = useState<UserSessionProfile | null>(null);
   const [items, setItems] = useState<PengajuanHargaItem[]>([]);
   const [isLoading, setIsLoading] = useState(true);
 
+  // Server-side Pagination & Counts
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(25);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [statusCounts, setStatusCounts] = useState<Record<string, number>>({});
+  const [kategoriOptions, setKategoriOptions] = useState<string[]>([]);
+  const [merkOptions, setMerkOptions] = useState<string[]>([]);
+
   // Modal Catatan Review Approver State
-  const [selectedCatatanItem, setSelectedCatatanItem] = useState<PengajuanHargaItem | null>(null);
+  const [selectedCatatanItem, setSelectedCatatanItem] =
+    useState<PengajuanHargaItem | null>(null);
   const [isCatatanModalOpen, setIsCatatanModalOpen] = useState(false);
 
   // Search & Filter State (strictly locked to user's branch, no branch dropdown)
   const [search, setSearch] = useState("");
+  const [debouncedSearch, setDebouncedSearch] = useState("");
   const [kategoriFilter, setKategoriFilter] = useState("all");
   const [merkFilter, setMerkFilter] = useState("all");
 
-  // Normalisasi Cabang
-  const normalizeCabang = (val?: string | null) => {
-    if (!val) return "";
-    return val
-      .toLowerCase()
-      .replace(/\bcabang\b/gi, "")
-      .replace(/\s+/g, " ")
-      .trim();
-  };
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(search.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [search]);
 
-  const isBranchMatch = (item: PengajuanHargaItem, userBranch: string) => {
-    const cleanUser = normalizeCabang(userBranch);
-    if (!cleanUser) return true;
-
-    const cleanItemCabang = normalizeCabang(item.cabang);
-    const cleanItemNamaCabang = normalizeCabang(item.namaCabang);
-
-    return (
-      cleanItemCabang.includes(cleanUser) ||
-      cleanUser.includes(cleanItemCabang) ||
-      cleanItemNamaCabang.includes(cleanUser) ||
-      cleanUser.includes(cleanItemNamaCabang)
-    );
-  };
-
-  // Load User Session & Pengajuan Data
-  const fetchData = async () => {
-    setIsLoading(true);
-    let currentCabang = "Cikokol";
-
-    try {
-      // 1. Fetch User Session
-      const userRes = await fetch("/api/auth/me?role=BUILDING_COORDINATOR");
-      if (userRes.ok) {
-        const userData = await userRes.json();
-        if (userData.success && userData.user) {
-          setUser(userData.user);
-          if (userData.user.namaCabang) {
-            currentCabang = userData.user.namaCabang;
+  useEffect(() => {
+    async function fetchUser() {
+      try {
+        const userRes = await fetch("/api/auth/me?role=BUILDING_COORDINATOR");
+        if (userRes.ok) {
+          const userData = await userRes.json();
+          if (userData.success && userData.user) {
+            setUser(userData.user);
           }
         }
+      } catch (err) {
+        console.warn("Gagal memuat sesi Building Coordinator:", err);
+      }
+    }
+    fetchUser();
+  }, []);
+
+  const fetchData = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const qs = new URLSearchParams();
+      qs.set("role", "BUILDING_COORDINATOR");
+      qs.set("statuses", TAB_STATUS_MAP[activeTab]);
+      qs.set("page", String(page));
+      qs.set("limit", String(limit));
+      if (kategoriFilter !== "all") qs.set("kategori", kategoriFilter);
+      if (merkFilter !== "all") qs.set("merk", merkFilter);
+      if (debouncedSearch) qs.set("q", debouncedSearch);
+      if (kategoriOptions.length === 0 || merkOptions.length === 0) {
+        qs.set("includeFilters", "1");
       }
 
-      // 2. Fetch Tickets from API
-      const res = await fetch("/api/pengajuan?role=BUILDING_COORDINATOR");
+      const res = await fetch(`/api/pengajuan?${qs.toString()}`, {
+        cache: "no-store",
+      });
       if (res.ok) {
         const json = await res.json();
-        if (json.success && Array.isArray(json.data) && json.data.length > 0) {
+        if (json.success && Array.isArray(json.data)) {
           setItems(json.data);
+          if (json.pagination) {
+            setTotal(json.pagination.total ?? json.data.length);
+            setTotalPages(Math.max(1, json.pagination.totalPages ?? 1));
+          } else {
+            setTotal(json.data.length);
+            setTotalPages(1);
+          }
+          if (json.statusCounts && typeof json.statusCounts === "object") {
+            setStatusCounts(json.statusCounts);
+          }
+          if (json.filterOptions) {
+            if (Array.isArray(json.filterOptions.kategori)) {
+              setKategoriOptions(json.filterOptions.kategori);
+            }
+            if (Array.isArray(json.filterOptions.merk)) {
+              setMerkOptions(json.filterOptions.merk);
+            }
+          }
           setIsLoading(false);
           return;
         }
       }
 
-      // Fallback ke localStorage jika API kosong/offline
-      const localData = getStoredPengajuan();
+      // Fallback ke localStorage jika API offline
+      const localData = getStoredPengajuan().filter((i) => i.status !== "DRAFT");
       setItems(localData);
+      setTotal(localData.length);
+      setTotalPages(Math.max(1, Math.ceil(localData.length / limit)));
     } catch (err) {
       console.warn("Gagal fetch data pengajuan:", err);
-      const localData = getStoredPengajuan();
+      const localData = getStoredPengajuan().filter((i) => i.status !== "DRAFT");
       setItems(localData);
+      setTotal(localData.length);
+      setTotalPages(Math.max(1, Math.ceil(localData.length / limit)));
     } finally {
       setIsLoading(false);
     }
-  };
+  }, [
+    activeTab,
+    page,
+    limit,
+    kategoriFilter,
+    merkFilter,
+    debouncedSearch,
+    kategoriOptions.length,
+    merkOptions.length,
+  ]);
 
   useEffect(() => {
     fetchData();
-  }, []);
+  }, [fetchData]);
 
-  const userCabang =
-    (user?.namaCabang || "Cikokol")
-      .replace(/\bcabang\b/gi, "")
-      .replace(/\s+/g, " ")
-      .trim() || "Cikokol";
-
-  // Filter Koleksi Data Berdasarkan Cabang Pengguna
-  const branchScopedItems = useMemo(() => {
-    return items.filter((item) => isBranchMatch(item, userCabang));
-  }, [items, userCabang]);
-
-  // Ekstrak Opsi Filter Kategori & Merk
-  const kategoriOptions = useMemo(() => {
-    const setKat = new Set<string>();
-    branchScopedItems.forEach((i) => {
-      if (i.kategori) setKat.add(i.kategori);
-    });
-    return Array.from(setKat);
-  }, [branchScopedItems]);
-
-  const merkOptions = useMemo(() => {
-    const setMerk = new Set<string>();
-    branchScopedItems.forEach((i) => {
-      if (i.merk) setMerk.add(i.merk);
-    });
-    return Array.from(setMerk);
-  }, [branchScopedItems]);
-
-  // Filter Helper
-  const applyFilters = (itemList: PengajuanHargaItem[]) => {
-    return itemList.filter((item) => {
-      if (kategoriFilter !== "all" && item.kategori !== kategoriFilter) {
-        return false;
-      }
-      if (merkFilter !== "all" && item.merk !== merkFilter) {
-        return false;
-      }
-      if (search.trim()) {
-        const q = search.toLowerCase();
-        const kode = (item.kode || item.kodeItem || item.noTiket || "").toLowerCase();
-        const nama = (item.item || item.namaItem || "").toLowerCase();
-        const merk = (item.merk || "").toLowerCase();
-        const kategori = (item.kategori || "").toLowerCase();
-        return (
-          kode.includes(q) ||
-          nama.includes(q) ||
-          merk.includes(q) ||
-          kategori.includes(q)
-        );
-      }
-      return true;
-    });
-  };
-
-  // 1. Data Siap Survei
-  const itemsSiapSurveiRaw = useMemo(() => {
-    return branchScopedItems.filter((item) => item.status === "SIAP_SURVEI");
-  }, [branchScopedItems]);
-  const itemsSiapSurvei = useMemo(
-    () => applyFilters(itemsSiapSurveiRaw),
-    [itemsSiapSurveiRaw, search, kategoriFilter, merkFilter]
-  );
-
-  // 2. Data Perlu Revisi Survei (RETURNED_TO_BC)
-  const itemsRevisiRaw = useMemo(() => {
-    return branchScopedItems.filter((item) => item.status === "RETURNED_TO_BC");
-  }, [branchScopedItems]);
-  const itemsRevisi = useMemo(
-    () => applyFilters(itemsRevisiRaw),
-    [itemsRevisiRaw, search, kategoriFilter, merkFilter]
-  );
-
-  // 3. Data Sedang Diproses (Layer 1 - 4 Approval)
-  const itemsDiprosesRaw = useMemo(() => {
-    return branchScopedItems.filter((item) => {
-      return (
-        item.status === "PENDING_BM_MGR" ||
-        item.status === "PENDING_SB_SPECIALIST" ||
-        item.status === "PENDING_REGIONAL_MGR" ||
-        item.status === "PENDING_KONTRAKTOR" ||
-        item.status === "USULAN_KONTRAKTOR"
-      );
-    });
-  }, [branchScopedItems]);
-  const itemsDiproses = useMemo(
-    () => applyFilters(itemsDiprosesRaw),
-    [itemsDiprosesRaw, search, kategoriFilter, merkFilter]
-  );
-
-  // 4. Data Selesai (Rilis, Ditolak, atau Gagal Kuorum)
-  const itemsSelesaiRaw = useMemo(() => {
-    return branchScopedItems.filter(
-      (item) =>
-        item.status === "RELEASED" ||
-        item.status === "DITOLAK" ||
-        item.status === "DITOLAK_KONTRAKTOR"
-    );
-  }, [branchScopedItems]);
-  const itemsSelesai = useMemo(
-    () => applyFilters(itemsSelesaiRaw),
-    [itemsSelesaiRaw, search, kategoriFilter, merkFilter]
-  );
+  const tabCounts = useMemo(() => {
+    const c = (k: string) => statusCounts[k] || 0;
+    return {
+      siap_survei: c("SIAP_SURVEI"),
+      revisi: c("RETURNED_TO_BC"),
+      diproses:
+        c("PENDING_BM_MGR") +
+        c("PENDING_SB_SPECIALIST") +
+        c("PENDING_REGIONAL_MGR") +
+        c("PENDING_KONTRAKTOR") +
+        c("USULAN_KONTRAKTOR"),
+      selesai: c("RELEASED") + c("DITOLAK") + c("DITOLAK_KONTRAKTOR"),
+    };
+  }, [statusCounts]);
 
   const handleResetFilters = () => {
     setSearch("");
+    setDebouncedSearch("");
     setKategoriFilter("all");
     setMerkFilter("all");
+    setPage(1);
   };
 
   const handleOpenCatatan = (item: PengajuanHargaItem) => {
     setSelectedCatatanItem(item);
     setIsCatatanModalOpen(true);
   };
+
+  const activeMeta = TAB_META[activeTab];
 
   return (
     <AppLayoutShell
@@ -240,14 +244,14 @@ export default function BuildingCoordinatorDashboardPage() {
             {
               key: "siap_survei",
               label: "Siap Survei",
-              count: itemsSiapSurveiRaw.length,
+              count: tabCounts.siap_survei,
               icon: <ClipboardList className="w-4 h-4" />,
               tone: "amber",
             },
             {
               key: "revisi",
               label: "Perlu Revisi",
-              count: itemsRevisiRaw.length,
+              count: tabCounts.revisi,
               icon: <AlertCircle className="w-4 h-4" />,
               tone: "red",
               alertBadge: true,
@@ -255,26 +259,28 @@ export default function BuildingCoordinatorDashboardPage() {
             {
               key: "diproses",
               label: "Diproses",
-              count: itemsDiprosesRaw.length,
+              count: tabCounts.diproses,
               icon: <Clock className="w-4 h-4" />,
               tone: "blue",
             },
             {
               key: "selesai",
               label: "Selesai",
-              count: itemsSelesaiRaw.length,
+              count: tabCounts.selesai,
               icon: <CheckCircle2 className="w-4 h-4" />,
               tone: "emerald",
             },
           ]}
           activeTab={activeTab}
-          onTabChange={(key) =>
-            setActiveTab(
-              key as "siap_survei" | "revisi" | "diproses" | "selesai"
-            )
-          }
+          onTabChange={(key) => {
+            setActiveTab(key as BcTabKey);
+            setPage(1);
+          }}
           searchValue={search}
-          onSearchChange={setSearch}
+          onSearchChange={(val) => {
+            setSearch(val);
+            setPage(1);
+          }}
           searchPlaceholder="Cari kode tiket, nama material, merk..."
           hasActiveFilters={Boolean(
             search || kategoriFilter !== "all" || merkFilter !== "all"
@@ -284,7 +290,10 @@ export default function BuildingCoordinatorDashboardPage() {
             <>
               <select
                 value={kategoriFilter}
-                onChange={(e) => setKategoriFilter(e.target.value)}
+                onChange={(e) => {
+                  setKategoriFilter(e.target.value);
+                  setPage(1);
+                }}
                 className="h-9 px-3 text-xs font-bold rounded-lg bg-white border-2 border-slate-300 text-slate-800 focus:border-[#005BAC] outline-none cursor-pointer"
               >
                 <option value="all">Semua Kategori</option>
@@ -297,7 +306,10 @@ export default function BuildingCoordinatorDashboardPage() {
 
               <select
                 value={merkFilter}
-                onChange={(e) => setMerkFilter(e.target.value)}
+                onChange={(e) => {
+                  setMerkFilter(e.target.value);
+                  setPage(1);
+                }}
                 className="h-9 px-3 text-xs font-bold rounded-lg bg-white border-2 border-slate-300 text-slate-800 focus:border-[#005BAC] outline-none cursor-pointer"
               >
                 <option value="all">Semua Merk</option>
@@ -311,75 +323,34 @@ export default function BuildingCoordinatorDashboardPage() {
           }
         />
 
-        {/* Tabel Data Sesuai Tab Aktif */}
-        {activeTab === "siap_survei" && (
-          <PengajuanHargaTable
-            items={itemsSiapSurvei}
-            loading={isLoading}
-            title="Daftar Material Menunggu Survei Fisik 3 Toko"
-            showTanggal={true}
-            showCabang={false}
-            showStatus={true}
-            showHarga={false}
-            showCatatanReview={false}
-            emptyTitle="Tidak Ada Material Menunggu Survei"
-            emptyDescription="Semua material di cabang ini sudah disurvei atau belum diverifikasi oleh S&B Specialist."
-            onResetFilter={handleResetFilters}
-            getDetailHref={(item) => `/building-coordinator/${item.id}`}
-          />
-        )}
-
-        {activeTab === "revisi" && (
-          <PengajuanHargaTable
-            items={itemsRevisi}
-            loading={isLoading}
-            title="Daftar Pengajuan Perlu Perbaikan Survei dari B&M Manager"
-            showTanggal={true}
-            showCabang={false}
-            showStatus={true}
-            showHarga={true}
-            showCatatanReview={true}
-            onViewCatatan={(item) => handleOpenCatatan(item)}
-            emptyTitle="Tidak Ada Tiket Revisi Survei"
-            emptyDescription="Tidak ada data survei toko yang dikembalikan oleh B&M Manager untuk diperbaiki."
-            onResetFilter={handleResetFilters}
-            getDetailHref={(item) => `/building-coordinator/${item.id}`}
-          />
-        )}
-
-        {activeTab === "diproses" && (
-          <PengajuanHargaTable
-            items={itemsDiproses}
-            loading={isLoading}
-            title="Daftar Pengajuan Harga Sedang Diproses (Layer 1 - 4 Approval)"
-            showTanggal={true}
-            showCabang={false}
-            showStatus={true}
-            showHarga={true}
-            showCatatanReview={false}
-            emptyTitle="Belum Ada Pengajuan Diproses"
-            emptyDescription="Tidak ada survei harga yang sedang berjalan dalam rantai verifikasi bertingkat."
-            onResetFilter={handleResetFilters}
-            getDetailHref={(item) => `/building-coordinator/${item.id}`}
-          />
-        )}
-
-        {activeTab === "selesai" && (
-          <PengajuanHargaTable
-            items={itemsSelesai}
-            loading={isLoading}
-            title="Daftar Harga Resmi Selesai &amp; Rilis Master Katalog"
-            showTanggal={true}
-            showCabang={false}
-            showStatus={true}
-            showHarga={true}
-            showCatatanReview={false}
-            emptyTitle="Belum Ada Harga Selesai"
-            emptyDescription="Belum ada material yang telah menyelesaikan seluruh kuorum rekanan dan disahkan."
-            onResetFilter={handleResetFilters}
-            getDetailHref={(item) => `/building-coordinator/${item.id}`}
-          />
-        )}
+        <PengajuanHargaTable
+          items={items}
+          loading={isLoading}
+          title={activeMeta.title}
+          showTanggal={true}
+          showCabang={false}
+          showStatus={true}
+          showHarga={activeMeta.showHarga}
+          showCatatanReview={activeMeta.showCatatanReview}
+          onViewCatatan={
+            activeTab === "revisi" ? (item) => handleOpenCatatan(item) : undefined
+          }
+          emptyTitle={activeMeta.emptyTitle}
+          emptyDescription={activeMeta.emptyDescription}
+          onResetFilter={handleResetFilters}
+          getDetailHref={(item) => `/building-coordinator/${item.id}`}
+          pagination={{
+            page,
+            limit,
+            total,
+            totalPages,
+            onPageChange: setPage,
+            onLimitChange: (nextLimit) => {
+              setLimit(nextLimit);
+              setPage(1);
+            },
+          }}
+        />
       </div>
 
       {/* Modal Catatan Pengembalian Survei */}

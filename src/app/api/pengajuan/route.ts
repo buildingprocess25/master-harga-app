@@ -45,21 +45,47 @@ export async function GET(request: NextRequest) {
     const { searchParams } = new URL(request.url);
     const divisiId = searchParams.get("divisiId");
     const status = searchParams.get("status");
+    const statusesParam = searchParams.get("statuses");
     const cakupan = searchParams.get("cakupan");
     const cabangParam = searchParams.get("cabang");
+    const kategoriParam = searchParams.get("kategori")?.trim() || "";
+    const merkParam = searchParams.get("merk")?.trim() || "";
     const search = searchParams.get("q")?.trim() || "";
+    const includeFilters =
+      searchParams.get("includeFilters") === "1" ||
+      searchParams.get("includeFilters") === "true";
 
-    const where: any = {};
+    const parsedPage = Number.parseInt(searchParams.get("page") || "1", 10);
+    const page = Number.isFinite(parsedPage) && parsedPage > 0 ? parsedPage : 1;
+    const parsedLimit = Number.parseInt(searchParams.get("limit") || "25", 10);
+    const limit =
+      Number.isFinite(parsedLimit) && parsedLimit > 0
+        ? Math.min(100, parsedLimit)
+        : 25;
+
+    const validStatuses = new Set<string>([
+      "DRAFT",
+      "DIAJUKAN",
+      "SIAP_SURVEI",
+      "PENDING_BM_MGR",
+      "PENDING_SB_SPECIALIST",
+      "PENDING_REGIONAL_MGR",
+      "PENDING_KONTRAKTOR",
+      "USULAN_KONTRAKTOR",
+      "DITOLAK_KONTRAKTOR",
+      "PERLU_REVISI",
+      "RETURNED_TO_BC",
+      "DITOLAK",
+      "RELEASED",
+    ]);
+
+    const baseWhere: Record<string, any> = {};
 
     // Jika role adalah BM_MANAGER atau BUILDING_COORDINATOR, wajib dikunci ke cabang pengguna saja
     if (user && (user.role === "BM_MANAGER" || user.role === "BUILDING_COORDINATOR")) {
       if (user.cabangId) {
-        where.cabangId = user.cabangId;
+        baseWhere.cabangId = user.cabangId;
       }
-    } else if (cabangParam && cabangParam !== "all") {
-      where.cabang = {
-        namaCabang: { contains: cabangParam, mode: "insensitive" },
-      };
     } else if (
       user &&
       user.role !== "ADMIN" &&
@@ -68,21 +94,66 @@ export async function GET(request: NextRequest) {
       user.cabangId
     ) {
       // Jika tidak ada query spesifik, default ke cabang pengguna
-      where.cabangId = user.cabangId;
+      baseWhere.cabangId = user.cabangId;
     }
 
     if (divisiId && divisiId !== "ALL") {
-      where.divisiId = divisiId;
-    }
-
-    if (status && status !== "ALL") {
-      where.status = status as StatusPengajuanHarga;
-    } else {
-      where.status = { not: "DRAFT" };
+      baseWhere.divisiId = divisiId;
     }
 
     if (cakupan && cakupan !== "ALL") {
-      where.cakupanHarga = cakupan as CakupanHarga;
+      baseWhere.cakupanHarga = cakupan as CakupanHarga;
+    }
+
+    const explicitDraftRequested =
+      status === "DRAFT" ||
+      (statusesParam
+        ? statusesParam
+            .split(",")
+            .map((s) => s.trim())
+            .includes("DRAFT")
+        : false);
+
+    if (!explicitDraftRequested) {
+      baseWhere.status = { not: "DRAFT" };
+    }
+
+    const where: Record<string, any> = { ...baseWhere };
+
+    // Filter cabang dari dropdown (khusus role lintas cabang)
+    if (
+      cabangParam &&
+      cabangParam !== "all" &&
+      !(user && (user.role === "BM_MANAGER" || user.role === "BUILDING_COORDINATOR"))
+    ) {
+      where.cabang = {
+        namaCabang: { contains: cabangParam, mode: "insensitive" },
+      };
+    }
+
+    if (statusesParam && statusesParam.trim()) {
+      const statusList = statusesParam
+        .split(",")
+        .map((s) => s.trim())
+        .filter((s): s is StatusPengajuanHarga => validStatuses.has(s));
+      if (statusList.length === 1) {
+        where.status = statusList[0];
+      } else if (statusList.length > 1) {
+        where.status = { in: statusList };
+      }
+    } else if (status && status !== "ALL" && validStatuses.has(status)) {
+      where.status = status as StatusPengajuanHarga;
+    }
+
+    const masterItemWhere: Record<string, any> = {};
+    if (kategoriParam && kategoriParam !== "all") {
+      masterItemWhere.kategori = kategoriParam;
+    }
+    if (merkParam && merkParam !== "all") {
+      masterItemWhere.merk = merkParam;
+    }
+    if (Object.keys(masterItemWhere).length > 0) {
+      where.masterItem = masterItemWhere;
     }
 
     if (search) {
@@ -90,13 +161,71 @@ export async function GET(request: NextRequest) {
         { nomorTiket: { contains: search, mode: "insensitive" } },
         { masterItem: { namaItem: { contains: search, mode: "insensitive" } } },
         { masterItem: { kodeItem: { contains: search, mode: "insensitive" } } },
+        { masterItem: { kodeMaster: { contains: search, mode: "insensitive" } } },
         { masterItem: { merk: { contains: search, mode: "insensitive" } } },
+        { cabang: { namaCabang: { contains: search, mode: "insensitive" } } },
       ];
     }
+
+    const [total, statusGroups, filterRows] = await Promise.all([
+      prisma.pengajuanHarga.count({ where }),
+      prisma.pengajuanHarga.groupBy({
+        by: ["status"],
+        where: baseWhere,
+        _count: { _all: true },
+      }),
+      includeFilters
+        ? Promise.all([
+            prisma.cabang.findMany({
+              where: { isActive: true },
+              select: { namaCabang: true },
+              orderBy: { namaCabang: "asc" },
+            }),
+            prisma.masterItem.findMany({
+              distinct: ["kategori"],
+              select: { kategori: true },
+              orderBy: { kategori: "asc" },
+            }),
+            prisma.masterItem.findMany({
+              distinct: ["merk"],
+              select: { merk: true },
+              orderBy: { merk: "asc" },
+            }),
+          ])
+        : Promise.resolve(null),
+    ]);
+
+    const statusCounts: Record<string, number> = {};
+    for (const g of statusGroups) {
+      statusCounts[g.status] = g._count._all;
+    }
+
+    const filterOptions = filterRows
+      ? {
+          cabang: Array.from(
+            new Set(
+              filterRows[0]
+                .map((c) => c.namaCabang.replace(/^(cabang\s*)+/i, "").trim())
+                .filter(Boolean)
+            )
+          ),
+          kategori: Array.from(
+            new Set(filterRows[1].map((m) => (m.kategori || "").trim()).filter(Boolean))
+          ),
+          merk: Array.from(
+            new Set(filterRows[2].map((m) => (m.merk || "").trim()).filter(Boolean))
+          ),
+        }
+      : undefined;
+
+    const totalPages = Math.max(1, Math.ceil(total / limit));
+    const safePage = Math.min(page, totalPages);
 
     const items = await prisma.pengajuanHarga.findMany({
       where,
       orderBy: { tanggalPengajuan: "desc" },
+      skip: (safePage - 1) * limit,
+      take: limit,
       include: {
         divisi: { select: { id: true, kodeDivisi: true, namaDivisi: true } },
         cabang: { select: { id: true, kodeCabang: true, namaCabang: true } },
@@ -172,6 +301,14 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       data: formattedData,
+      pagination: {
+        page: safePage,
+        limit,
+        total,
+        totalPages,
+      },
+      statusCounts,
+      ...(filterOptions ? { filterOptions } : {}),
     });
   } catch (error) {
     console.error("GET Pengajuan Error:", error);

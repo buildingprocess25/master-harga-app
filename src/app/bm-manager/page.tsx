@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useState, useEffect, useMemo } from "react";
+import React, { useState, useEffect, useMemo, useCallback } from "react";
 import {
   Layers,
   ShieldCheck,
@@ -60,8 +60,21 @@ export default function BMManagerPage() {
     implementasi: "all",
   });
 
-  // Loading state
+  // Loading state & Server-side Pagination
   const [isLoading, setIsLoading] = useState(false);
+  const [page, setPage] = useState(1);
+  const [limit, setLimit] = useState(25);
+  const [total, setTotal] = useState(0);
+  const [totalPages, setTotalPages] = useState(1);
+  const [statusCounts, setStatusCounts] = useState<Record<string, number>>({});
+  const [categories, setCategories] = useState<string[]>([]);
+  const [brands, setBrands] = useState<string[]>([]);
+  const [debouncedSearch, setDebouncedSearch] = useState("");
+
+  useEffect(() => {
+    const timer = setTimeout(() => setDebouncedSearch(filters.search.trim()), 250);
+    return () => clearTimeout(timer);
+  }, [filters.search]);
 
   // Helper normalisasi nama cabang agar "Cabang Cikokol" dan "Cikokol" selalu saling cocok
   const normalizeCabang = (val?: string | null) => {
@@ -109,14 +122,47 @@ export default function BMManagerPage() {
     fetchUserSession();
   }, []);
 
-  // Load Data dari Route Handler /api/pengajuan (dengan fallback localStorage)
-  const fetchItems = async () => {
+  // Load Data dari Route Handler /api/pengajuan (server-side pagination)
+  const fetchItems = useCallback(async () => {
     setIsLoading(true);
     try {
-      const res = await fetch("/api/pengajuan");
+      const qs = new URLSearchParams();
+      qs.set("page", String(page));
+      qs.set("limit", String(limit));
+      if (activeTab === "approvals") {
+        qs.set("status", "PENDING_BM_MGR");
+      }
+      if (filters.kategori !== "all") qs.set("kategori", filters.kategori);
+      if (filters.merk && filters.merk !== "all") qs.set("merk", filters.merk);
+      if (debouncedSearch) qs.set("q", debouncedSearch);
+      if (categories.length === 0 || brands.length === 0) {
+        qs.set("includeFilters", "1");
+      }
+
+      const res = await fetch(`/api/pengajuan?${qs.toString()}`, {
+        cache: "no-store",
+      });
       const json = await res.json();
       if (json.success && Array.isArray(json.data)) {
         setItems(json.data);
+        if (json.pagination) {
+          setTotal(json.pagination.total ?? json.data.length);
+          setTotalPages(Math.max(1, json.pagination.totalPages ?? 1));
+        } else {
+          setTotal(json.data.length);
+          setTotalPages(1);
+        }
+        if (json.statusCounts && typeof json.statusCounts === "object") {
+          setStatusCounts(json.statusCounts);
+        }
+        if (json.filterOptions) {
+          if (Array.isArray(json.filterOptions.kategori)) {
+            setCategories(json.filterOptions.kategori);
+          }
+          if (Array.isArray(json.filterOptions.merk)) {
+            setBrands(json.filterOptions.merk);
+          }
+        }
         saveStoredPengajuan(json.data);
         setIsLoading(false);
         return;
@@ -127,12 +173,23 @@ export default function BMManagerPage() {
 
     const stored = getStoredPengajuan().filter((i) => i.status !== "DRAFT");
     setItems(stored);
+    setTotal(stored.length);
+    setTotalPages(Math.max(1, Math.ceil(stored.length / limit)));
     setIsLoading(false);
-  };
+  }, [
+    activeTab,
+    page,
+    limit,
+    filters.kategori,
+    filters.merk,
+    debouncedSearch,
+    categories.length,
+    brands.length,
+  ]);
 
   useEffect(() => {
     fetchItems();
-  }, []);
+  }, [fetchItems]);
 
   // Tangkap query ?aktivasiMasterItemId=... dari halaman Katalog Harga BNM
   useEffect(() => {
@@ -162,14 +219,15 @@ export default function BMManagerPage() {
       });
   }, []);
 
-  // Dropdown Categories & Brands
-  const categories = useMemo(() => {
-    return Array.from(new Set(items.map((i) => i.kategori).filter(Boolean)));
-  }, [items]);
+  const totalMaterialsCount = useMemo(() => {
+    const vals = Object.entries(statusCounts)
+      .filter(([status]) => status !== "DRAFT")
+      .map(([, cnt]) => cnt);
+    if (vals.length === 0) return total;
+    return vals.reduce((acc, n) => acc + n, 0);
+  }, [statusCounts, total]);
 
-  const brands = useMemo(() => {
-    return Array.from(new Set(items.map((i) => i.merk).filter(Boolean)));
-  }, [items]);
+  const totalApprovalsCount = statusCounts.PENDING_BM_MGR || 0;
 
   // Filtered Items untuk Tab "Pengajuan Spesifikasi" (Ketat hanya cabang B&M Manager)
   const filteredMaterials = useMemo(() => {
@@ -177,78 +235,27 @@ export default function BMManagerPage() {
       if (item.status === "DRAFT") {
         return false;
       }
-
-      // Pembatasan cabang: Hanya cabang operasional B&M Manager
       if (!isBranchMatch(item, userCabang)) {
         return false;
       }
-
-      if (filters.search.trim()) {
-        const q = filters.search.toLowerCase();
-        const kode = (item.kode || item.kodeItem || item.noTiket || "").toLowerCase();
-        const kodeMaster = (item.kodeMaster || "").toLowerCase();
-        const nama = (item.item || item.namaItem || "").toLowerCase();
-        const merk = (item.merk || "").toLowerCase();
-        const tipe = (item.tipe || "").toLowerCase();
-        const warna = (item.warna || "").toLowerCase();
-        const lokasi = (Array.isArray(item.lokasi) ? item.lokasi.join(" ") : (item.lokasi || "")).toLowerCase();
-        const kat = (item.kategori || "").toLowerCase();
-        const cab = (item.cabang || item.namaCabang || "").toLowerCase();
-        const desc = (item.deskripsiOtomatis || "").toLowerCase();
-
-        const match =
-          kode.includes(q) ||
-          kodeMaster.includes(q) ||
-          nama.includes(q) ||
-          merk.includes(q) ||
-          tipe.includes(q) ||
-          warna.includes(q) ||
-          lokasi.includes(q) ||
-          kat.includes(q) ||
-          cab.includes(q) ||
-          desc.includes(q);
-
-        if (!match) return false;
-      }
-
-      if (filters.kategori !== "all" && item.kategori !== filters.kategori) return false;
-      if (filters.merk && filters.merk !== "all" && item.merk !== filters.merk) return false;
       if (filters.implementasi && filters.implementasi !== "all") {
-        const impStr = Array.isArray(item.implementasi) ? item.implementasi.join(", ") : (item.implementasi || "");
-        if (!impStr.toLowerCase().includes(filters.implementasi.toLowerCase())) return false;
+        const impStr = Array.isArray(item.implementasi)
+          ? item.implementasi.join(", ")
+          : item.implementasi || "";
+        if (!impStr.toLowerCase().includes(filters.implementasi.toLowerCase())) {
+          return false;
+        }
       }
-
       return true;
     });
-  }, [items, filters, userCabang]);
+  }, [items, filters.implementasi, userCabang]);
 
-  // Items Pending Approval Layer 1 (Survei Harga dari Building Coordinator)
-  const pendingApprovals = useMemo(() => {
+  const filteredPendingApprovals = useMemo(() => {
     return items.filter((i) => {
       if (i.status !== "PENDING_BM_MGR") return false;
       return isBranchMatch(i, userCabang);
     });
   }, [items, userCabang]);
-
-  const filteredPendingApprovals = useMemo(() => {
-    if (!filters.search.trim()) return pendingApprovals;
-    const q = filters.search.toLowerCase();
-    return pendingApprovals.filter((i) => {
-      const kode = (i.kode || i.kodeItem || i.noTiket || "").toLowerCase();
-      const nama = (i.item || i.namaItem || "").toLowerCase();
-      const merk = (i.merk || "").toLowerCase();
-      const lokasi = (Array.isArray(i.lokasi) ? i.lokasi.join(" ") : (i.lokasi || "")).toLowerCase();
-      const cab = (i.cabang || i.namaCabang || "").toLowerCase();
-
-      return (
-        kode.includes(q) ||
-        nama.includes(q) ||
-        merk.includes(q) ||
-        lokasi.includes(q) ||
-        cab.includes(q)
-      );
-    });
-  }, [pendingApprovals, filters.search]);
 
   // Handlers
   const handleOpenCatatanModal = (item: PengajuanHargaItem) => {
@@ -442,6 +449,8 @@ export default function BMManagerPage() {
       merk: "all",
       implementasi: "all",
     });
+    setDebouncedSearch("");
+    setPage(1);
   };
 
   return (
@@ -515,25 +524,29 @@ export default function BMManagerPage() {
             {
               key: "materials",
               label: "Pengajuan Spesifikasi",
-              count: filteredMaterials.length,
+              count: totalMaterialsCount,
               icon: <Layers className="w-4 h-4" />,
               tone: "red",
             },
             {
               key: "approvals",
               label: "Persetujuan Harga",
-              count: pendingApprovals.length,
+              count: totalApprovalsCount,
               icon: <ShieldCheck className="w-4 h-4" />,
               tone: "amber",
               alertBadge: true,
             },
           ]}
           activeTab={activeTab}
-          onTabChange={(key) => setActiveTab(key as "materials" | "approvals")}
+          onTabChange={(key) => {
+            setActiveTab(key as "materials" | "approvals");
+            setPage(1);
+          }}
           searchValue={filters.search}
-          onSearchChange={(val) =>
-            setFilters((prev) => ({ ...prev, search: val }))
-          }
+          onSearchChange={(val) => {
+            setFilters((prev) => ({ ...prev, search: val }));
+            setPage(1);
+          }}
           searchPlaceholder="Cari kode, material, merk, kategori..."
           hasActiveFilters={Boolean(
             filters.search ||
@@ -547,9 +560,10 @@ export default function BMManagerPage() {
               <>
                 <select
                   value={filters.kategori}
-                  onChange={(e) =>
-                    setFilters((prev) => ({ ...prev, kategori: e.target.value }))
-                  }
+                  onChange={(e) => {
+                    setFilters((prev) => ({ ...prev, kategori: e.target.value }));
+                    setPage(1);
+                  }}
                   className="h-9 px-3 rounded-lg text-xs border-2 border-slate-300 bg-white text-slate-800 font-bold focus:border-[#005BAC] focus:outline-none cursor-pointer"
                 >
                   <option value="all">Semua Kategori</option>
@@ -562,9 +576,10 @@ export default function BMManagerPage() {
 
                 <select
                   value={filters.merk}
-                  onChange={(e) =>
-                    setFilters((prev) => ({ ...prev, merk: e.target.value }))
-                  }
+                  onChange={(e) => {
+                    setFilters((prev) => ({ ...prev, merk: e.target.value }));
+                    setPage(1);
+                  }}
                   className="h-9 px-3 rounded-lg text-xs border-2 border-slate-300 bg-white text-slate-800 font-bold focus:border-[#005BAC] focus:outline-none cursor-pointer"
                 >
                   <option value="all">Semua Merk</option>
@@ -600,6 +615,7 @@ export default function BMManagerPage() {
         {activeTab === "materials" && (
           <PengajuanHargaTable
             items={filteredMaterials}
+            loading={isLoading}
             showStatus={true}
             showHarga={false}
             title={`Daftar Spesifikasi Material - ${userCabang}`}
@@ -607,6 +623,17 @@ export default function BMManagerPage() {
             onResetFilter={handleResetFilters}
             onViewCatatan={handleOpenCatatanModal}
             exportFilename={`Spesifikasi_Material_Cabang_${userCabang}`}
+            pagination={{
+              page,
+              limit,
+              total,
+              totalPages,
+              onPageChange: setPage,
+              onLimitChange: (nextLimit) => {
+                setLimit(nextLimit);
+                setPage(1);
+              },
+            }}
           />
         )}
 
@@ -614,6 +641,7 @@ export default function BMManagerPage() {
         {activeTab === "approvals" && (
           <PengajuanHargaTable
             items={filteredPendingApprovals}
+            loading={isLoading}
             showStatus={true}
             showHarga={true}
             title={`Daftar Persetujuan Harga - ${userCabang}`}
@@ -621,6 +649,17 @@ export default function BMManagerPage() {
             getDetailHref={(item) => `/bm-manager/${item.id}`}
             onViewCatatan={handleOpenCatatanModal}
             exportFilename={`Persetujuan_Harga_Cabang_${userCabang}`}
+            pagination={{
+              page,
+              limit,
+              total,
+              totalPages,
+              onPageChange: setPage,
+              onLimitChange: (nextLimit) => {
+                setLimit(nextLimit);
+                setPage(1);
+              },
+            }}
           />
         )}
       </div>
