@@ -1783,8 +1783,11 @@ export function TambahPengajuanModal({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 overflow-y-auto">
-      <div className="bg-white rounded-2xl border-2 border-slate-300 shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150 my-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-3 sm:p-4 bg-black/60 overflow-hidden">
+      <form
+        onSubmit={handleSubmit}
+        className="bg-white rounded-2xl border-2 border-slate-300 shadow-2xl w-full max-w-5xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150"
+      >
         {/* Header Modal (Solid Standard) */}
         <div className="px-5 py-4 border-b-2 border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-slate-50 shrink-0">
           <div>
@@ -1852,8 +1855,7 @@ export function TambahPengajuanModal({
         )}
 
         {/* Scrollable Form Body + Sticky Footer */}
-        <form onSubmit={handleSubmit} className="flex-1 flex flex-col min-h-0">
-          <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-5">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-5 sm:p-6 space-y-5">
           {/* Divisi Target Pengaktifan (Global Scope untuk Pengajuan Baru) */}
           {!itemToEdit && (
             <div className="bg-slate-50 p-4 rounded-xl border-2 border-slate-300 space-y-3 shadow-2xs">
@@ -2733,7 +2735,6 @@ export function TambahPengajuanModal({
             </div>
           </div>
         </form>
-      </div>
     </div>
   );
 }

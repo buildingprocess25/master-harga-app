@@ -41,7 +41,7 @@ export function RiwayatAuditCard({ riwayat }: { riwayat: EntriRiwayat[] }) {
         </h2>
       </div>
       {riwayat.length === 0 ? (
-        <p className="px-4 py-5 text-xs text-slate-500">Belum ada riwayat keputusan pada tiket ini.</p>
+        <p className="px-4 py-5 text-xs text-slate-500">Belum ada riwayat.</p>
       ) : (
         <ol className="divide-y divide-slate-100">
           {riwayat.map((r) => (

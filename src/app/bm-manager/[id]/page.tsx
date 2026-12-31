@@ -20,6 +20,7 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 import { AppLayoutShell } from "@/components/global/AppLayoutShell";
+import { DetailPengajuanSkeleton } from "@/components/global/LoadingSkeletons";
 import { PengajuanTimelineBar } from "@/components/global/PengajuanTimelineBar";
 import { DetailSpesifikasi } from "@/components/global/DetailSpesifikasi";
 import { RincianSurvei3TokoCard } from "@/components/global/RincianSurvei3TokoCard";
@@ -414,11 +415,7 @@ export default function BMManagerReviewDetailPage({
   if (loading) {
     return (
       <AppLayoutShell>
-        <div className="min-h-[50vh] flex items-center justify-center">
-          <div className="text-center text-slate-500 text-xs font-semibold">
-            Memuat data tiket...
-          </div>
-        </div>
+        <DetailPengajuanSkeleton />
       </AppLayoutShell>
     );
   }
@@ -489,9 +486,9 @@ export default function BMManagerReviewDetailPage({
         {/* 1. Alur Tahapan & Progress Tracker */}
         <PengajuanTimelineBar item={item} />
 
-        {/* 2. Konten Utama & Sticky Rail Keputusan */}
-        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_360px] gap-5 items-start">
-          {/* Kolom Kiri: Spesifikasi & Survei */}
+        {/* 2. Konten Utama & Panel Keputusan di Bawah */}
+        <div className="space-y-4">
+          {/* Spesifikasi & Survei */}
           <div className="space-y-4 min-w-0">
             <DetailSpesifikasi item={item} showDeskripsi={true} />
 
@@ -708,8 +705,8 @@ export default function BMManagerReviewDetailPage({
             )}
           </div>
 
-          {/* Kolom Kanan Sticky: Ringkasan Status & Panel Keputusan */}
-          <aside className="xl:sticky xl:top-20 space-y-4">
+          {/* Ringkasan Status & Panel Keputusan di Bawah */}
+          <div className="space-y-4">
             {/* Ringkasan Tiket (Tanpa Margin) */}
             <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 shadow-2xs space-y-3">
               <div className="flex items-center justify-between gap-2 pb-2.5 border-b-2 border-slate-200">
@@ -816,12 +813,12 @@ export default function BMManagerReviewDetailPage({
                   )}
                 </div>
 
-                <div className="flex flex-col gap-2 pt-1">
+                <div className="flex flex-wrap items-center justify-end gap-2.5 pt-1">
                   <button
                     type="button"
                     onClick={handleSetujui}
                     disabled={isSubmitting}
-                    className="w-full bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs h-10 px-4 font-black shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
+                    className="w-full sm:w-auto bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-xs h-10 px-5 font-black shadow-2xs flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
                   >
                     <CheckCircle2 className="w-4 h-4" />
                     <span>Setujui Survei</span>
@@ -831,7 +828,7 @@ export default function BMManagerReviewDetailPage({
                     type="button"
                     onClick={handleRevisi}
                     disabled={isSubmitting}
-                    className="w-full bg-white border-2 border-amber-600 text-amber-700 hover:bg-amber-600 hover:text-white rounded-xl text-xs h-9 px-4 font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
+                    className="w-full sm:w-auto bg-white border-2 border-amber-600 text-amber-700 hover:bg-amber-600 hover:text-white rounded-xl text-xs h-10 px-5 font-bold flex items-center justify-center gap-1.5 cursor-pointer transition-colors disabled:opacity-50"
                   >
                     <RotateCcw className="w-3.5 h-3.5" />
                     <span>Revisi ke BC</span>
@@ -858,7 +855,7 @@ export default function BMManagerReviewDetailPage({
                 )}
               </div>
             ) : null}
-          </aside>
+          </div>
         </div>
       </div>
 

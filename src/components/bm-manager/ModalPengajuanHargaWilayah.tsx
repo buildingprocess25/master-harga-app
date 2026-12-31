@@ -13,6 +13,7 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 import { RincianSurvei3TokoCard } from "@/components/global/RincianSurvei3TokoCard";
+import { ModalContentSkeleton } from "@/components/global/LoadingSkeletons";
 import { hitungAhsp } from "@/lib/kalkulasi-ahsp";
 import {
   MAX_TOKO_SURVEI,
@@ -365,9 +366,8 @@ export function ModalPengajuanHargaWilayah({
         </div>
 
         {loading ? (
-          <div className="p-12 flex items-center justify-center gap-2 text-xs font-bold text-slate-600">
-            <Loader2 className="w-4 h-4 animate-spin text-[#005BAC]" />
-            <span>Memuat komponen &amp; daftar toko...</span>
+          <div className="p-5 overflow-y-auto flex-1">
+            <ModalContentSkeleton rows={4} />
           </div>
         ) : !data ? (
           <div className="p-6 space-y-3 text-center">

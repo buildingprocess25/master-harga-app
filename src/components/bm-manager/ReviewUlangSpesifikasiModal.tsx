@@ -33,6 +33,7 @@ import {
   type StoreSurveiWilayahInput,
 } from "@/lib/wilayah-ahsp";
 import { cn, formatRupiah, getInisialDivisi, parseNilaiDanSatuan } from "@/lib/utils";
+import { SkeletonBar } from "@/components/global/LoadingSkeletons";
 
 interface KomponenReviewTemplate {
   id: string;
@@ -714,9 +715,9 @@ export function ReviewUlangSpesifikasiModal({
               Pilih Item Aktif di Cabang {cabangName} <span className="text-red-600">*</span>
             </label>
             {loading ? (
-              <div className="flex items-center gap-2 text-xs text-slate-600 py-2 font-semibold">
-                <Loader2 className="w-4 h-4 animate-spin text-[#005BAC]" />
-                <span>Memuat katalog item aktif...</span>
+              <div className="space-y-2 py-1" role="status" aria-label="Memuat katalog item aktif">
+                <SkeletonBar className="h-9 w-full rounded-lg" />
+                <SkeletonBar className="h-3 w-48" />
               </div>
             ) : errorText ? (
               <div className="p-3 rounded-lg bg-red-600 text-white text-xs font-bold flex items-center gap-2">

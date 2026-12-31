@@ -15,9 +15,11 @@ import {
   Plus,
   Trash2,
   FileCheck,
+  Store,
 } from "lucide-react";
 import Swal from "sweetalert2";
 import { AppLayoutShell } from "@/components/global/AppLayoutShell";
+import { DetailPengajuanSkeleton } from "@/components/global/LoadingSkeletons";
 import { PengajuanTimelineBar } from "@/components/global/PengajuanTimelineBar";
 import { DetailSpesifikasi } from "@/components/global/DetailSpesifikasi";
 import { RincianSurvei3TokoCard } from "@/components/global/RincianSurvei3TokoCard";
@@ -225,11 +227,7 @@ export default function RegionalManagerDetailPage() {
   if (isLoading) {
     return (
       <AppLayoutShell user={user}>
-        <div className="bg-white border-2 border-slate-300 rounded-2xl p-12 text-center shadow-2xs">
-          <div className="w-10 h-10 border-4 border-[#005BAC] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <h3 className="text-base font-bold text-slate-800">Memuat Data Pengajuan...</h3>
-          <p className="text-xs text-slate-500 mt-1">Mohon tunggu sebentar.</p>
-        </div>
+        <DetailPengajuanSkeleton />
       </AppLayoutShell>
     );
   }
@@ -302,9 +300,9 @@ export default function RegionalManagerDetailPage() {
         {/* Stepper Timeline Siklus Hidup */}
         <PengajuanTimelineBar item={item} className="shadow-2xs" />
 
-        {/* Layout 2 Kolom Desktop: Detail & Sticky Panel Keputusan */}
-        <div className="grid grid-cols-1 xl:grid-cols-[minmax(0,1fr)_360px] gap-5 items-start">
-          {/* Kolom Kiri: Spesifikasi, Survei, AHSP & Kuorum */}
+        {/* Layout 1 Kolom Penuh: Detail & Panel Keputusan di Bawah */}
+        <div className="space-y-4">
+          {/* Spesifikasi, Survei, AHSP & Kuorum */}
           <div className="space-y-4 min-w-0">
             <DetailSpesifikasi item={item} showDeskripsi={true} />
 
@@ -355,22 +353,77 @@ export default function RegionalManagerDetailPage() {
               </div>
             )}
 
-            {/* Hasil Survei Toko Fisik BC */}
-            {item.surveiTokoList && item.surveiTokoList.length > 0 && (
-              <RincianSurvei3TokoCard
-                surveiList={item.surveiTokoList}
-                materialName={item.namaItem || item.item}
-                readonly={true}
-              />
-            )}
-
-            {/* Ringkasan Biaya Material */}
-            {item.surveiTokoList && item.surveiTokoList.length > 0 && (
-              <RingkasanBiayaMaterial
-                surveiList={item.surveiTokoList}
-                namaMaterial={item.namaItem || item.item}
-              />
-            )}
+            {/* Hasil Survei Toko Fisik BC per Komponen */}
+            {(() => {
+              const komponenDenganSurvei = (item.koefisienItems || []).filter(
+                (k) => (k.surveiTokoList || []).length > 0
+              );
+              if (komponenDenganSurvei.length > 0) {
+                return (
+                  <div className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-2xs space-y-4">
+                    <h3 className="text-xs font-black text-slate-800 uppercase tracking-wide flex items-center gap-2 pb-3 border-b-2 border-slate-200">
+                      <Store className="w-4 h-4 text-slate-600" />
+                      <span>Hasil Survei Harga Bahan &amp; Peralatan (3 Toko)</span>
+                    </h3>
+                    <div className="space-y-4">
+                      {komponenDenganSurvei.map((k, idx) => (
+                        <div
+                          key={k.id || `${k.namaKomponen}-${idx}`}
+                          className="rounded-xl border-2 border-slate-300 bg-white overflow-hidden shadow-2xs"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#005BAC] px-4 py-3 text-white">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-black uppercase shrink-0 ${
+                                  k.kategori === "ALAT" ? "bg-indigo-900 text-white" : "bg-white text-[#005BAC]"
+                                }`}
+                              >
+                                {k.kategori}
+                              </span>
+                              <span className="text-xs font-black text-white truncate">
+                                {k.namaKomponen}
+                              </span>
+                            </div>
+                            <span className="text-[11px] font-semibold text-blue-100 whitespace-nowrap">
+                              Koefisien: <strong className="font-mono text-white">{k.koefisien}</strong> · Satuan:{" "}
+                              <strong className="font-mono text-white">{k.satuan}</strong>
+                            </span>
+                          </div>
+                          <div className="p-4 bg-slate-50 space-y-3">
+                            <RingkasanBiayaMaterial
+                              surveiList={k.surveiTokoList || []}
+                              namaMaterial={k.namaKomponen}
+                            />
+                            <RincianSurvei3TokoCard
+                              surveiList={k.surveiTokoList || []}
+                              materialName={k.namaKomponen}
+                              satuan={k.satuan}
+                              readonly={true}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                );
+              }
+              if (item.surveiTokoList && item.surveiTokoList.length > 0) {
+                return (
+                  <>
+                    <RincianSurvei3TokoCard
+                      surveiList={item.surveiTokoList}
+                      materialName={item.namaItem || item.item}
+                      readonly={true}
+                    />
+                    <RingkasanBiayaMaterial
+                      surveiList={item.surveiTokoList}
+                      namaMaterial={item.namaItem || item.item}
+                    />
+                  </>
+                );
+              }
+              return null;
+            })()}
 
             {/* Tabel AHSP (Read-Only, Margin Tersembunyi) */}
             <RincianKalkulasiKoefisien
@@ -390,14 +443,15 @@ export default function RegionalManagerDetailPage() {
                 deadlineVoting={item.deadlineVoting}
                 kodeDivisi={item.kodeDivisi}
                 namaDivisi={item.namaDivisi}
+                showUsulanBanding
               />
             )}
           </div>
 
-          {/* Kolom Kanan Sticky: Ringkasan Harga & Panel Keputusan */}
-          <aside className="xl:sticky xl:top-20 space-y-4">
+          {/* Ringkasan Harga & Panel Keputusan di Bawah */}
+          <div className="space-y-4">
             {/* Kartu Ringkasan Rekomendasi Harga S&B (Tanpa Margin) */}
-            <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 shadow-2xs space-y-3">
+            <div className="bg-white border-2 border-slate-300 rounded-2xl p-4 sm:p-5 shadow-2xs space-y-3">
               <div className="flex items-center justify-between gap-2 pb-2.5 border-b-2 border-slate-200">
                 <span className="font-mono text-xs font-black text-slate-900">
                   #{item.noTiket || item.kode || "-"}
@@ -405,30 +459,32 @@ export default function RegionalManagerDetailPage() {
                 <StatusBadge status={item.status} isTrial={item.isTrial} />
               </div>
 
-              <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-xl bg-[#005BAC] text-white flex items-center justify-center font-bold shrink-0">
-                  <ShieldCheck className="w-5 h-5 stroke-[2.2]" />
-                </div>
-                <div className="min-w-0">
-                  <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
-                    Rekomendasi Harga Satuan
-                  </span>
-                  <div className="text-lg font-black text-[#005BAC] font-mono tabular-nums truncate">
-                    {formatRupiah(item.totalHargaSatuan || 0)}
-                    {item.satuan && (
-                      <span className="text-xs font-sans font-bold text-slate-500 ml-1">
-                        / {item.satuan}
-                      </span>
-                    )}
+              <div className="flex flex-wrap items-center justify-between gap-4">
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#005BAC] text-white flex items-center justify-center font-bold shrink-0">
+                    <ShieldCheck className="w-5 h-5 stroke-[2.2]" />
+                  </div>
+                  <div className="min-w-0">
+                    <span className="text-[11px] font-bold text-slate-500 uppercase tracking-wider block">
+                      Rekomendasi Harga Satuan
+                    </span>
+                    <div className="text-lg font-black text-[#005BAC] font-mono tabular-nums truncate">
+                      {formatRupiah(item.totalHargaSatuan || 0)}
+                      {item.satuan && (
+                        <span className="text-xs font-sans font-bold text-slate-500 ml-1">
+                          / {item.satuan}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
-              </div>
 
-              <div className="bg-slate-50 px-3 py-2 rounded-xl border-2 border-slate-200 flex items-center justify-between text-xs">
-                <span className="text-slate-600 font-bold">HPP Material</span>
-                <span className="font-black text-slate-900 font-mono tabular-nums">
-                  {formatRupiah(item.totalHpp || 0)}
-                </span>
+                <div className="bg-slate-50 px-4 py-2.5 rounded-xl border-2 border-slate-200 flex items-center gap-4 text-xs">
+                  <span className="text-slate-600 font-bold">HPP Material</span>
+                  <span className="font-black text-slate-900 font-mono tabular-nums">
+                    {formatRupiah(item.totalHpp || 0)}
+                  </span>
+                </div>
               </div>
             </div>
 
@@ -443,7 +499,7 @@ export default function RegionalManagerDetailPage() {
                 </div>
 
                 {activeAction === "none" ? (
-                  <div className="flex flex-col gap-2">
+                  <div className="flex flex-wrap items-center justify-end gap-2.5">
                     {isPendingRegional && (
                       <>
                         {item.isHasilNegosiasi ? (
@@ -455,7 +511,7 @@ export default function RegionalManagerDetailPage() {
                                 setCatatanError("");
                               }}
                               disabled={isSubmitting}
-                              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl transition-colors cursor-pointer"
+                              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl transition-colors cursor-pointer"
                             >
                               <CheckCircle2 className="w-4 h-4" />
                               <span>Setujui &amp; Rilis ke Kontraktor</span>
@@ -467,7 +523,7 @@ export default function RegionalManagerDetailPage() {
                                 setCatatanError("");
                               }}
                               disabled={isSubmitting}
-                              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-white border-2 border-amber-600 text-amber-700 hover:bg-amber-600 hover:text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
+                              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-white border-2 border-amber-600 text-amber-700 hover:bg-amber-600 hover:text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
                               <span>Kembalikan ke S&amp;B</span>
@@ -482,7 +538,7 @@ export default function RegionalManagerDetailPage() {
                                 setCatatanError("");
                               }}
                               disabled={isSubmitting}
-                              className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#005BAC] hover:bg-blue-700 text-white font-black text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
+                              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#005BAC] hover:bg-blue-700 text-white font-black text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
                             >
                               <CheckCircle2 className="w-4 h-4" />
                               <span>Setujui</span>
@@ -495,7 +551,7 @@ export default function RegionalManagerDetailPage() {
                                 setCatatanError("");
                               }}
                               disabled={isSubmitting}
-                              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-white border-2 border-amber-600 text-amber-700 hover:bg-amber-600 hover:text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
+                              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-white border-2 border-amber-600 text-amber-700 hover:bg-amber-600 hover:text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
                             >
                               <RotateCcw className="w-3.5 h-3.5" />
                               <span>Revisi</span>
@@ -508,7 +564,7 @@ export default function RegionalManagerDetailPage() {
                                 setCatatanError("");
                               }}
                               disabled={isSubmitting}
-                              className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-white border-2 border-rose-600 text-rose-700 hover:bg-rose-600 hover:text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
+                              className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-white border-2 border-rose-600 text-rose-700 hover:bg-rose-600 hover:text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
                             >
                               <XCircle className="w-3.5 h-3.5" />
                               <span>Tolak</span>
@@ -527,7 +583,7 @@ export default function RegionalManagerDetailPage() {
                             setCatatanError("");
                           }}
                           disabled={isSubmitting}
-                          className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#005BAC] hover:bg-blue-700 text-white font-black text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
+                          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-[#005BAC] hover:bg-blue-700 text-white font-black text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
                         >
                           <CheckCircle2 className="w-4 h-4" />
                           <span>Setujui Trial</span>
@@ -539,7 +595,7 @@ export default function RegionalManagerDetailPage() {
                             setCatatanError("");
                           }}
                           disabled={isSubmitting}
-                          className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-white border-2 border-amber-600 text-amber-700 hover:bg-amber-600 hover:text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
+                          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-white border-2 border-amber-600 text-amber-700 hover:bg-amber-600 hover:text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
                         >
                           <RotateCcw className="w-3.5 h-3.5" />
                           <span>Revisi</span>
@@ -551,7 +607,7 @@ export default function RegionalManagerDetailPage() {
                             setCatatanError("");
                           }}
                           disabled={isSubmitting}
-                          className="w-full inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-white border-2 border-rose-600 text-rose-700 hover:bg-rose-600 hover:text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
+                          className="w-full sm:w-auto inline-flex items-center justify-center gap-1.5 px-4 py-2 bg-white border-2 border-rose-600 text-rose-700 hover:bg-rose-600 hover:text-white font-bold text-xs rounded-xl transition-colors cursor-pointer"
                         >
                           <XCircle className="w-3.5 h-3.5" />
                           <span>Tolak</span>
@@ -567,7 +623,7 @@ export default function RegionalManagerDetailPage() {
                           setCatatanError("");
                         }}
                         disabled={isSubmitting}
-                        className="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
+                        className="w-full sm:w-auto inline-flex items-center justify-center gap-2 px-4 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white font-black text-xs rounded-xl shadow-xs transition-colors cursor-pointer"
                       >
                         <CheckCircle2 className="w-4 h-4" />
                         <span>Sahkan Master</span>
@@ -735,7 +791,7 @@ export default function RegionalManagerDetailPage() {
                 )}
               </div>
             )}
-          </aside>
+          </div>
         </div>
       </div>
     </AppLayoutShell>

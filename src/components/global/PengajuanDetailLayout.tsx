@@ -118,6 +118,9 @@ export function PengajuanDetailLayout({
               deadlineVoting={item.deadlineVoting}
               kodeDivisi={item.kodeDivisi}
               namaDivisi={item.namaDivisi}
+              showUsulanBanding={
+                role === "SB_SPECIALIST" || role === "REGIONAL_MANAGER"
+              }
             />
           )}
         </div>

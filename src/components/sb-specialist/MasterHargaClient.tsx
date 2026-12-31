@@ -29,6 +29,7 @@ import type {
 } from "@/lib/services/master-harga-service";
 import { setStatusHargaCabangAction } from "@/app/sb-specialist/actions";
 import { DetailHargaRilisContent } from "@/components/katalog/DetailHargaRilisContent";
+import { ModalContentSkeleton } from "@/components/global/LoadingSkeletons";
 import {
   ModalRiwayatHarga,
   RingkasanTrendBadge,
@@ -577,10 +578,7 @@ export function MasterHargaClient({
                     showMargin={!readonly}
                   />
                 ) : modalLoading && !modalData ? (
-                <div className="py-12 flex items-center justify-center gap-2 text-xs font-bold text-slate-600">
-                  <Loader2 className="w-4 h-4 animate-spin text-[#005BAC]" />
-                  <span>Memuat harga per cabang...</span>
-                </div>
+                <ModalContentSkeleton rows={3} />
               ) : modalError ? (
                 <div className="py-10 text-center space-y-2 bg-white border-2 border-rose-600 rounded-xl p-4">
                   <p className="text-xs font-bold text-rose-700">{modalError}</p>

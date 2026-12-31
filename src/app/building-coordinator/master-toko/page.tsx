@@ -16,6 +16,7 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 import { AppLayoutShell } from "@/components/global/AppLayoutShell";
+import { CardGridSkeleton } from "@/components/global/LoadingSkeletons";
 import { UserSessionProfile } from "@/types";
 
 interface MasterTokoItem {
@@ -153,7 +154,7 @@ export default function MasterTokoCabangPage() {
       user={user}
       breadcrumbs={[
         { label: "Building Coordinator", href: "/building-coordinator" },
-        { label: "Master Toko Lokal" },
+        { label: "Master Toko" },
       ]}
     >
       <div className="space-y-6">
@@ -219,10 +220,7 @@ export default function MasterTokoCabangPage() {
 
         {/* Grid Daftar Toko */}
         {isLoading ? (
-          <div className="bg-white border-2 border-slate-300 rounded-2xl p-12 text-center shadow-2xs">
-            <div className="inline-block animate-spin w-8 h-8 border-4 border-[#005BAC] border-t-transparent rounded-full mb-3" />
-            <p className="text-xs font-bold text-slate-600">Memuat direktori toko...</p>
-          </div>
+          <CardGridSkeleton count={6} />
         ) : filteredStores.length === 0 ? (
           <div className="bg-white border-2 border-slate-300 rounded-2xl p-12 text-center shadow-2xs">
             <Store className="w-12 h-12 text-slate-300 mx-auto mb-3" />

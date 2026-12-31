@@ -90,9 +90,17 @@ export async function POST(
         rincianAHSP: { select: { kategoriKomponen: true, marginPersen: true } },
       },
     });
-    const fallbackMargin = tiketMargin?.marginAwalPersen.toNumber() ?? 8;
+    const roundToHalfStep = (val: number): number => {
+      if (!Number.isFinite(val)) return 8;
+      const clamped = Math.min(25, Math.max(0, val));
+      return Math.round(clamped * 2) / 2;
+    };
+    const fallbackMargin = roundToHalfStep(tiketMargin?.marginAwalPersen.toNumber() ?? 8);
     const savedByKat = (kat: string) =>
       tiketMargin?.rincianAHSP.find((r) => r.kategoriKomponen === kat)?.marginPersen.toNumber();
+    const hasBongkaran = Boolean(
+      tiketMargin?.rincianAHSP.some((r) => r.kategoriKomponen === "BONGKARAN")
+    );
 
     const marginUpah = Number(
       margin.upah ?? body.liveMarginUpah ?? savedByKat("UPAH") ?? fallbackMargin
@@ -100,9 +108,9 @@ export async function POST(
     const marginMaterial = Number(
       margin.material ?? body.liveMarginMaterial ?? savedByKat("MATERIAL") ?? fallbackMargin
     );
-    const marginBongkaran = Number(
-      margin.bongkaran ?? body.liveMarginBongkaran ?? savedByKat("BONGKARAN") ?? fallbackMargin
-    );
+    const marginBongkaran = hasBongkaran
+      ? Number(margin.bongkaran ?? body.liveMarginBongkaran ?? savedByKat("BONGKARAN") ?? fallbackMargin)
+      : 0;
 
     const res = await simpanEvaluasiMargin({
       tiketId: id,

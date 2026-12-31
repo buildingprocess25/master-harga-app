@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import Swal from "sweetalert2";
 import { AppLayoutShell } from "@/components/global/AppLayoutShell";
+import { DetailPengajuanSkeleton } from "@/components/global/LoadingSkeletons";
 import { PengajuanTimelineBar } from "@/components/global/PengajuanTimelineBar";
 import { DetailSpesifikasi } from "@/components/global/DetailSpesifikasi";
 import {
@@ -750,15 +751,7 @@ export default function SBSpecialistDetailPage() {
   if (isLoading) {
     return (
       <AppLayoutShell user={user}>
-        <div className="bg-white border-2 border-slate-300 rounded-2xl p-12 text-center shadow-2xs">
-          <div className="w-10 h-10 border-4 border-[#005BAC] border-t-transparent rounded-full animate-spin mx-auto mb-4" />
-          <h3 className="text-base font-bold text-slate-800">
-            Memuat Rincian Pengajuan...
-          </h3>
-          <p className="text-xs text-slate-500 mt-1">
-            Mengambil data spesifikasi dan resep AHSP.
-          </p>
-        </div>
+        <DetailPengajuanSkeleton />
       </AppLayoutShell>
     );
   }
@@ -1196,28 +1189,79 @@ export default function SBSpecialistDetailPage() {
               </div>
             )}
 
-            {(!isDirectWilayah || (item.surveiTokoList || []).length > 0) && (
-              /* Tampilkan Hasil Survei Lapangan 3 Toko */
-              <div className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-2xs space-y-4">
-                <h3 className="text-xs font-black text-slate-800 uppercase tracking-wide flex items-center gap-2 pb-3 border-b-2 border-slate-200">
-                  <Store className="w-4 h-4 text-slate-600" />
-                  <span>Review Harga Bahan &amp; Peralatan (3 Toko)</span>
-                </h3>
+            {(!isDirectWilayah || (item.surveiTokoList || []).length > 0) && (() => {
+              const komponenDenganSurvei = (item.koefisienItems || []).filter(
+                (k) => (k.surveiTokoList || []).length > 0
+              );
+              return (
+                /* Tampilkan Hasil Survei Lapangan 3 Toko per Komponen */
+                <div className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-2xs space-y-4">
+                  <h3 className="text-xs font-black text-slate-800 uppercase tracking-wide flex items-center gap-2 pb-3 border-b-2 border-slate-200">
+                    <Store className="w-4 h-4 text-slate-600" />
+                    <span>Review Harga Bahan &amp; Peralatan (3 Toko)</span>
+                  </h3>
 
-                <RingkasanBiayaMaterial
-                  surveiList={item.surveiTokoList || []}
-                  namaMaterial={item.namaItem || item.item}
-                />
+                  {komponenDenganSurvei.length > 0 ? (
+                    <div className="space-y-4">
+                      {komponenDenganSurvei.map((k, idx) => (
+                        <div
+                          key={k.id || `${k.namaKomponen}-${idx}`}
+                          className="rounded-xl border-2 border-slate-300 bg-white overflow-hidden shadow-2xs"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-2 bg-[#005BAC] px-4 py-3 text-white">
+                            <div className="flex items-center gap-2 min-w-0">
+                              <span
+                                className={`px-2 py-0.5 rounded text-[10px] font-black uppercase shrink-0 ${
+                                  k.kategori === "ALAT" ? "bg-indigo-900 text-white" : "bg-white text-[#005BAC]"
+                                }`}
+                              >
+                                {k.kategori}
+                              </span>
+                              <span className="text-xs font-black text-white truncate">
+                                {k.namaKomponen}
+                              </span>
+                            </div>
+                            <span className="text-[11px] font-semibold text-blue-100 whitespace-nowrap">
+                              Koefisien: <strong className="font-mono text-white">{k.koefisien}</strong> · Satuan:{" "}
+                              <strong className="font-mono text-white">{k.satuan}</strong>
+                            </span>
+                          </div>
 
-                <div className="space-y-4 pt-2">
-                  <RincianSurvei3TokoCard
-                    surveiList={item.surveiTokoList || []}
-                    materialName={item.namaItem || item.item}
-                    readonly={true}
-                  />
+                          <div className="p-4 bg-slate-50 space-y-3">
+                            <RingkasanBiayaMaterial
+                              surveiList={k.surveiTokoList || []}
+                              namaMaterial={k.namaKomponen}
+                            />
+
+                            <RincianSurvei3TokoCard
+                              surveiList={k.surveiTokoList || []}
+                              materialName={k.namaKomponen}
+                              satuan={k.satuan}
+                              readonly={true}
+                            />
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  ) : (
+                    <>
+                      <RingkasanBiayaMaterial
+                        surveiList={item.surveiTokoList || []}
+                        namaMaterial={item.namaItem || item.item}
+                      />
+
+                      <div className="space-y-4 pt-2">
+                        <RincianSurvei3TokoCard
+                          surveiList={item.surveiTokoList || []}
+                          materialName={item.namaItem || item.item}
+                          readonly={true}
+                        />
+                      </div>
+                    </>
+                  )}
                 </div>
-              </div>
-            )}
+              );
+            })()}
 
             {/* Panel Aksi Persetujuan (Layer 2) */}
             <div className="bg-white border-2 border-slate-300 rounded-2xl p-5 shadow-2xs space-y-4">
@@ -1411,6 +1455,7 @@ export default function SBSpecialistDetailPage() {
               deadlineVoting={item.deadlineVoting}
               kodeDivisi={item.kodeDivisi}
               namaDivisi={item.namaDivisi}
+              showUsulanBanding
             />
             {isKeputusanBandingTersedia && (
               <KeputusanBanding

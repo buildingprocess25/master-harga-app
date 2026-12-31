@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import CreatableSelect from "react-select/creatable";
 import {
@@ -11,8 +12,13 @@ import {
   Pencil,
   Plus,
   Power,
+  RotateCcw,
 } from "lucide-react";
-import type { BarisPustaka, OpsiPustakaMaterial } from "@/lib/services/pustaka-service";
+import type {
+  BarisPustaka,
+  CabangPustakaOption,
+  OpsiPustakaMaterial,
+} from "@/lib/services/pustaka-service";
 import { setStatusKoefisienAction, simpanKoefisienAction } from "@/app/sb-specialist/actions";
 import { konfirmasiAksi, notifikasi } from "@/components/pengajuan/konfirmasi";
 import { isKategoriSurveiMaterial, rakitNamaKomponenMaterial } from "@/lib/koefisien-util";
@@ -63,25 +69,77 @@ const DEFAULT_OPSI_MATERIAL: OpsiPustakaMaterial = {
 };
 
 /** Tabel Pustaka Koefisien Baku + dialog tambah/ubah + aktif/nonaktif (S&B Specialist). */
+export interface PustakaPagination {
+  total: number;
+  halaman: number;
+  jumlahHalaman: number;
+  ukuranHalaman: number;
+}
+
+export interface PustakaPageQuery {
+  divisi?: string;
+  kategori?: string;
+  q?: string;
+  nonaktif?: string;
+}
+
 export function KelolaPustaka({
   rows,
   divisiId,
   opsiMaterial = DEFAULT_OPSI_MATERIAL,
+  cabangList = [],
+  pagination,
+  pageHrefQuery = {},
 }: {
   rows: BarisPustaka[];
   divisiId: string;
   opsiMaterial?: OpsiPustakaMaterial;
+  cabangList?: CabangPustakaOption[];
+  pagination?: PustakaPagination;
+  pageHrefQuery?: PustakaPageQuery;
 }) {
   const router = useRouter();
   const [form, setForm] = useState<FormState | null>(null);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
-  const [halaman, setHalaman] = useState(1);
+  const [regionalFilter, setRegionalFilter] = useState("");
+  const [cabangFilter, setCabangFilter] = useState("");
 
-  const jumlahHalaman = Math.max(1, Math.ceil(rows.length / UKURAN_HALAMAN));
-  const halamanAktif = Math.min(halaman, jumlahHalaman);
-  const awal = (halamanAktif - 1) * UKURAN_HALAMAN;
-  const rowsTampil = rows.slice(awal, awal + UKURAN_HALAMAN);
+  const regionalOptions = useMemo(() => {
+    return Array.from(new Set(cabangList.map((c) => c.regional))).sort((a, b) =>
+      a.localeCompare(b, "id")
+    );
+  }, [cabangList]);
+
+  const cabangOptionsForRegional = useMemo(() => {
+    if (!regionalFilter) return cabangList;
+    return cabangList.filter((c) => c.regional === regionalFilter);
+  }, [cabangList, regionalFilter]);
+
+  const cabangTampil = useMemo(() => {
+    if (cabangFilter) {
+      return cabangList.filter((c) => c.id === cabangFilter);
+    }
+    return cabangOptionsForRegional;
+  }, [cabangList, cabangFilter, cabangOptionsForRegional]);
+
+  const totalItems = pagination?.total ?? rows.length;
+  const halamanAktif = pagination?.halaman ?? 1;
+  const jumlahHalaman = pagination?.jumlahHalaman ?? 1;
+  const ukuranHalaman = pagination?.ukuranHalaman ?? UKURAN_HALAMAN;
+  const awal = (halamanAktif - 1) * ukuranHalaman;
+  const rowsTampil = rows;
+  const adaHargaDefault = rowsTampil.some((r) => !isKategoriSurveiMaterial(r.kategori));
+
+  const buildPageHref = (targetPage: number) => {
+    const p = new URLSearchParams();
+    if (pageHrefQuery.divisi) p.set("divisi", pageHrefQuery.divisi);
+    if (pageHrefQuery.kategori) p.set("kategori", pageHrefQuery.kategori);
+    if (pageHrefQuery.q) p.set("q", pageHrefQuery.q);
+    if (pageHrefQuery.nonaktif) p.set("nonaktif", pageHrefQuery.nonaktif);
+    if (targetPage > 1) p.set("page", String(targetPage));
+    return `/sb-specialist/master-koefisien${p.size ? `?${p}` : ""}`;
+  };
 
   const bukaBaru = () =>
     setForm({
@@ -219,11 +277,63 @@ export function KelolaPustaka({
 
   return (
     <>
-      <div className="flex justify-end px-4 pt-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 px-4 pt-3">
+        <div className="flex flex-wrap items-center gap-2">
+          {cabangList.length > 0 && (
+            <>
+              <select
+                value={regionalFilter}
+                onChange={(e) => {
+                  setRegionalFilter(e.target.value);
+                  setCabangFilter("");
+                }}
+                aria-label="Filter Regional"
+                className="px-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-hidden focus:border-[#005BAC]"
+              >
+                <option value="">Semua Regional</option>
+                {regionalOptions.map((reg) => (
+                  <option key={reg} value={reg}>
+                    {reg}
+                  </option>
+                ))}
+              </select>
+              <select
+                value={cabangFilter}
+                onChange={(e) => setCabangFilter(e.target.value)}
+                aria-label="Filter Cabang"
+                className="px-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-xs font-semibold text-slate-800 focus:outline-hidden focus:border-[#005BAC]"
+              >
+                <option value="">
+                  Semua Cabang ({cabangOptionsForRegional.length})
+                </option>
+                {cabangOptionsForRegional.map((c) => (
+                  <option key={c.id} value={c.id}>
+                    {c.namaCabang.replace(/^Cabang\s+/i, "")} ({c.kodeCabang})
+                  </option>
+                ))}
+              </select>
+              {(regionalFilter || cabangFilter) && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    setRegionalFilter("");
+                    setCabangFilter("");
+                  }}
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white text-xs font-bold text-slate-700 hover:bg-slate-100 cursor-pointer"
+                >
+                  <RotateCcw className="w-3 h-3" /> Reset
+                </button>
+              )}
+              <span className="text-[11px] font-semibold text-slate-500">
+                {cabangTampil.length} cabang ditampilkan
+              </span>
+            </>
+          )}
+        </div>
         <button
           type="button"
           onClick={bukaBaru}
-          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md bg-[#005BAC] hover:bg-[#004687] text-white text-xs font-bold cursor-pointer"
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#005BAC] hover:bg-[#004687] text-white text-xs font-bold cursor-pointer"
         >
           <Plus className="w-3.5 h-3.5" /> Tambah komponen
         </button>
@@ -235,82 +345,150 @@ export function KelolaPustaka({
         </p>
       ) : (
         <>
-          <div className="overflow-x-auto mt-3">
-            <table className="w-full text-xs text-left">
-              <thead className="bg-[#EEF2F6] text-slate-600 font-semibold text-[11px] uppercase tracking-wide">
+          <div className="overflow-x-auto mt-3 border-t border-slate-200">
+            <table className="w-full text-xs text-left border-collapse">
+              <thead className="bg-[#EEF2F6] text-slate-600 font-semibold text-[11px] uppercase tracking-wide border-b-2 border-slate-300">
                 <tr>
-                  <th className="py-2.5 pl-4 pr-2">Komponen</th>
-                  <th className="py-2.5 px-2">Kategori</th>
-                  <th className="py-2.5 px-2 text-right">Koefisien</th>
-                  <th className="py-2.5 px-2 text-right">Harga Acuan</th>
-                  <th className="py-2.5 pl-2 pr-4 text-right">Aksi</th>
+                  <th className="sticky left-0 z-20 bg-[#EEF2F6] py-2.5 pl-4 pr-3 min-w-[260px] max-w-[320px] border-r-2 border-slate-300">
+                    Komponen
+                  </th>
+                  <th className="py-2.5 px-2.5 min-w-[140px] border-r border-slate-200">
+                    Kategori
+                  </th>
+                  <th className="py-2.5 px-2.5 text-right whitespace-nowrap border-r border-slate-200">
+                    Koefisien
+                  </th>
+                  <th className="py-2.5 px-2.5 text-center whitespace-nowrap border-r-2 border-slate-300">
+                    Aksi
+                  </th>
+                  {adaHargaDefault && (
+                    <th className="py-2.5 px-3 text-right whitespace-nowrap bg-slate-100 border-r-2 border-slate-300 min-w-[120px]">
+                      <div className="font-bold text-slate-900 normal-case">Default</div>
+                      <div className="text-[10px] font-mono text-slate-500">GLOBAL</div>
+                    </th>
+                  )}
+                  {cabangTampil.map((c) => (
+                    <th
+                      key={c.id}
+                      className="py-2 px-3 text-right whitespace-nowrap min-w-[115px] border-r border-slate-200 last:border-r-0"
+                    >
+                      <div className="font-bold text-slate-900 normal-case">
+                        {c.namaCabang.replace(/^Cabang\s+/i, "")}
+                      </div>
+                      <div className="text-[10px] font-mono text-slate-500">
+                        {c.kodeCabang}
+                      </div>
+                    </th>
+                  ))}
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-100">
-                {rowsTampil.map((r) => (
-                  <tr key={r.id} className={cn("align-top", !r.isActive && "bg-slate-100 text-slate-500")}>
-                    <td className="py-2.5 pl-4 pr-2 min-w-60">
-                      <div className={cn("font-semibold", r.isActive ? "text-slate-900" : "text-slate-500 line-through")}>
-                        {r.itemMaterial || r.namaKomponen}
-                      </div>
-                      {(r.merek || r.spesifikasi) && (
-                        <div className="text-[11px] text-slate-600 mt-0.5">
-                          {[r.merek, r.spesifikasi].filter(Boolean).join(" · ")}
-                        </div>
-                      )}
-                      <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px]">
-                        <span className="text-slate-500">per {r.satuan}</span>
-                        {!r.isActive && (
-                          <span className="px-1.5 py-0.5 rounded bg-slate-600 text-[10px] font-bold text-white uppercase">
-                            Nonaktif
-                          </span>
+              <tbody className="divide-y divide-slate-200">
+                {rowsTampil.map((r) => {
+                  const rowBg = r.isActive ? "bg-white" : "bg-slate-100 text-slate-500";
+                  const isSurvei = isKategoriSurveiMaterial(r.kategori);
+                  return (
+                    <tr key={r.id} className={cn("align-top", rowBg)}>
+                      <td
+                        className={cn(
+                          "sticky left-0 z-10 py-2.5 pl-4 pr-3 min-w-[260px] max-w-[320px] border-r-2 border-slate-300",
+                          rowBg
                         )}
-                      </div>
-                    </td>
-                    <td className="py-2.5 px-2">
-                      <div className="font-semibold text-slate-800 whitespace-nowrap">
-                        {LABEL_KATEGORI[r.kategori] ?? r.kategori}
-                      </div>
-                      {(r.kategoriMaterial || r.subKategori) && (
-                        <div className="text-[11px] text-slate-500 mt-0.5">
-                          {[r.kategoriMaterial, r.subKategori].filter(Boolean).join(" · ")}
-                        </div>
-                      )}
-                    </td>
-                    <td className="py-2.5 px-2 text-right font-mono tabular-nums">
-                      {formatAngka(r.nilaiKoefisienDefault)}
-                    </td>
-                    <td className="py-2.5 px-2 text-right font-mono tabular-nums whitespace-nowrap">
-                      {r.hargaAcuanDefault !== null ? formatRupiah(r.hargaAcuanDefault) : "-"}
-                    </td>
-                    <td className="py-2.5 pl-2 pr-4 text-right whitespace-nowrap">
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => bukaUbah(r)}
-                          aria-label={`Ubah ${r.namaKomponen}`}
-                          className="p-1.5 rounded border border-slate-300 bg-white text-slate-700 hover:bg-[#005BAC] hover:text-white hover:border-[#005BAC] cursor-pointer"
-                        >
-                          <Pencil className="w-3.5 h-3.5" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => ubahStatus(r)}
-                          disabled={pending}
-                          aria-label={r.isActive ? `Nonaktifkan ${r.namaKomponen}` : `Aktifkan ${r.namaKomponen}`}
+                      >
+                        <div
                           className={cn(
-                            "p-1.5 rounded border bg-white cursor-pointer",
-                            r.isActive
-                              ? "border-slate-300 text-slate-700 hover:bg-[#ED1C24] hover:text-white hover:border-[#ED1C24]"
-                              : "border-emerald-600 text-emerald-700 hover:bg-emerald-600 hover:text-white"
+                            "font-semibold",
+                            r.isActive ? "text-slate-900" : "text-slate-500 line-through"
                           )}
                         >
-                          <Power className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
+                          {r.itemMaterial || r.namaKomponen}
+                        </div>
+                        {(r.merek || r.spesifikasi) && (
+                          <div className="text-[11px] text-slate-600 mt-0.5">
+                            {[r.merek, r.spesifikasi].filter(Boolean).join(" · ")}
+                          </div>
+                        )}
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1 text-[11px]">
+                          <span className="text-slate-500">per {r.satuan}</span>
+                          {!r.isActive && (
+                            <span className="px-1.5 py-0.5 rounded bg-slate-700 text-[10px] font-bold text-white uppercase">
+                              Nonaktif
+                            </span>
+                          )}
+                        </div>
+                      </td>
+                      <td className="py-2.5 px-2.5 min-w-[140px] border-r border-slate-200">
+                        <div className="font-semibold text-slate-800 whitespace-nowrap">
+                          {LABEL_KATEGORI[r.kategori] ?? r.kategori}
+                        </div>
+                        {(r.kategoriMaterial || r.subKategori) && (
+                          <div className="text-[11px] text-slate-500 mt-0.5">
+                            {[r.kategoriMaterial, r.subKategori].filter(Boolean).join(" · ")}
+                          </div>
+                        )}
+                      </td>
+                      <td className="py-2.5 px-2.5 text-right font-mono tabular-nums whitespace-nowrap border-r border-slate-200">
+                        {formatAngka(r.nilaiKoefisienDefault)}
+                      </td>
+                      <td className="py-2.5 px-2.5 text-center whitespace-nowrap border-r-2 border-slate-300">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => bukaUbah(r)}
+                            aria-label={`Ubah ${r.namaKomponen}`}
+                            className="p-1.5 rounded border-2 border-slate-300 bg-white text-slate-700 hover:bg-[#005BAC] hover:text-white hover:border-[#005BAC] cursor-pointer"
+                          >
+                            <Pencil className="w-3.5 h-3.5" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => ubahStatus(r)}
+                            disabled={pending}
+                            aria-label={r.isActive ? `Nonaktifkan ${r.namaKomponen}` : `Aktifkan ${r.namaKomponen}`}
+                            className={cn(
+                              "p-1.5 rounded border-2 bg-white cursor-pointer",
+                              r.isActive
+                                ? "border-slate-300 text-slate-700 hover:bg-[#ED1C24] hover:text-white hover:border-[#ED1C24]"
+                                : "border-emerald-600 text-emerald-700 hover:bg-emerald-600 hover:text-white"
+                            )}
+                          >
+                            <Power className="w-3.5 h-3.5" />
+                          </button>
+                        </div>
+                      </td>
+                      {adaHargaDefault && (
+                        <td className="py-2.5 px-3 text-right font-mono tabular-nums whitespace-nowrap bg-slate-50 border-r-2 border-slate-300">
+                          {r.hargaAcuanDefault !== null ? (
+                            <span className="font-bold text-slate-900">
+                              {formatRupiah(r.hargaAcuanDefault)}
+                            </span>
+                          ) : (
+                            <span className="text-slate-300">—</span>
+                          )}
+                        </td>
+                      )}
+                      {cabangTampil.map((c) => {
+                        const hargaCabang = r.hargaCabangMap?.[c.id];
+                        const nilaiTampil = isSurvei
+                          ? hargaCabang ?? null
+                          : hargaCabang ?? r.hargaAcuanDefault;
+                        return (
+                          <td
+                            key={c.id}
+                            className="py-2.5 px-3 text-right font-mono tabular-nums whitespace-nowrap border-r border-slate-200 last:border-r-0"
+                          >
+                            {nilaiTampil !== null && nilaiTampil !== undefined ? (
+                              <span className="font-semibold text-slate-900">
+                                {formatRupiah(nilaiTampil)}
+                              </span>
+                            ) : (
+                              <span className="text-slate-300">—</span>
+                            )}
+                          </td>
+                        );
+                      })}
+                    </tr>
+                  );
+                })}
               </tbody>
             </table>
           </div>
@@ -318,28 +496,36 @@ export function KelolaPustaka({
           {jumlahHalaman > 1 && (
             <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 border-t border-slate-200 text-xs text-slate-600">
               <span>
-                Menampilkan {awal + 1}–{Math.min(awal + UKURAN_HALAMAN, rows.length)} dari {rows.length} komponen
+                Menampilkan {awal + 1}–{Math.min(awal + rowsTampil.length, totalItems)} dari {totalItems} komponen
               </span>
               <div className="inline-flex items-center gap-2">
-                <button
-                  type="button"
-                  disabled={halamanAktif <= 1}
-                  onClick={() => setHalaman((p) => Math.max(1, p - 1))}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white font-bold text-slate-700 hover:border-[#005BAC] hover:text-[#005BAC] disabled:opacity-40 cursor-pointer"
-                >
-                  <ChevronLeft className="w-3.5 h-3.5" /> Sebelumnya
-                </button>
+                {halamanAktif > 1 ? (
+                  <Link
+                    href={buildPageHref(halamanAktif - 1)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white font-bold text-slate-700 hover:border-[#005BAC] hover:text-[#005BAC]"
+                  >
+                    <ChevronLeft className="w-3.5 h-3.5" /> Sebelumnya
+                  </Link>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-slate-200 bg-slate-100 font-bold text-slate-400 cursor-not-allowed">
+                    <ChevronLeft className="w-3.5 h-3.5" /> Sebelumnya
+                  </span>
+                )}
                 <span className="font-bold text-slate-800">
                   {halamanAktif} / {jumlahHalaman}
                 </span>
-                <button
-                  type="button"
-                  disabled={halamanAktif >= jumlahHalaman}
-                  onClick={() => setHalaman((p) => Math.min(jumlahHalaman, p + 1))}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white font-bold text-slate-700 hover:border-[#005BAC] hover:text-[#005BAC] disabled:opacity-40 cursor-pointer"
-                >
-                  Berikutnya <ChevronRight className="w-3.5 h-3.5" />
-                </button>
+                {halamanAktif < jumlahHalaman ? (
+                  <Link
+                    href={buildPageHref(halamanAktif + 1)}
+                    className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-slate-300 bg-white font-bold text-slate-700 hover:border-[#005BAC] hover:text-[#005BAC]"
+                  >
+                    Berikutnya <ChevronRight className="w-3.5 h-3.5" />
+                  </Link>
+                ) : (
+                  <span className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg border-2 border-slate-200 bg-slate-100 font-bold text-slate-400 cursor-not-allowed">
+                    Berikutnya <ChevronRight className="w-3.5 h-3.5" />
+                  </span>
+                )}
               </div>
             </div>
           )}

@@ -204,14 +204,18 @@ export async function GET(
         ? pengajuan.votingKontraktorList.filter((v) => v.putaranVote === maxPutaran)
         : pengajuan.votingKontraktorList;
 
+    const canSeeUsulanBanding =
+      user.role === "SB_SPECIALIST" || user.role === "REGIONAL_MANAGER";
+
     const votingKontraktorList: VotingKontraktorItem[] = latestRoundVotes.map((v) => {
-      const lampiranBandingList: LampiranBandingItem[] =
-        v.lampiranBandingList.map((l) => ({
-          id: l.id,
-          namaFile: l.namaFile,
-          url: l.fileUrl,
-          keterangan: l.ukuranFile || undefined,
-        }));
+      const lampiranBandingList: LampiranBandingItem[] = canSeeUsulanBanding
+        ? v.lampiranBandingList.map((l) => ({
+            id: l.id,
+            namaFile: l.namaFile,
+            url: l.fileUrl,
+            keterangan: l.ukuranFile || undefined,
+          }))
+        : [];
 
       return {
         id: v.id,
@@ -220,8 +224,13 @@ export async function GET(
         email: v.kontraktorCabang.kontraktor.email,
         statusVote: v.statusVote,
         tanggalVote: v.tanggalRespon ? v.tanggalRespon.toISOString() : undefined,
-        hargaBanding: v.usulanHarga ? Number(v.usulanHarga) : undefined,
-        catatanBanding: v.catatanPenolakan || undefined,
+        hargaBanding:
+          canSeeUsulanBanding && v.usulanHarga
+            ? Number(v.usulanHarga)
+            : undefined,
+        catatanBanding: canSeeUsulanBanding
+          ? v.catatanPenolakan || undefined
+          : undefined,
         lampiranBandingList,
       };
     });

@@ -17,4 +17,5 @@ export * from "./AppHeader";
 export * from "./AppSidebar";
 export * from "./AppLayoutShell";
 export * from "./WorkspaceToolbar";
+export * from "./LoadingSkeletons";
 export * from "./table";

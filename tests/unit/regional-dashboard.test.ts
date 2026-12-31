@@ -20,7 +20,7 @@ describe("isPenolakanKontraktor", () => {
 });
 
 describe("kelompokkanTiketRegional", () => {
-  it("memisahkan penolakan kontraktor dari kuorum aktif dan mengabaikan status final", () => {
+  it("memisahkan penolakan kontraktor dari kuorum aktif dan memasukkan status final ke riwayat", () => {
     const sampel = [
       { id: "1", status: "PENDING_REGIONAL_MGR" },
       { id: "2", status: "USULAN_KONTRAKTOR" },
@@ -36,6 +36,7 @@ describe("kelompokkanTiketRegional", () => {
     expect(hasil.approval.map((t) => t.id)).toEqual(["1"]);
     expect(hasil.ditolakKontraktor.map((t) => t.id)).toEqual(["2", "3", "4"]);
     expect(hasil.kuorumAktif.map((t) => t.id)).toEqual(["5"]);
+    expect(hasil.riwayat.map((t) => t.id)).toEqual(["6", "7"]);
     expect(hasil.masukSnbCount).toBe(2);
     expect(hasil.gagalKuorumCount).toBe(1);
   });
@@ -46,6 +47,7 @@ describe("kelompokkanTiketRegional", () => {
     expect(hasil.approval).toEqual([]);
     expect(hasil.ditolakKontraktor).toEqual([]);
     expect(hasil.kuorumAktif).toEqual([]);
+    expect(hasil.riwayat).toEqual([]);
     expect(hasil.masukSnbCount).toBe(0);
     expect(hasil.gagalKuorumCount).toBe(0);
   });
