@@ -122,3 +122,8 @@ export type MasterHargaKoefisienCabang = Prisma.MasterHargaKoefisienCabangModel
  * 
  */
 export type RiwayatPerubahanHarga = Prisma.RiwayatPerubahanHargaModel
+/**
+ * Model BackgroundJob
+ * 
+ */
+export type BackgroundJob = Prisma.BackgroundJobModel

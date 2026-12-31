@@ -92,3 +92,13 @@ export const EntitasRiwayatHarga = {
 } as const
 
 export type EntitasRiwayatHarga = (typeof EntitasRiwayatHarga)[keyof typeof EntitasRiwayatHarga]
+
+
+export const StatusBackgroundJob = {
+  PENDING: 'PENDING',
+  RUNNING: 'RUNNING',
+  COMPLETED: 'COMPLETED',
+  FAILED: 'FAILED'
+} as const
+
+export type StatusBackgroundJob = (typeof StatusBackgroundJob)[keyof typeof StatusBackgroundJob]

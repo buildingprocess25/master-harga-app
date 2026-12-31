@@ -417,7 +417,8 @@ export const ModelName = {
   LampiranBanding: 'LampiranBanding',
   ApprovalAuditLog: 'ApprovalAuditLog',
   MasterHargaKoefisienCabang: 'MasterHargaKoefisienCabang',
-  RiwayatPerubahanHarga: 'RiwayatPerubahanHarga'
+  RiwayatPerubahanHarga: 'RiwayatPerubahanHarga',
+  BackgroundJob: 'BackgroundJob'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -433,7 +434,7 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
     omit: GlobalOmitOptions
   }
   meta: {
-    modelProps: "divisi" | "cabang" | "wilayahCabang" | "user" | "userCabangCoverage" | "kontraktor" | "kontraktorCabang" | "masterToko" | "masterItem" | "masterKoefisien" | "masterHargaCabang" | "masterHargaWilayah" | "pengajuanHarga" | "rincianAhspPengajuan" | "surveiTokoItem" | "lampiranSurvei" | "votingKontraktor" | "lampiranBanding" | "approvalAuditLog" | "masterHargaKoefisienCabang" | "riwayatPerubahanHarga"
+    modelProps: "divisi" | "cabang" | "wilayahCabang" | "user" | "userCabangCoverage" | "kontraktor" | "kontraktorCabang" | "masterToko" | "masterItem" | "masterKoefisien" | "masterHargaCabang" | "masterHargaWilayah" | "pengajuanHarga" | "rincianAhspPengajuan" | "surveiTokoItem" | "lampiranSurvei" | "votingKontraktor" | "lampiranBanding" | "approvalAuditLog" | "masterHargaKoefisienCabang" | "riwayatPerubahanHarga" | "backgroundJob"
     txIsolationLevel: TransactionIsolationLevel
   }
   model: {
@@ -1991,6 +1992,80 @@ export type TypeMap<ExtArgs extends runtime.Types.Extensions.InternalArgs = runt
         }
       }
     }
+    BackgroundJob: {
+      payload: Prisma.$BackgroundJobPayload<ExtArgs>
+      fields: Prisma.BackgroundJobFieldRefs
+      operations: {
+        findUnique: {
+          args: Prisma.BackgroundJobFindUniqueArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackgroundJobPayload> | null
+        }
+        findUniqueOrThrow: {
+          args: Prisma.BackgroundJobFindUniqueOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackgroundJobPayload>
+        }
+        findFirst: {
+          args: Prisma.BackgroundJobFindFirstArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackgroundJobPayload> | null
+        }
+        findFirstOrThrow: {
+          args: Prisma.BackgroundJobFindFirstOrThrowArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackgroundJobPayload>
+        }
+        findMany: {
+          args: Prisma.BackgroundJobFindManyArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackgroundJobPayload>[]
+        }
+        create: {
+          args: Prisma.BackgroundJobCreateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackgroundJobPayload>
+        }
+        createMany: {
+          args: Prisma.BackgroundJobCreateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        createManyAndReturn: {
+          args: Prisma.BackgroundJobCreateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackgroundJobPayload>[]
+        }
+        delete: {
+          args: Prisma.BackgroundJobDeleteArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackgroundJobPayload>
+        }
+        update: {
+          args: Prisma.BackgroundJobUpdateArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackgroundJobPayload>
+        }
+        deleteMany: {
+          args: Prisma.BackgroundJobDeleteManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateMany: {
+          args: Prisma.BackgroundJobUpdateManyArgs<ExtArgs>
+          result: BatchPayload
+        }
+        updateManyAndReturn: {
+          args: Prisma.BackgroundJobUpdateManyAndReturnArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackgroundJobPayload>[]
+        }
+        upsert: {
+          args: Prisma.BackgroundJobUpsertArgs<ExtArgs>
+          result: runtime.Types.Utils.PayloadToResult<Prisma.$BackgroundJobPayload>
+        }
+        aggregate: {
+          args: Prisma.BackgroundJobAggregateArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.AggregateBackgroundJob>
+        }
+        groupBy: {
+          args: Prisma.BackgroundJobGroupByArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BackgroundJobGroupByOutputType>[]
+        }
+        count: {
+          args: Prisma.BackgroundJobCountArgs<ExtArgs>
+          result: runtime.Types.Utils.Optional<Prisma.BackgroundJobCountAggregateOutputType> | number
+        }
+      }
+    }
   }
 } & {
   other: {
@@ -2380,12 +2455,49 @@ export const RiwayatPerubahanHargaScalarFieldEnum = {
 export type RiwayatPerubahanHargaScalarFieldEnum = (typeof RiwayatPerubahanHargaScalarFieldEnum)[keyof typeof RiwayatPerubahanHargaScalarFieldEnum]
 
 
+export const BackgroundJobScalarFieldEnum = {
+  id: 'id',
+  type: 'type',
+  dedupeKey: 'dedupeKey',
+  status: 'status',
+  payload: 'payload',
+  result: 'result',
+  attempts: 'attempts',
+  maxAttempts: 'maxAttempts',
+  runAt: 'runAt',
+  lockedAt: 'lockedAt',
+  startedAt: 'startedAt',
+  completedAt: 'completedAt',
+  lastError: 'lastError',
+  createdById: 'createdById',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type BackgroundJobScalarFieldEnum = (typeof BackgroundJobScalarFieldEnum)[keyof typeof BackgroundJobScalarFieldEnum]
+
+
 export const SortOrder = {
   asc: 'asc',
   desc: 'desc'
 } as const
 
 export type SortOrder = (typeof SortOrder)[keyof typeof SortOrder]
+
+
+export const JsonNullValueInput = {
+  JsonNull: JsonNull
+} as const
+
+export type JsonNullValueInput = (typeof JsonNullValueInput)[keyof typeof JsonNullValueInput]
+
+
+export const NullableJsonNullValueInput = {
+  DbNull: DbNull,
+  JsonNull: JsonNull
+} as const
+
+export type NullableJsonNullValueInput = (typeof NullableJsonNullValueInput)[keyof typeof NullableJsonNullValueInput]
 
 
 export const QueryMode = {
@@ -2402,6 +2514,15 @@ export const NullsOrder = {
 } as const
 
 export type NullsOrder = (typeof NullsOrder)[keyof typeof NullsOrder]
+
+
+export const JsonNullValueFilter = {
+  DbNull: DbNull,
+  JsonNull: JsonNull,
+  AnyNull: AnyNull
+} as const
+
+export type JsonNullValueFilter = (typeof JsonNullValueFilter)[keyof typeof JsonNullValueFilter]
 
 
 
@@ -2582,6 +2703,34 @@ export type EnumEntitasRiwayatHargaFieldRefInput<$PrismaModel> = FieldRefInputTy
  * Reference to a field of type 'EntitasRiwayatHarga[]'
  */
 export type ListEnumEntitasRiwayatHargaFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'EntitasRiwayatHarga[]'>
+    
+
+
+/**
+ * Reference to a field of type 'StatusBackgroundJob'
+ */
+export type EnumStatusBackgroundJobFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatusBackgroundJob'>
+    
+
+
+/**
+ * Reference to a field of type 'StatusBackgroundJob[]'
+ */
+export type ListEnumStatusBackgroundJobFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'StatusBackgroundJob[]'>
+    
+
+
+/**
+ * Reference to a field of type 'Json'
+ */
+export type JsonFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'Json'>
+    
+
+
+/**
+ * Reference to a field of type 'QueryMode'
+ */
+export type EnumQueryModeFieldRefInput<$PrismaModel> = FieldRefInputType<$PrismaModel, 'QueryMode'>
     
 
 
@@ -2770,6 +2919,7 @@ export type GlobalOmitConfig = {
   approvalAuditLog?: Prisma.ApprovalAuditLogOmit
   masterHargaKoefisienCabang?: Prisma.MasterHargaKoefisienCabangOmit
   riwayatPerubahanHarga?: Prisma.RiwayatPerubahanHargaOmit
+  backgroundJob?: Prisma.BackgroundJobOmit
 }
 
 /* Types for Logging */

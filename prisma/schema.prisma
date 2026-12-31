@@ -604,3 +604,40 @@ model RiwayatPerubahanHarga {
   @@index([pengajuanHargaId], map: "idx_riwayat_harga_pengajuan")
   @@map("riwayat_perubahan_harga")
 }
+
+// ============================================================================
+// 9. BACKGROUND JOB QUEUE (POSTGRESQL, TANPA REDIS)
+// ============================================================================
+
+enum StatusBackgroundJob {
+  PENDING   @map("PENDING")
+  RUNNING   @map("RUNNING")
+  COMPLETED @map("COMPLETED")
+  FAILED    @map("FAILED")
+
+  @@map("status_background_job")
+}
+
+model BackgroundJob {
+  id          String              @id(map: "pk_background_job") @default(cuid()) @map("id")
+  type        String              @map("type")
+  dedupeKey   String?             @map("dedupe_key")
+  status      StatusBackgroundJob @default(PENDING) @map("status")
+  payload     Json                @map("payload")
+  result      Json?               @map("result")
+  attempts    Int                 @default(0) @map("attempts")
+  maxAttempts Int                 @default(3) @map("max_attempts")
+  runAt       DateTime            @default(now()) @map("run_at")
+  lockedAt    DateTime?           @map("locked_at")
+  startedAt   DateTime?           @map("started_at")
+  completedAt DateTime?           @map("completed_at")
+  lastError   String?             @map("last_error")
+  createdById String?             @map("created_by_id")
+  createdAt   DateTime            @default(now()) @map("created_at")
+  updatedAt   DateTime            @updatedAt @map("updated_at")
+
+  @@index([status, runAt], map: "idx_background_job_status_run_at")
+  @@index([type, status], map: "idx_background_job_type_status")
+  @@index([dedupeKey, status], map: "idx_background_job_dedupe_status")
+  @@map("background_job")
+}
